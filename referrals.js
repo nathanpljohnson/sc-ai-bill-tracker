@@ -164,6 +164,8 @@ export function createReferralChart(groups) {
       const item = document.createElement('li')
       item.className = 'bill'
       item.append(...[...row.children].map(child => child.cloneNode(true)))
+      const proposal = row.closest('.companion-set')?.querySelector('.companion-proposal')
+      if (proposal) item.querySelector('.bill-intro').prepend(proposal.cloneNode(true))
       return item
     }))
     status.textContent = active

@@ -217,3 +217,13 @@ footer p { max-width: 46rem; margin: .5rem 0; }
     gap: .4rem;
   }
 }
+
+.companion-proposal { margin: 0 0 .85rem; }
+.companion-proposal > h4 {
+  margin: 0;
+  font: 700 1.13rem/1.4 Besley, Georgia, serif;
+}
+.companion-set > .companion-proposal { padding: 0 .15rem; }
+.companion-set > .bill-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); }
+.directory .companion-set .bill { grid-template-rows: auto 1fr; }
+.directory .companion-set h5 { font-size: 1rem; }
