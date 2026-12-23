@@ -125,3 +125,19 @@ footer p { max-width: 46rem; margin: .5rem 0; }
   .route-picker { display: grid; gap: .3rem; font-weight: 600; max-width: 30rem; }
   .referrals .chart-scroll-note { display: block; font-size: .875rem; margin: .55rem 0; }
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.referral-results { margin-top: 1rem; border: 1px solid var(--rule); }
+.referral-results-header { background: #edf0fa; padding: .85rem 1rem; }
+.referral-results-header h3 { font-size: 1.1rem; color: var(--indigo); }
+.referrals .referral-results-header p { margin: .35rem 0 0; }
+.referral-results-list .bill:last-child { border-bottom: 0; }

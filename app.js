@@ -8,14 +8,7 @@ const groups = [...document.querySelectorAll('.bill-group')].map(section => ({
 }))
 const count = document.getElementById('count')
 const clear = document.getElementById('clear')
-const results = document.getElementById('bill-results')
-const updateReferralChart = createReferralChart(groups, (topic, committee) => {
-  form.reset()
-  form.elements.topic.value = topic
-  form.elements.committee.value = committee
-  apply('#bill-results')
-  results.focus()
-})
+createReferralChart(groups)
 
 function billCount(n) {
   return `${n} ${n === 1 ? 'bill' : 'bills'}`
@@ -39,13 +32,15 @@ function apply(hash = location.hash) {
     shown += groupShown
   }
   const active = Object.entries(filters).filter(([, value]) => value)
-  updateReferralChart(filters.topic, filters.committee)
   const route = filters.topic && filters.committee
     ? ` · ${form.elements.topic.selectedOptions[0].text} → ${filters.committee}`
     : ''
   count.textContent = shown ? billCount(shown) + route : 'No bills match. Try fewer filters.'
   clear.hidden = !active.length
-  const query = active.length ? '?' + new URLSearchParams(active) : ''
+  const params = new URLSearchParams(active)
+  const band = new URLSearchParams(location.search).get('band')
+  if (band) params.set('band', band)
+  const query = params.size ? '?' + params : ''
   history.replaceState(null, '', location.pathname + query + hash)
 }
 

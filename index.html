@@ -22,7 +22,7 @@
 <section class="news"><h2>This week</h2><div><p>No bill has moved. The newest filings are from December 17, 2026:</p><ul><li><a href="bills/H3743.html"><b>H.3743</b> Devices &amp; Gen-SI in K-2</a></li><li><a href="bills/H3688.html"><b>H.3688</b> Large Data Center Pause</a></li><li><a href="bills/H3693.html"><b>H.3693</b> Data Center Accountability Act</a></li><li><a href="bills/H3742.html"><b>H.3742</b> Data Center Certification</a></li><li><a href="bills/H3680.html"><b>H.3680</b> License Plate Reader Rules</a></li><li><a href="bills/H3739.html"><b>H.3739</b> Protection from Mass Surveillance Act</a></li><li><a href="bills/H3767.html"><b>H.3767</b> License Plate Reader Rules &amp; Training</a></li></ul><p class="quiet">Last checked December 23, 2026. Updated weekly.</p></div></section>
 <section class="referrals" aria-labelledby="referrals-title" hidden>
   <h2 id="referrals-title">Where bills are referred</h2>
-  <p id="referrals-help">Each band connects a topic to a committee. Wider bands represent more bills. Select a band to filter the bills below by that topic and committee.</p>
+  <p id="referrals-help">Each band connects a topic to a committee. Wider bands represent more bills. Select a band to see its bills directly below the diagram.</p>
   <label class="route-picker">Find a band
     <select id="referral-route"><option value="" disabled>Choose a topic and committee</option></select>
   </label>
@@ -30,6 +30,14 @@
   <div class="chart-scroll" role="region" aria-label="Bill referrals diagram" tabindex="0">
     <svg id="referral-chart" role="group" aria-labelledby="referrals-title" aria-describedby="referrals-help"></svg>
   </div>
+  <p id="referral-status" class="visually-hidden" role="status"></p>
+  <section class="referral-results" aria-labelledby="referral-results-title" hidden>
+    <div class="referral-results-header">
+      <h3 id="referral-results-title">Matching bills</h3>
+      <p id="referral-results-summary"></p>
+    </div>
+    <ul class="referral-results-list" role="list"></ul>
+  </section>
 </section>
 <section><h2 id="bills">All bills</h2>
 <form class="filters" role="search">

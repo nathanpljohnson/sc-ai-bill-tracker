@@ -8,10 +8,14 @@ function svgElement(name, attributes, label) {
   return element
 }
 
-export function createReferralChart(groups, selectRoute) {
+export function createReferralChart(groups) {
   const section = document.querySelector('.referrals')
   const chart = document.getElementById('referral-chart')
   const picker = document.getElementById('referral-route')
+  const results = section.querySelector('.referral-results')
+  const resultsList = section.querySelector('.referral-results-list')
+  const summary = document.getElementById('referral-results-summary')
+  const status = document.getElementById('referral-status')
   const committees = new Map()
   const topics = groups.map(({ rows }, index) => {
     const topic = rows[0].dataset.topic
@@ -22,15 +26,15 @@ export function createReferralChart(groups, selectRoute) {
       if (!name) continue
       if (!committees.has(name)) committees.set(name, { label: name, size: 0, positionTotal: 0 })
       const committee = committees.get(name)
-      if (!node.routes.has(name)) node.routes.set(name, { topic, committee, count: 0 })
-      node.routes.get(name).count += 1
+      if (!node.routes.has(name)) node.routes.set(name, { topic, committee, bills: [] })
+      node.routes.get(name).bills.push(row)
       node.size += 1
       committee.size += 1
       committee.positionTotal += index
     }
     return node
   }).filter(node => node.size)
-  if (!topics.length) return () => {}
+  if (!topics.length) return
 
   const destinations = [...committees.values()].sort(
     (a, b) => a.positionTotal / a.size - b.positionTotal / b.size || a.label.localeCompare(b.label)
@@ -60,7 +64,7 @@ export function createReferralChart(groups, selectRoute) {
     for (const committee of destinations) {
       const route = topic.routes.get(committee.label)
       if (!route) continue
-      const thickness = route.count * heightPerBill
+      const thickness = route.bills.length * heightPerBill
       const y1 = topic.nextY
       const y2 = committee.nextY
       topic.nextY += thickness
@@ -68,20 +72,21 @@ export function createReferralChart(groups, selectRoute) {
 
       const path = `M ${left} ${y1} C ${controlLeft} ${y1}, ${controlRight} ${y2}, ${right} ${y2}
         v ${thickness} C ${controlRight} ${y2 + thickness}, ${controlLeft} ${y1 + thickness}, ${left} ${y1 + thickness} Z`
-      const label = `${topic.label} → ${committee.label} · ${route.count} ${route.count === 1 ? 'bill' : 'bills'}`
-      const query = new URLSearchParams({ topic: route.topic, committee: committee.label })
-      const link = svgElement('a', { href: `?${query}#bill-results`, 'aria-label': label, class: 'referral-band' })
-      link.append(svgElement('title', {}, label), svgElement('path', { d: path, fill: topic.color }))
+      const count = route.bills.length
+      route.label = `${topic.label} → ${committee.label} · ${count} ${count === 1 ? 'bill' : 'bills'}`
+      route.value = new URLSearchParams({ topic: route.topic, committee: committee.label }).toString()
+      const query = new URLSearchParams({ band: route.value })
+      const link = svgElement('a', { href: `?${query}#referrals-title`, 'aria-label': route.label, class: 'referral-band' })
+      link.append(svgElement('title', {}, route.label), svgElement('path', { d: path, fill: topic.color }))
       link.addEventListener('click', event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
         event.preventDefault()
-        selectRoute(route.topic, committee.label)
+        showRoute(route)
       })
       chart.append(link)
       route.link = link
-      route.value = query.toString()
       routes.push(route)
-      picker.add(new Option(label, route.value))
+      picker.add(new Option(route.label, route.value))
     }
   }
 
@@ -101,19 +106,33 @@ export function createReferralChart(groups, selectRoute) {
   }
   drawColumn(topics, left, true, 'Topic')
   drawColumn(destinations, right, false, 'Committee')
-  picker.addEventListener('change', () => {
-    const route = routes.find(item => item.value === picker.value)
-    if (route) selectRoute(route.topic, route.committee.label)
-  })
-  section.hidden = false
-
-  return (topic, committee) => {
-    const active = routes.find(route => route.topic === topic && route.committee.label === committee)
+  function showRoute(active) {
     for (const route of routes) {
       if (route === active) route.link.setAttribute('aria-current', 'true')
       else route.link.removeAttribute('aria-current')
     }
-    chart.classList.toggle('has-selection', Boolean(active))
-    picker.value = active?.value || ''
+    chart.classList.add('has-selection')
+    picker.value = active.value
+    summary.textContent = active.label
+    resultsList.replaceChildren(...active.bills.map(row => {
+      const item = document.createElement('li')
+      item.className = 'bill'
+      item.append(...[...row.children].map(child => child.cloneNode(true)))
+      return item
+    }))
+    results.hidden = false
+    status.textContent = active.label + '. Matching bills are directly below the diagram.'
+    const url = new URL(location.href)
+    url.searchParams.set('band', active.value)
+    history.replaceState(null, '', url)
   }
+
+  picker.addEventListener('change', () => {
+    const route = routes.find(item => item.value === picker.value)
+    if (route) showRoute(route)
+  })
+  section.hidden = false
+  const initial = new URLSearchParams(location.search).get('band')
+  const route = routes.find(item => item.value === initial)
+  if (route) showRoute(route)
 }
