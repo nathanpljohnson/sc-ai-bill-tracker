@@ -11,7 +11,10 @@ function svgElement(name, attributes, label) {
 export function createReferralChart(groups) {
   const section = document.querySelector('.referrals')
   const chart = document.getElementById('referral-chart')
-  const picker = document.getElementById('referral-route')
+  const picker = document.getElementById('referral-topic')
+  const committeeList = document.getElementById('referral-committees')
+  const mobileButtons = new Map()
+  let displayedTopic
   const results = section.querySelector('.referral-results')
   const resultsList = section.querySelector('.referral-results-list')
   const summary = document.getElementById('referral-results-summary')
@@ -20,7 +23,7 @@ export function createReferralChart(groups) {
   const topics = groups.map(({ rows }, index) => {
     const topic = rows[0].dataset.topic
     const label = rows[0].closest('.bill-group').querySelector('h3').firstChild.textContent.trim()
-    const node = { label, color: colors[index % colors.length], size: 0, routes: new Map() }
+    const node = { value: topic, label, color: colors[index % colors.length], size: 0, routes: new Map() }
     for (const row of rows) {
       const name = row.dataset.committee
       if (!name) continue
@@ -61,6 +64,7 @@ export function createReferralChart(groups) {
   const controlRight = right - 195
   const routes = []
   for (const topic of topics) {
+    picker.add(new Option(topic.label, topic.value))
     for (const committee of destinations) {
       const route = topic.routes.get(committee.label)
       if (!route) continue
@@ -86,7 +90,6 @@ export function createReferralChart(groups) {
       chart.append(link)
       route.link = link
       routes.push(route)
-      picker.add(new Option(route.label, route.value))
     }
   }
 
@@ -106,33 +109,75 @@ export function createReferralChart(groups) {
   }
   drawColumn(topics, left, true, 'Topic')
   drawColumn(destinations, right, false, 'Committee')
+  function showTopic(topic) {
+    if (topic === displayedTopic) return
+    displayedTopic = topic
+    picker.value = topic.value
+    mobileButtons.clear()
+    const topicRoutes = [...topic.routes.values()].sort(
+      (a, b) => b.bills.length - a.bills.length || a.committee.label.localeCompare(b.committee.label)
+    )
+    const items = topicRoutes.map(route => {
+      const item = document.createElement('li')
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'mobile-referral'
+      button.setAttribute('aria-controls', 'referral-results')
+      button.setAttribute('aria-pressed', 'false')
+      const band = document.createElement('span')
+      band.className = 'mobile-referral-band'
+      band.style.setProperty('--band-share', route.bills.length / topic.size)
+      band.style.setProperty('--band-color', topic.color)
+      band.setAttribute('aria-hidden', 'true')
+      const name = document.createElement('span')
+      name.textContent = route.committee.label
+      const count = document.createElement('span')
+      count.className = 'mobile-referral-count'
+      count.textContent = `${route.bills.length} ${route.bills.length === 1 ? 'bill' : 'bills'}`
+      button.append(band, name, count)
+      button.addEventListener('click', () => showRoute(route))
+      mobileButtons.set(route, button)
+      item.append(button)
+      return item
+    })
+    committeeList.replaceChildren(...items)
+  }
+
   function showRoute(active) {
     for (const route of routes) {
       if (route === active) route.link.setAttribute('aria-current', 'true')
       else route.link.removeAttribute('aria-current')
     }
-    chart.classList.add('has-selection')
-    picker.value = active.value
-    summary.textContent = active.label
-    resultsList.replaceChildren(...active.bills.map(row => {
+    chart.classList.toggle('has-selection', Boolean(active))
+    if (active) showTopic(topics.find(topic => topic.value === active.topic))
+    for (const [route, button] of mobileButtons) {
+      button.setAttribute('aria-pressed', String(route === active))
+    }
+    const url = new URL(location.href)
+    if (active) url.searchParams.set('band', active.value)
+    else url.searchParams.delete('band')
+    history.replaceState(null, '', url)
+
+    results.hidden = !active
+    summary.textContent = active?.label || ''
+    resultsList.replaceChildren(...(active?.bills || []).map(row => {
       const item = document.createElement('li')
       item.className = 'bill'
       item.append(...[...row.children].map(child => child.cloneNode(true)))
       return item
     }))
-    results.hidden = false
-    status.textContent = active.label + '. Matching bills are directly below the diagram.'
-    const url = new URL(location.href)
-    url.searchParams.set('band', active.value)
-    history.replaceState(null, '', url)
+    status.textContent = active
+      ? active.label + '. Matching bills are directly below the diagram.'
+      : `${displayedTopic.routes.size} committees for ${displayedTopic.label}.`
   }
 
   picker.addEventListener('change', () => {
-    const route = routes.find(item => item.value === picker.value)
-    if (route) showRoute(route)
+    showTopic(topics.find(topic => topic.value === picker.value))
+    showRoute(null)
   })
   section.hidden = false
   const initial = new URLSearchParams(location.search).get('band')
   const route = routes.find(item => item.value === initial)
   if (route) showRoute(route)
+  else showTopic(topics[0])
 }

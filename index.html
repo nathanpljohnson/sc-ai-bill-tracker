@@ -23,15 +23,17 @@
 <section class="referrals" aria-labelledby="referrals-title" hidden>
   <h2 id="referrals-title">Where bills are referred</h2>
   <p id="referrals-help">Each band connects a topic to a committee. Wider bands represent more bills. Select a band to see its bills directly below the diagram.</p>
-  <label class="route-picker">Find a band
-    <select id="referral-route"><option value="" disabled>Choose a topic and committee</option></select>
-  </label>
-  <p class="chart-scroll-note">Scroll sideways to see the full diagram.</p>
-  <div class="chart-scroll" role="region" aria-label="Bill referrals diagram" tabindex="0">
+  <div class="referral-mobile">
+    <p>Choose a topic to see where its bills were referred.</p>
+    <label>Topic <select id="referral-topic"></select></label>
+    <h3 id="referral-committees-title">Committees</h3>
+    <ul id="referral-committees" role="list" aria-labelledby="referral-committees-title"></ul>
+  </div>
+  <div class="chart-frame">
     <svg id="referral-chart" role="group" aria-labelledby="referrals-title" aria-describedby="referrals-help"></svg>
   </div>
   <p id="referral-status" class="visually-hidden" role="status"></p>
-  <section class="referral-results" aria-labelledby="referral-results-title" hidden>
+  <section class="referral-results" id="referral-results" aria-labelledby="referral-results-title" hidden>
     <div class="referral-results-header">
       <h3 id="referral-results-title">Matching bills</h3>
       <p id="referral-results-summary"></p>
