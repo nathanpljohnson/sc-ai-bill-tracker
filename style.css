@@ -300,3 +300,14 @@ main > .referrals { margin-top: 2rem; }
   .map-controls { width: 100%; }
   .map-controls select { flex: 1 1 10rem; min-width: 0; }
 }
+
+.map-bill { color: var(--ink); }
+.map-viewport.is-dragging .map-bill { cursor: grabbing; }
+.map-quick-preview {
+  position: fixed; z-index: 5; width: min(21rem, calc(100vw - 20px));
+  padding: .8rem .9rem; border: 1px solid #99a7d1; border-radius: 8px;
+  background: #fff; color: var(--ink); box-shadow: 0 6px 20px #19285e26;
+}
+.map-quick-preview p { margin: 0; }
+.map-quick-preview .map-quick-title { font: 700 1rem/1.35 Besley, Georgia, serif; color: var(--indigo); }
+.map-quick-preview .map-quick-summary { margin-top: .35rem; font-size: .875rem; line-height: 1.45; }

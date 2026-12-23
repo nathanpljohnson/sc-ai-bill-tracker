@@ -33,6 +33,10 @@ export function createBillMap(groups) {
   const minus = document.getElementById('map-minus')
   const plus = document.getElementById('map-plus')
   const reset = document.getElementById('map-reset')
+  const hint = document.querySelector('.map-quick-preview')
+  const hintTitle = hint.querySelector('.map-quick-title')
+  const hintSummary = hint.querySelector('.map-quick-summary')
+  const canHover = window.matchMedia('(hover: hover)')
   const dialog = document.getElementById('map-preview')
   const dialogBody = dialog.querySelector('.map-preview-body')
   const dialogTitle = document.getElementById('map-preview-title')
@@ -45,23 +49,86 @@ export function createBillMap(groups) {
   let dragged = false
   let downPoint
   const pointers = new Map()
+  let hintTarget
+  let dismissTimer
+
+  function hideHint() {
+    clearTimeout(dismissTimer)
+    hintTarget = undefined
+    hint.hidden = true
+  }
+
+  function positionHint() {
+    if (!hintTarget) return
+    const target = hintTarget.getBoundingClientRect()
+    const board = viewport.getBoundingClientRect()
+    const screenWidth = document.documentElement.clientWidth
+    const screenHeight = document.documentElement.clientHeight
+    if (!hintTarget.getClientRects().length ||
+      target.right <= board.left || target.left >= board.right ||
+      target.bottom <= Math.max(board.top, 0) || target.top >= Math.min(board.bottom, screenHeight)) {
+      hideHint()
+      return
+    }
+
+    const gap = 10
+    const roomRight = screenWidth - target.right - gap
+    const roomLeft = target.left - gap
+    let left = target.left
+    let top = target.bottom + gap
+    if (roomRight >= hint.offsetWidth || roomLeft >= hint.offsetWidth) {
+      left = roomRight >= hint.offsetWidth ? target.right + gap : target.left - gap - hint.offsetWidth
+      top = target.top + (target.height - hint.offsetHeight) / 2
+    } else if (top + hint.offsetHeight > screenHeight - gap) {
+      top = target.top - gap - hint.offsetHeight
+    }
+    hint.style.left = `${clamp(left, gap, screenWidth - gap - hint.offsetWidth)}px`
+    hint.style.top = `${clamp(top, gap, screenHeight - gap - hint.offsetHeight)}px`
+  }
+
+  function showHint(target, item) {
+    if (dialog.open || pointers.size) return
+    clearTimeout(dismissTimer)
+    hintTarget = target
+    hintTitle.textContent = item.title
+    hintSummary.textContent = item.summary.textContent
+    hint.hidden = false
+    positionHint()
+  }
+
+  function deferHintDismiss() {
+    clearTimeout(dismissTimer)
+    dismissTimer = setTimeout(() => {
+      if (hintTarget === document.activeElement && hintTarget?.matches(':focus-visible')) return
+      hideHint()
+    }, 160)
+  }
+
+  hint.addEventListener('pointerenter', () => clearTimeout(dismissTimer))
+  hint.addEventListener('pointerleave', deferHintDismiss)
+  window.addEventListener('scroll', positionHint, { passive: true })
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && hintTarget) {
+      hideHint()
+      event.preventDefault()
+    }
+  })
 
   function preview(item) {
+    hideHint()
     const visibleRows = item.rows.filter(row => !row.hidden)
     dialogTitle.textContent = item.title
     const content = []
-    const proposal = item.companion?.querySelector('.companion-proposal .bill-preview')
-    if (proposal) content.push(proposal.cloneNode(true))
+    content.push(item.summary.cloneNode(true))
     for (const row of visibleRows) {
       const version = element('div', 'map-preview-version')
       const link = row.querySelector('.bill-intro a')
       const heading = element('h4')
       const number = billLabel(row)
-      const label = item.companion ? link.textContent : `Read ${number}`
+      const label = item.companion ? link.textContent : `Read more · ${number}`
       const detail = element('a', '', label)
       detail.href = link.href
       heading.append(detail)
-      if (!proposal) version.append(row.querySelector('.bill-preview').cloneNode(true))
       version.append(heading, row.querySelector('.bill-facts').cloneNode(true))
       content.push(version)
     }
@@ -89,20 +156,47 @@ export function createBillMap(groups) {
         paired.get(companion).rows.push(row)
         continue
       }
-      const item = { rows: [row], title: proposalTitle(row), companion }
+      const summary = companion?.querySelector('.companion-proposal .bill-preview') || row.querySelector('.bill-preview')
+      const item = { rows: [row], title: proposalTitle(row), summary, companion }
       const node = element('li')
-      const button = element('button', 'map-bill')
-      button.type = 'button'
-      button.setAttribute('aria-haspopup', 'dialog')
-      button.title = item.title
+      const control = element(companion ? 'button' : 'a', 'map-bill')
+      if (companion) {
+        control.type = 'button'
+        control.setAttribute('aria-haspopup', 'dialog')
+      } else {
+        control.href = row.querySelector('.bill-intro a').href
+        control.draggable = false
+      }
+
+      const description = element('span', '', summary.textContent)
+      description.id = `map-summary-${index}-${items.length}`
+      description.hidden = true
+      control.setAttribute('aria-describedby', description.id)
+
       const number = element('span', 'map-bill-number')
       const dot = element('span', 'map-dot')
       dot.setAttribute('aria-hidden', 'true')
-      button.append(dot, element('span', 'map-bill-title', item.title), number)
-      button.addEventListener('click', () => preview(item))
-      node.append(button)
+      control.append(dot, element('span', 'map-bill-title', item.title), number)
+      control.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') showHint(control, item)
+      })
+      control.addEventListener('pointerleave', deferHintDismiss)
+      control.addEventListener('focus', () => {
+        if (control.matches(':focus-visible')) showHint(control, item)
+      })
+      control.addEventListener('blur', () => {
+        if (hintTarget === control && !control.matches(':hover')) deferHintDismiss()
+      })
+      control.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+        if (companion || event.pointerType === 'touch' || !canHover.matches) {
+          event.preventDefault()
+          preview(item)
+        }
+      })
+      node.append(control, description)
       nodes.append(node)
-      Object.assign(item, { node, button, number })
+      Object.assign(item, { node, button: control, number })
       if (companion) paired.set(companion, item)
       items.push(item)
     }
@@ -133,6 +227,7 @@ export function createBillMap(groups) {
     world.style.setProperty('--overview-heading-size', `${Math.max(24, 11 / scale)}px`)
     minus.disabled = scale <= fitScale + .001
     plus.disabled = scale >= 2
+    positionHint()
   }
 
   function layout() {
@@ -269,6 +364,7 @@ export function createBillMap(groups) {
   viewport.addEventListener('pointerdown', event => {
     if (event.button !== 0 || world.hidden) return
     if (!pointers.size) {
+      hideHint()
       downPoint = { x: event.clientX, y: event.clientY }
       dragged = false
     }
