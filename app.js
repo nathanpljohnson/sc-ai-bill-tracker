@@ -1,4 +1,4 @@
-import { createReferralChart } from './referrals.js?v=companion-previews-1'
+import { createReferralChart } from './referrals.js?v=ai-and-sankey-1'
 
 const form = document.querySelector('.filters')
 const groups = [...document.querySelectorAll('.bill-group')].map(section => ({
@@ -41,7 +41,7 @@ function billCount(n) {
 
 function apply(hash = location.hash) {
   const filters = Object.fromEntries(new FormData(form))
-  const words = filters.q.toLowerCase().replace(/\bsi\b/g, 'ai').split(/\s+/).filter(Boolean)
+  const words = filters.q.toLowerCase().split(/\s+/).filter(Boolean)
   let shown = 0
   for (const group of groups) {
     let groupShown = 0

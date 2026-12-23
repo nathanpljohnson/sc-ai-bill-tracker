@@ -195,9 +195,10 @@ footer p { max-width: 46rem; margin: .5rem 0; }
 }
 .bill-subgroup { margin: 1rem 0 1.35rem; }
 .bill-subgroup > h4 { margin: 0 0 .6rem; font-family: Besley, Georgia, serif; font-size: 1rem; }
-.referrals-disclosure { margin-top: 2.5rem; border-top: 1px solid var(--rule); }
+.referrals-disclosure { margin-top: 1rem; border-bottom: 1px solid var(--rule); }
 .referrals-disclosure > summary {
-  padding: .9rem 0;
+  padding: .85rem .9rem;
+  background: #edf0fa;
   color: var(--link);
   font-weight: 700;
   cursor: pointer;
