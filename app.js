@@ -1,4 +1,5 @@
-import { createReferralChart } from './referrals.js?v=ai-and-sankey-1'
+import { createBillMap } from './bill-map.js?v=bill-map-1'
+import { createReferralChart } from './referrals.js?v=bill-map-1'
 
 const form = document.querySelector('.filters')
 const groups = [...document.querySelectorAll('.bill-group')].map(section => ({
@@ -9,31 +10,8 @@ const groups = [...document.querySelectorAll('.bill-group')].map(section => ({
 }))
 const count = document.getElementById('count')
 const clear = document.getElementById('clear')
-const referrals = document.querySelector('.referrals-disclosure')
-const referralsTitle = document.getElementById('referrals-title')
-
-function openReferralsFromLink() {
-  if (location.hash !== '#referrals-title') return
-  referrals.open = true
-  renderReferrals()
-  referralsTitle.scrollIntoView()
-}
-
-function renderReferrals() {
-  if (referralsTitle.closest('.referrals').hidden) createReferralChart(groups)
-  referrals.removeEventListener('toggle', renderWhenOpen)
-}
-
-function renderWhenOpen() {
-  if (referrals.open) renderReferrals()
-}
-
-referrals.addEventListener('toggle', renderWhenOpen)
-window.addEventListener('hashchange', openReferralsFromLink)
-document.querySelector('a[href="#referrals-title"]').addEventListener('click', () => {
-  referrals.open = true
-  renderWhenOpen()
-})
+createReferralChart(groups)
+const billMap = createBillMap(groups)
 
 function billCount(n) {
   return `${n} ${n === 1 ? 'bill' : 'bills'}`
@@ -62,6 +40,7 @@ function apply(hash = location.hash) {
     group.count.textContent = billCount(groupShown)
     shown += groupShown
   }
+  billMap.update()
   const active = Object.entries(filters).filter(([, value]) => value)
   const route = filters.topic && filters.committee
     ? ` · ${form.elements.topic.selectedOptions[0].text} → ${filters.committee}`
@@ -90,16 +69,10 @@ clear.addEventListener('click', () => {
 })
 apply()
 
-for (const link of document.querySelectorAll('.topic-index a')) {
-  link.addEventListener('click', () => {
-    if (document.querySelector(link.hash).closest('.bill-group').hidden) {
-      form.reset()
-      apply()
-    }
-  })
+function openLinkedTopic() {
+  if (billMap.openTopic(location.hash.slice(1))) {
+    document.getElementById('bills').scrollIntoView()
+  }
 }
-if (location.hash === '#referrals-title') openReferralsFromLink()
-else if (new URLSearchParams(location.search).has('band')) {
-  referrals.open = true
-  renderReferrals()
-}
+window.addEventListener('hashchange', openLinkedTopic)
+openLinkedTopic()

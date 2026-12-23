@@ -1,0 +1,294 @@
+const mapColors = ['#4a5dad', '#927032', '#24796a', '#86506d', '#526e41', '#346f87']
+
+function element(tag, className, text) {
+  const node = document.createElement(tag)
+  if (className) node.className = className
+  if (text) node.textContent = text
+  return node
+}
+
+function billLabel(row) {
+  const link = row.querySelector('.bill-intro a')
+  return link.querySelector('.num')?.textContent || link.textContent.split('·').at(-1).trim()
+}
+
+function proposalTitle(row) {
+  const proposal = row.closest('.companion-set')?.querySelector('.companion-proposal h4')
+  if (proposal) return proposal.textContent
+  const link = row.querySelector('.bill-intro a')
+  return link.lastChild.textContent.trim()
+}
+
+export function createBillMap(groups) {
+  const map = document.querySelector('.bill-map')
+  const viewport = map.querySelector('.map-viewport')
+  const world = map.querySelector('.map-world')
+  const empty = map.querySelector('.map-empty')
+  const topicSelect = document.getElementById('map-topic')
+  const minus = document.getElementById('map-minus')
+  const plus = document.getElementById('map-plus')
+  const reset = document.getElementById('map-reset')
+  const dialog = document.getElementById('map-preview')
+  const dialogBody = dialog.querySelector('.map-preview-body')
+  const dialogTitle = document.getElementById('map-preview-title')
+
+  let scale = 1
+  let x = 0
+  let y = 0
+  let fitScale = 1
+  let selected
+  let dragged = false
+  let downPoint
+  const pointers = new Map()
+
+  function preview(item) {
+    const visibleRows = item.rows.filter(row => !row.hidden)
+    dialogTitle.textContent = item.title
+    const content = []
+    const proposal = item.companion?.querySelector('.companion-proposal .bill-preview')
+    if (proposal) content.push(proposal.cloneNode(true))
+    for (const row of visibleRows) {
+      const version = element('div', 'map-preview-version')
+      const link = row.querySelector('.bill-intro a')
+      const heading = element('h4')
+      const number = billLabel(row)
+      const label = item.companion ? link.textContent : `Read ${number}`
+      const detail = element('a', '', label)
+      detail.href = link.href
+      heading.append(detail)
+      if (!proposal) version.append(row.querySelector('.bill-preview').cloneNode(true))
+      version.append(heading, row.querySelector('.bill-facts').cloneNode(true))
+      content.push(version)
+    }
+    dialogBody.replaceChildren(...content)
+    dialog.showModal()
+  }
+
+  const topics = groups.map(({ section, rows }, index) => {
+    const heading = section.querySelector('h3')
+    const title = heading.firstChild.textContent.trim()
+    const card = element('section', 'map-cluster')
+    const headingWrapper = element('h3')
+    const zoom = element('button', 'map-cluster-title', title)
+    zoom.type = 'button'
+    zoom.setAttribute('aria-label', `Zoom to ${title}`)
+    headingWrapper.append(zoom)
+    const tally = element('p', 'map-tally')
+    const nodes = element('ul', 'map-nodes')
+    nodes.setAttribute('role', 'list')
+    const items = []
+    const paired = new Map()
+    for (const row of rows) {
+      const companion = row.closest('.companion-set')
+      if (companion && paired.has(companion)) {
+        paired.get(companion).rows.push(row)
+        continue
+      }
+      const item = { rows: [row], title: proposalTitle(row), companion }
+      const node = element('li')
+      const button = element('button', 'map-bill')
+      button.type = 'button'
+      button.setAttribute('aria-haspopup', 'dialog')
+      button.title = item.title
+      const number = element('span', 'map-bill-number')
+      button.append(number, element('span', 'map-bill-title', item.title))
+      button.addEventListener('click', () => preview(item))
+      node.append(button)
+      nodes.append(node)
+      Object.assign(item, { node, button, number })
+      if (companion) paired.set(companion, item)
+      items.push(item)
+    }
+    card.style.setProperty('--cluster-accent', mapColors[index % mapColors.length])
+    card.append(headingWrapper, tally, nodes)
+    world.append(card)
+    const option = new Option(title, heading.id)
+    topicSelect.add(option)
+    const topic = { id: heading.id, card, option, tally, items }
+    zoom.addEventListener('click', () => focusTopic(topic))
+    return topic
+  })
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value))
+  }
+
+  function constrain(offset, viewportSize, worldSize) {
+    if (worldSize <= viewportSize) return (viewportSize - worldSize) / 2
+    return clamp(offset, viewportSize - worldSize - 16, 16)
+  }
+
+  function draw() {
+    x = constrain(x, viewport.clientWidth, world.offsetWidth * scale)
+    y = constrain(y, viewport.clientHeight, world.offsetHeight * scale)
+    world.style.transform = `translate(${x}px, ${y}px) scale(${scale})`
+    world.classList.toggle('map-close', scale >= .85)
+    minus.disabled = scale <= fitScale + .001
+    plus.disabled = scale >= 2
+  }
+
+  function fit() {
+    selected = undefined
+    topicSelect.value = ''
+    const compact = viewport.clientWidth < 540
+    world.classList.toggle('map-compact', compact)
+    world.style.setProperty('--map-columns', compact ? 3 : 4)
+    fitScale = Math.min(
+      (viewport.clientWidth - 24) / world.offsetWidth,
+      (viewport.clientHeight - 24) / world.offsetHeight,
+      1
+    )
+    scale = fitScale
+    x = (viewport.clientWidth - world.offsetWidth * scale) / 2
+    y = (viewport.clientHeight - world.offsetHeight * scale) / 2
+    draw()
+  }
+
+  function focusTopic(topic) {
+    selected = topic
+    topicSelect.value = topic.id
+    const { card } = topic
+    scale = Math.max(fitScale, Math.min(
+      (viewport.clientWidth - 28) / card.offsetWidth,
+      (viewport.clientHeight - 28) / card.offsetHeight,
+      1.6
+    ))
+    x = viewport.clientWidth / 2 - (card.offsetLeft + card.offsetWidth / 2) * scale
+    y = viewport.clientHeight / 2 - (card.offsetTop + card.offsetHeight / 2) * scale
+    draw()
+  }
+
+  function zoomAt(factor, centerX = viewport.clientWidth / 2, centerY = viewport.clientHeight / 2) {
+    const next = clamp(scale * factor, fitScale, 2)
+    x = centerX - (centerX - x) * next / scale
+    y = centerY - (centerY - y) * next / scale
+    scale = next
+    draw()
+  }
+
+  function update() {
+    const visible = []
+    for (const topic of topics) {
+      let total = 0
+      for (const item of topic.items) {
+        const rows = item.rows.filter(row => !row.hidden)
+        const label = rows.map(billLabel).join(' / ')
+        item.node.hidden = !rows.length
+        item.number.textContent = rows.length > 1 ? billLabel(rows[0]) + ' +' : label
+        item.button.setAttribute('aria-label', `${label} · ${item.title}`)
+        total += rows.length
+      }
+      topic.tally.textContent = `${total} ${total === 1 ? 'bill' : 'bills'}`
+      topic.card.hidden = topic.option.hidden = !total
+      if (total) visible.push(topic)
+    }
+    world.hidden = !visible.length
+    empty.hidden = Boolean(visible.length)
+    topicSelect.disabled = reset.disabled = !visible.length
+    if (!visible.length) {
+      plus.disabled = minus.disabled = true
+      return
+    }
+    const current = selected
+    fit()
+    if (visible.length === 1) focusTopic(visible[0])
+    else if (current && !current.card.hidden) focusTopic(current)
+  }
+
+  topicSelect.addEventListener('change', () => {
+    const topic = topics.find(item => item.id === topicSelect.value)
+    if (topic) focusTopic(topic)
+    else fit()
+  })
+  reset.addEventListener('click', fit)
+  minus.addEventListener('click', () => zoomAt(1 / 1.3))
+  plus.addEventListener('click', () => zoomAt(1.3))
+  viewport.addEventListener('keydown', event => {
+    const direction = { ArrowLeft: [55, 0], ArrowRight: [-55, 0], ArrowUp: [0, 55], ArrowDown: [0, -55] }[event.key]
+    if (!direction || world.hidden) return
+    event.preventDefault()
+    x += direction[0]
+    y += direction[1]
+    draw()
+  })
+  viewport.addEventListener('focusin', event => {
+    if (pointers.size || event.target === viewport) return
+    const node = event.target.getBoundingClientRect()
+    const bounds = viewport.getBoundingClientRect()
+    if (node.left < bounds.left || node.right > bounds.right) x += bounds.left + bounds.width / 2 - (node.left + node.width / 2)
+    if (node.top < bounds.top || node.bottom > bounds.bottom) y += bounds.top + bounds.height / 2 - (node.top + node.height / 2)
+    draw()
+  })
+
+  viewport.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || world.hidden) return
+    if (!pointers.size) {
+      downPoint = { x: event.clientX, y: event.clientY }
+      dragged = false
+    }
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+  })
+  viewport.addEventListener('pointermove', event => {
+    const before = pointers.get(event.pointerId)
+    if (!before) return
+    const next = { x: event.clientX, y: event.clientY }
+    const other = [...pointers.entries()].find(([id]) => id !== event.pointerId)?.[1]
+    if (other) {
+      const bounds = viewport.getBoundingClientRect()
+      const distance = Math.hypot(before.x - other.x, before.y - other.y)
+      if (distance > 0) {
+        zoomAt(Math.hypot(next.x - other.x, next.y - other.y) / distance,
+          (before.x + other.x) / 2 - bounds.left, (before.y + other.y) / 2 - bounds.top)
+      }
+      x += (next.x - before.x) / 2
+      y += (next.y - before.y) / 2
+      dragged = true
+    } else {
+      if (!dragged && Math.hypot(next.x - downPoint.x, next.y - downPoint.y) < 5) return
+      x += next.x - before.x
+      y += next.y - before.y
+      dragged = true
+    }
+    pointers.set(event.pointerId, next)
+    if (!viewport.hasPointerCapture(event.pointerId)) viewport.setPointerCapture(event.pointerId)
+    viewport.classList.add('is-dragging')
+    draw()
+  })
+  function endPointer(event) {
+    pointers.delete(event.pointerId)
+    if (!pointers.size) viewport.classList.remove('is-dragging')
+  }
+  viewport.addEventListener('pointerup', endPointer)
+  viewport.addEventListener('pointercancel', endPointer)
+  viewport.addEventListener('lostpointercapture', endPointer)
+  viewport.addEventListener('pointerleave', event => {
+    if (!viewport.hasPointerCapture(event.pointerId)) endPointer(event)
+  })
+  viewport.addEventListener('click', event => {
+    if (dragged && event.detail) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  }, true)
+
+  map.hidden = false
+  document.getElementById('bill-source').hidden = true
+  document.querySelector('.topic-index').hidden = true
+  const observer = new ResizeObserver(() => {
+    if (world.hidden) return
+    const topic = selected
+    fit()
+    if (topic) focusTopic(topic)
+  })
+  observer.observe(viewport)
+
+  return {
+    update,
+    openTopic(id) {
+      const topic = topics.find(item => item.id === id && !item.card.hidden)
+      if (!topic) return false
+      focusTopic(topic)
+      return true
+    }
+  }
+}
