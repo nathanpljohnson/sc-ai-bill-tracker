@@ -1,14 +1,39 @@
-import { createReferralChart } from './referrals.js?v=referrals-2'
+import { createReferralChart } from './referrals.js?v=topic-clusters-1'
 
 const form = document.querySelector('.filters')
 const groups = [...document.querySelectorAll('.bill-group')].map(section => ({
   section,
   rows: [...section.querySelectorAll('.bill')],
-  count: section.querySelector('.group-count')
+  count: section.querySelector('.group-count'),
+  clusters: section.querySelectorAll('.bill-subgroup, .companion-set')
 }))
 const count = document.getElementById('count')
 const clear = document.getElementById('clear')
-createReferralChart(groups)
+const referrals = document.querySelector('.referrals-disclosure')
+const referralsTitle = document.getElementById('referrals-title')
+
+function openReferralsFromLink() {
+  if (location.hash !== '#referrals-title') return
+  referrals.open = true
+  renderReferrals()
+  referralsTitle.scrollIntoView()
+}
+
+function renderReferrals() {
+  if (referralsTitle.closest('.referrals').hidden) createReferralChart(groups)
+  referrals.removeEventListener('toggle', renderWhenOpen)
+}
+
+function renderWhenOpen() {
+  if (referrals.open) renderReferrals()
+}
+
+referrals.addEventListener('toggle', renderWhenOpen)
+window.addEventListener('hashchange', openReferralsFromLink)
+document.querySelector('a[href="#referrals-title"]').addEventListener('click', () => {
+  referrals.open = true
+  renderWhenOpen()
+})
 
 function billCount(n) {
   return `${n} ${n === 1 ? 'bill' : 'bills'}`
@@ -26,6 +51,12 @@ function apply(hash = location.hash) {
       ) && words.every(word => row.dataset.q.includes(word))
       row.hidden = !matches
       groupShown += Number(matches)
+    }
+    for (const cluster of group.clusters) {
+      const visible = cluster.querySelectorAll('.bill:not([hidden])').length
+      cluster.hidden = visible === 0
+      const label = cluster.querySelector('.companion-label')
+      if (label) label.hidden = visible < 2
     }
     group.section.hidden = groupShown === 0
     group.count.textContent = billCount(groupShown)
@@ -58,3 +89,17 @@ clear.addEventListener('click', () => {
   form.elements.q.focus()
 })
 apply()
+
+for (const link of document.querySelectorAll('.topic-index a')) {
+  link.addEventListener('click', () => {
+    if (document.querySelector(link.hash).closest('.bill-group').hidden) {
+      form.reset()
+      apply()
+    }
+  })
+}
+if (location.hash === '#referrals-title') openReferralsFromLink()
+else if (new URLSearchParams(location.search).has('band')) {
+  referrals.open = true
+  renderReferrals()
+}

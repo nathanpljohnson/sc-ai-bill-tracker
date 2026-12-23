@@ -52,9 +52,9 @@ button { font: inherit; color: var(--link); background: none; border: 0; padding
   display: grid; gap: .55rem; padding: .85rem 1rem 1rem;
   border-bottom: 1px solid var(--rule); overflow-wrap: anywhere;
 }
-.bill h4 { margin: 0; font: 700 1.05rem/1.4 Besley, Georgia, serif; }
-.bill h4 a { display: inline-block; padding: .15rem 0; }
-.bill h4 a:hover { text-decoration-thickness: 2px; }
+.bill :is(h4, h5) { margin: 0; font: 700 1.05rem/1.4 Besley, Georgia, serif; }
+.bill :is(h4, h5) a { display: inline-block; padding: .15rem 0; }
+.bill :is(h4, h5) a:hover { text-decoration-thickness: 2px; }
 .bill .num { display: block; margin-bottom: .2rem; font: 700 .8rem/1.4 'Public Sans', sans-serif; }
 .bill-facts { display: grid; gap: .55rem 1rem; font-size: .95rem; }
 .bill-facts dt { border: 0; padding: 0; font-size: .8rem; }
@@ -155,3 +155,65 @@ footer p { max-width: 46rem; margin: .5rem 0; }
 .referral-results-header h3 { font-size: 1.1rem; color: var(--indigo); }
 .referrals .referral-results-header p { margin: .35rem 0 0; }
 .referral-results-list .bill:last-child { border-bottom: 0; }
+
+.directory { padding-top: 2rem; }
+.directory h2, .bill-group h3, #referrals-title { scroll-margin-top: 1rem; }
+.topic-index { margin-top: .75rem; }
+.topic-index ul { display: flex; flex-wrap: wrap; gap: .35rem .85rem; }
+.topic-index a { display: inline-block; padding: .35rem .15rem; font-weight: 600; }
+.topic-index a:hover { text-decoration-thickness: 2px; }
+.directory .bill-group { margin-top: 2rem; }
+.directory .bill-group > h3 { margin-bottom: .75rem; padding: .8rem 1rem; font-size: 1.25rem; }
+.bill-grid { display: grid; gap: .8rem; }
+.bill-grid .bill { border: 1px solid var(--rule); border-radius: 4px; }
+.bill-preview { margin: .45rem 0 0; }
+.directory .bill {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: .85rem;
+}
+.directory .bill :is(h4, h5) { font-size: 1.13rem; }
+.directory .bill-facts {
+  border-top: 1px solid var(--rule);
+  padding-top: .7rem;
+  font-size: .875rem;
+}
+.companion-set {
+  grid-column: 1 / -1;
+  padding: .7rem;
+  border: 1px solid #aeb8dc;
+  border-radius: 4px;
+  background: #f2f4fc;
+}
+.companion-set .bill { background: #fff; }
+.companion-label {
+  margin: 0 0 .55rem;
+  padding-left: .15rem;
+  color: var(--indigo);
+  font-size: .875rem;
+  font-weight: 700;
+}
+.bill-subgroup { margin: 1rem 0 1.35rem; }
+.bill-subgroup > h4 { margin: 0 0 .6rem; font-family: Besley, Georgia, serif; font-size: 1rem; }
+.referrals-disclosure { margin-top: 2.5rem; border-top: 1px solid var(--rule); }
+.referrals-disclosure > summary {
+  padding: .9rem 0;
+  color: var(--link);
+  font-weight: 700;
+  cursor: pointer;
+}
+.referrals-disclosure > summary:hover { text-decoration: underline; }
+.referrals-disclosure > summary:focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; }
+.referrals-disclosure .referrals { margin-top: .5rem; margin-bottom: 1rem; }
+@media (min-width: 50rem) {
+  .bill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .directory .bill-facts { grid-template-columns: 1fr 1.25fr 1fr; }
+}
+@media (max-width: 31.99rem) {
+  .directory .bill-facts > div {
+    display: grid;
+    grid-template-columns: 6.1rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: .4rem;
+  }
+}
