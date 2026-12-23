@@ -1,3 +1,5 @@
+import { createReferralChart } from './referrals.js'
+
 const form = document.querySelector('.filters')
 const groups = [...document.querySelectorAll('.bill-group')].map(section => ({
   section,
@@ -6,12 +8,20 @@ const groups = [...document.querySelectorAll('.bill-group')].map(section => ({
 }))
 const count = document.getElementById('count')
 const clear = document.getElementById('clear')
+const results = document.getElementById('bill-results')
+const updateReferralChart = createReferralChart(groups, (topic, committee) => {
+  form.reset()
+  form.elements.topic.value = topic
+  form.elements.committee.value = committee
+  apply('#bill-results')
+  results.focus()
+})
 
 function billCount(n) {
   return `${n} ${n === 1 ? 'bill' : 'bills'}`
 }
 
-function apply() {
+function apply(hash = location.hash) {
   const filters = Object.fromEntries(new FormData(form))
   const words = filters.q.toLowerCase().replace(/\bsi\b/g, 'ai').split(/\s+/).filter(Boolean)
   let shown = 0
@@ -29,10 +39,14 @@ function apply() {
     shown += groupShown
   }
   const active = Object.entries(filters).filter(([, value]) => value)
-  count.textContent = shown ? billCount(shown) : 'No bills match. Try fewer filters.'
+  updateReferralChart(filters.topic, filters.committee)
+  const route = filters.topic && filters.committee
+    ? ` · ${form.elements.topic.selectedOptions[0].text} → ${filters.committee}`
+    : ''
+  count.textContent = shown ? billCount(shown) + route : 'No bills match. Try fewer filters.'
   clear.hidden = !active.length
   const query = active.length ? '?' + new URLSearchParams(active) : ''
-  history.replaceState(null, '', location.pathname + query + location.hash)
+  history.replaceState(null, '', location.pathname + query + hash)
 }
 
 for (const [key, value] of new URLSearchParams(location.search)) {
@@ -41,7 +55,7 @@ for (const [key, value] of new URLSearchParams(location.search)) {
     field.value = value
   }
 }
-form.addEventListener('input', apply)
+form.addEventListener('input', () => apply())
 form.addEventListener('submit', event => event.preventDefault())
 clear.addEventListener('click', () => {
   form.reset()

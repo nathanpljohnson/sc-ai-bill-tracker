@@ -98,3 +98,30 @@ footer p { max-width: 46rem; margin: .5rem 0; }
   .track { font-size: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.referrals { margin-bottom: 2.5rem; }
+.referrals p { margin: .55rem 0 1rem; color: var(--soft); }
+.chart-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--indigo);
+  background: #f7f8fd;
+}
+.chart-scroll svg { display: block; width: 100%; min-width: 62rem; height: auto; }
+.chart-scroll text { fill: var(--ink); font: 600 14px 'Public Sans', sans-serif; }
+.chart-scroll .chart-heading { fill: var(--indigo); font-size: 16px; font-weight: 700; }
+.referral-band path { fill-opacity: .6; stroke: var(--ink); stroke-width: .35; }
+.has-selection .referral-band:not([aria-current]) path { fill-opacity: .3; }
+.referral-band[aria-current] path, .referral-band:hover path, .referral-band:focus-visible path {
+  fill-opacity: .95;
+  stroke-width: 2;
+}
+.referral-band:focus-visible { outline: none; }
+.referral-band:focus-visible path { stroke: var(--ink); stroke-width: 3; }
+.route-picker, .chart-scroll-note { display: none; }
+#bill-results { scroll-margin-top: 1rem; flex-wrap: wrap; }
+#bill-results:focus-visible, .chart-scroll:focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; }
+@media (max-width: 65rem) {
+  .route-picker { display: grid; gap: .3rem; font-weight: 600; max-width: 30rem; }
+  .referrals .chart-scroll-note { display: block; font-size: .875rem; margin: .55rem 0; }
+}

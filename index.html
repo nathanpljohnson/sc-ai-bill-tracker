@@ -20,6 +20,17 @@
 </div></header>
 <main class="wrap">
 <section class="news"><h2>This week</h2><div><p>No bill has moved. The newest filings are from December 17, 2026:</p><ul><li><a href="bills/H3743.html"><b>H.3743</b> Devices &amp; Gen-SI in K-2</a></li><li><a href="bills/H3688.html"><b>H.3688</b> Large Data Center Pause</a></li><li><a href="bills/H3693.html"><b>H.3693</b> Data Center Accountability Act</a></li><li><a href="bills/H3742.html"><b>H.3742</b> Data Center Certification</a></li><li><a href="bills/H3680.html"><b>H.3680</b> License Plate Reader Rules</a></li><li><a href="bills/H3739.html"><b>H.3739</b> Protection from Mass Surveillance Act</a></li><li><a href="bills/H3767.html"><b>H.3767</b> License Plate Reader Rules &amp; Training</a></li></ul><p class="quiet">Last checked December 23, 2026. Updated weekly.</p></div></section>
+<section class="referrals" aria-labelledby="referrals-title" hidden>
+  <h2 id="referrals-title">Where bills are referred</h2>
+  <p id="referrals-help">Each band connects a topic to a committee. Wider bands represent more bills. Select a band to filter the bills below by that topic and committee.</p>
+  <label class="route-picker">Find a band
+    <select id="referral-route"><option value="" disabled>Choose a topic and committee</option></select>
+  </label>
+  <p class="chart-scroll-note">Scroll sideways to see the full diagram.</p>
+  <div class="chart-scroll" role="region" aria-label="Bill referrals diagram" tabindex="0">
+    <svg id="referral-chart" role="group" aria-labelledby="referrals-title" aria-describedby="referrals-help"></svg>
+  </div>
+</section>
 <section><h2 id="bills">All bills</h2>
 <form class="filters" role="search">
 <label class="grow">Search<input type="search" name="q" placeholder="Guffey or H.3625"></label>
@@ -28,7 +39,7 @@
 <label>Committee<select name="committee"><option value="">All committees</option><option>House Education and Public Works</option><option>House Judiciary</option><option>House Labor, Commerce and Industry</option><option>House Ways and Means</option><option>Senate Banking and Insurance</option><option>Senate Education</option><option>Senate Judiciary</option><option>Senate Labor, Commerce and Industry</option><option>Senate Medical Affairs</option><option>Senate Transportation</option></select></label>
 <label>Status<select name="stage"><option value="">Any status</option><option>In committee</option><option>Cleared committee</option><option>Passed one chamber</option><option>Passed both chambers</option><option>Became law</option></select></label>
 </form>
-<p class="count"><span id="count" aria-live="polite">45 bills</span> <button type="button" id="clear" hidden>Clear filters</button></p>
+<p class="count" id="bill-results" tabindex="-1"><span id="count" aria-live="polite">45 bills</span> <button type="button" id="clear" hidden>Clear filters</button></p>
 <section class="bill-group" aria-labelledby="topic-1">
   <h3 id="topic-1">Consumer protection <span class="group-count">2 bills</span></h3>
   <ul class="bills" role="list">
@@ -448,6 +459,6 @@
 <p>Summaries are a plain-English reading of each bill's text, not legal advice. Check the bill itself before relying on any point.</p>
 <p>Bill text and status come from the <a href="https://www.scstatehouse.gov">South Carolina General Assembly</a>. Sponsor names follow the official <a href="https://www.scstatehouse.gov/member?chamber=H">House</a> and <a href="https://www.scstatehouse.gov/member?chamber=S">Senate</a> member directories. This is an independent project, not a site of the General Assembly.</p>
 </div></footer>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
