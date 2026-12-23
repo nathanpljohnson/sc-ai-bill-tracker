@@ -38,7 +38,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 input, select { font: inherit; font-size: 1rem; font-weight: 400; color: inherit; background: #fff; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid #7e86a5; border-radius: 4px; width: 100%; }
 .count { margin: 0; min-height: 2.75rem; display: flex; align-items: center; gap: 1rem; font-weight: 600; }
 button { font: inherit; color: var(--link); background: none; border: 0; padding: .5rem 0; text-decoration: underline; cursor: pointer; }
-.jump { margin: -1.4rem 0 1.3rem; }
+.jump { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: -1.4rem 0 1.3rem; }
 .jump a { display: inline-block; padding: .4rem 0; color: #fff; font-weight: 600; }
 .jump a:hover { color: var(--core); }
 .bill-group { margin-top: 1.5rem; }

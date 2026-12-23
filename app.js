@@ -1,4 +1,4 @@
-import { createReferralChart } from './referrals.js'
+import { createReferralChart } from './referrals.js?v=referrals-2'
 
 const form = document.querySelector('.filters')
 const groups = [...document.querySelectorAll('.bill-group')].map(section => ({
