@@ -1,3 +1,8 @@
+const dotPositions = [
+  [48, 43], [68, 68], [25, 65], [77, 28], [28, 22], [57, 86],
+  [13, 43], [88, 53], [51, 14], [18, 86], [84, 87]
+]
+const labelZoom = .84
 const mapColors = ['#4a5dad', '#927032', '#24796a', '#86506d', '#526e41', '#346f87']
 
 function element(tag, className, text) {
@@ -91,7 +96,9 @@ export function createBillMap(groups) {
       button.setAttribute('aria-haspopup', 'dialog')
       button.title = item.title
       const number = element('span', 'map-bill-number')
-      button.append(number, element('span', 'map-bill-title', item.title))
+      const dot = element('span', 'map-dot')
+      dot.setAttribute('aria-hidden', 'true')
+      button.append(dot, element('span', 'map-bill-title', item.title), number)
       button.addEventListener('click', () => preview(item))
       node.append(button)
       nodes.append(node)
@@ -122,17 +129,56 @@ export function createBillMap(groups) {
     x = constrain(x, viewport.clientWidth, world.offsetWidth * scale)
     y = constrain(y, viewport.clientHeight, world.offsetHeight * scale)
     world.style.transform = `translate(${x}px, ${y}px) scale(${scale})`
-    world.classList.toggle('map-close', scale >= .85)
+    world.classList.toggle('map-close', scale >= labelZoom)
+    world.style.setProperty('--overview-heading-size', `${Math.max(24, 11 / scale)}px`)
     minus.disabled = scale <= fitScale + .001
     plus.disabled = scale >= 2
+  }
+
+  function layout() {
+    const compact = viewport.clientWidth < 540
+    const columns = compact ? 3 : 4
+    const width = compact ? 266 : 302
+    const gap = compact ? 20 : 32
+    const margin = 20
+    const levels = Array.from({ length: columns }, (_, index) => margin + (index % 2) * 24)
+    world.style.setProperty('--region-width', `${width}px`)
+    world.classList.add('map-close')
+
+    const regions = topics.filter(topic => !topic.card.hidden).map(topic => {
+      topic.card.style.height = ''
+      const height = Math.max(174, topic.card.offsetHeight + 8)
+      return { topic, height }
+    })
+    regions.sort((a, b) => b.height - a.height)
+
+    for (const { topic, height } of regions) {
+      const column = levels.indexOf(Math.min(...levels))
+      topic.card.style.left = `${margin + column * (width + gap)}px`
+      topic.card.style.top = `${levels[column]}px`
+      topic.card.style.height = `${height}px`
+      levels[column] += height + gap
+
+      const visible = topic.items.filter(item => !item.node.hidden)
+      const dense = visible.length > dotPositions.length
+      const dotRows = Math.ceil(visible.length / 4)
+      visible.forEach((item, index) => {
+        const [left, top] = dense
+          ? [13 + (index % 4) * 25, 12 + Math.floor(index / 4) * (76 / (dotRows - 1))]
+          : dotPositions[index]
+        item.node.style.setProperty('--dot-x', `${left}%`)
+        item.node.style.setProperty('--dot-y', `${top}%`)
+      })
+    }
+    const occupied = Math.min(regions.length, columns)
+    world.style.width = `${occupied * width + (occupied - 1) * gap + margin * 2}px`
+    world.style.height = `${Math.max(...levels) - gap + margin}px`
   }
 
   function fit() {
     selected = undefined
     topicSelect.value = ''
-    const compact = viewport.clientWidth < 540
-    world.classList.toggle('map-compact', compact)
-    world.style.setProperty('--map-columns', compact ? 3 : 4)
+    layout()
     fitScale = Math.min(
       (viewport.clientWidth - 24) / world.offsetWidth,
       (viewport.clientHeight - 24) / world.offsetHeight,
@@ -150,11 +196,11 @@ export function createBillMap(groups) {
     const { card } = topic
     scale = Math.max(fitScale, Math.min(
       (viewport.clientWidth - 28) / card.offsetWidth,
-      (viewport.clientHeight - 28) / card.offsetHeight,
-      1.6
+      1.5
     ))
     x = viewport.clientWidth / 2 - (card.offsetLeft + card.offsetWidth / 2) * scale
-    y = viewport.clientHeight / 2 - (card.offsetTop + card.offsetHeight / 2) * scale
+    const visibleHeight = Math.min(card.offsetHeight * scale, viewport.clientHeight - 28)
+    y = (viewport.clientHeight - visibleHeight) / 2 - card.offsetTop * scale
     draw()
   }
 
@@ -274,13 +320,15 @@ export function createBillMap(groups) {
   map.hidden = false
   document.getElementById('bill-source').hidden = true
   document.querySelector('.topic-index').hidden = true
-  const observer = new ResizeObserver(() => {
+  function refreshLayout() {
     if (world.hidden) return
     const topic = selected
     fit()
     if (topic) focusTopic(topic)
-  })
+  }
+  const observer = new ResizeObserver(refreshLayout)
   observer.observe(viewport)
+  document.fonts.ready.then(refreshLayout)
 
   return {
     update,
