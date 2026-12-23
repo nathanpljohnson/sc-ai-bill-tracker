@@ -1,26 +1,51 @@
 const form = document.querySelector('.filters')
-const rows = [...document.querySelectorAll('.bill')]
+const groups = [...document.querySelectorAll('.bill-group')].map(section => ({
+  section,
+  rows: [...section.querySelectorAll('.bill')],
+  count: section.querySelector('.group-count')
+}))
 const count = document.getElementById('count')
 const clear = document.getElementById('clear')
 
-function apply() {
-  const f = Object.fromEntries(new FormData(form))
-  const words = f.q.toLowerCase().split(/\s+/).filter(Boolean)
-  let shown = 0
-  for (const r of rows) {
-    const ok = ['topic', 'chamber', 'stage'].every(k => !f[k] || r.dataset[k] === f[k]) &&
-      words.every(w => r.dataset.q.includes(w))
-    r.hidden = !ok
-    shown += ok
-  }
-  const active = Object.entries(f).filter(([, v]) => v)
-  count.textContent = shown ? `${shown} ${shown === 1 ? 'bill' : 'bills'}` : 'No bills match. Try fewer filters.'
-  clear.hidden = !active.length
-  history.replaceState(null, '', active.length ? '?' + new URLSearchParams(active) : location.pathname)
+function billCount(n) {
+  return `${n} ${n === 1 ? 'bill' : 'bills'}`
 }
 
-for (const [k, v] of new URLSearchParams(location.search)) if (form.elements[k]) form.elements[k].value = v
+function apply() {
+  const filters = Object.fromEntries(new FormData(form))
+  const words = filters.q.toLowerCase().replace(/\bsi\b/g, 'ai').split(/\s+/).filter(Boolean)
+  let shown = 0
+  for (const group of groups) {
+    let groupShown = 0
+    for (const row of group.rows) {
+      const matches = ['topic', 'chamber', 'committee', 'stage'].every(
+        key => !filters[key] || row.dataset[key] === filters[key]
+      ) && words.every(word => row.dataset.q.includes(word))
+      row.hidden = !matches
+      groupShown += Number(matches)
+    }
+    group.section.hidden = groupShown === 0
+    group.count.textContent = billCount(groupShown)
+    shown += groupShown
+  }
+  const active = Object.entries(filters).filter(([, value]) => value)
+  count.textContent = shown ? billCount(shown) : 'No bills match. Try fewer filters.'
+  clear.hidden = !active.length
+  const query = active.length ? '?' + new URLSearchParams(active) : ''
+  history.replaceState(null, '', location.pathname + query + location.hash)
+}
+
+for (const [key, value] of new URLSearchParams(location.search)) {
+  const field = form.elements.namedItem(key)
+  if (field && (field.type === 'search' || [...field.options].some(option => option.value === value))) {
+    field.value = value
+  }
+}
 form.addEventListener('input', apply)
-form.addEventListener('submit', e => e.preventDefault())
-clear.addEventListener('click', () => { form.reset(); apply(); form.elements.q.focus() })
+form.addEventListener('submit', event => event.preventDefault())
+clear.addEventListener('click', () => {
+  form.reset()
+  apply()
+  form.elements.q.focus()
+})
 apply()

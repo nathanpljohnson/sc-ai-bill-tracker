@@ -33,20 +33,39 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.25rem 0 1rem; }
 .filters label { display: grid; gap: .3rem; font-size: .875rem; font-weight: 600; }
-.filters .grow { flex: 1 1 15rem; }
+.filters label { flex: 1 1 11rem; min-width: 0; }
+.filters .grow { flex: 1.3 1 12rem; }
 input, select { font: inherit; font-size: 1rem; font-weight: 400; color: inherit; background: #fff; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid #7e86a5; border-radius: 4px; width: 100%; }
 .count { margin: 0; min-height: 2.75rem; display: flex; align-items: center; gap: 1rem; font-weight: 600; }
 button { font: inherit; color: var(--link); background: none; border: 0; padding: .5rem 0; text-decoration: underline; cursor: pointer; }
-.bill { display: grid; grid-template-columns: 6.5rem 1fr 13rem; gap: 0 1.5rem; padding: 1.4rem 0; border-top: 1px solid var(--rule); position: relative; }
-.bill:hover { background: #f4f6fd; }
-.num { font-weight: 700; font-size: 1.2rem; color: var(--indigo); }
-.bill h3 { font-size: 1.2rem; }
-.bill h3 a { color: inherit; text-decoration: none; }
-.bill h3 a::after { content: ''; position: absolute; inset: 0; }
-.bill:hover h3 a { text-decoration: underline; }
-.bill p { margin: .4rem 0 0; max-width: 40rem; }
-.bill .meta { margin: 0; font-size: .9rem; color: var(--soft); }
-.meta b { color: var(--ink); } .meta b, .meta span { display: block; }
+.jump { margin: -1.4rem 0 1.3rem; }
+.jump a { display: inline-block; padding: .4rem 0; color: #fff; font-weight: 600; }
+.jump a:hover { color: var(--core); }
+.bill-group { margin-top: 1.5rem; }
+.bill-group h3 {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1rem;
+  border-top: 2px solid var(--indigo); background: #edf0fa;
+  padding: .75rem 1rem; font-size: 1.12rem; color: var(--indigo);
+}
+.group-count { font: 600 .875rem/1.4 'Public Sans', sans-serif; color: var(--soft); }
+.bill {
+  display: grid; gap: .55rem; padding: .85rem 1rem 1rem;
+  border-bottom: 1px solid var(--rule); overflow-wrap: anywhere;
+}
+.bill h4 { margin: 0; font: 700 1.05rem/1.4 Besley, Georgia, serif; }
+.bill h4 a { display: inline-block; padding: .15rem 0; }
+.bill h4 a:hover { text-decoration-thickness: 2px; }
+.bill .num { display: block; margin-bottom: .2rem; font: 700 .8rem/1.4 'Public Sans', sans-serif; }
+.bill-facts { display: grid; gap: .55rem 1rem; font-size: .95rem; }
+.bill-facts dt { border: 0; padding: 0; font-size: .8rem; }
+.bill-facts dd { margin: 0; font-weight: 600; }
+.bill-facts time { display: block; color: var(--soft); font-size: .875rem; font-weight: 400; }
+@media (min-width: 32rem) {
+  .bill-facts { grid-template-columns: 1fr 1.25fr 1fr; }
+}
+@media (min-width: 54rem) {
+  .bill { grid-template-columns: minmax(0, 1.1fr) minmax(0, 2.1fr); gap: 1.5rem; }
+}
 
 .small { padding: 1.25rem 0 2rem; }
 .small p { margin: 0; } .small a { color: #dfe4ff; }
@@ -74,8 +93,8 @@ footer p { max-width: 46rem; margin: .5rem 0; }
   .rail li { grid-template-columns: 1fr auto; padding: .4rem 0; } .marks { grid-column: 1 / -1; padding: 0; } .marks a { width: 11px; height: 18px; }
   .news, .cols { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .news ul { columns: 1; }
 
-  .filters label { flex: 1 1 100%; }
-  .bill { grid-template-columns: 1fr; gap: .3rem; } .bill .meta { margin-top: .5rem; } .meta b, .meta span { display: inline; } .meta span::before { content: ' · '; }
+  .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .filters .grow { grid-column: 1 / -1; }
   .track { font-size: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
