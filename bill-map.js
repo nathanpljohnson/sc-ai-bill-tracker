@@ -3,7 +3,7 @@ const dotPositions = [
   [13, 43], [88, 53], [51, 14], [18, 86], [84, 87]
 ]
 const labelZoom = .84
-const mapColors = ['#4a5dad', '#927032', '#24796a', '#86506d', '#526e41', '#346f87']
+const mapColors = ['#516482', '#8d6438', '#28715c', '#8c5663', '#637641', '#3a7280']
 
 function element(tag, className, text) {
   const node = document.createElement(tag)
@@ -224,7 +224,7 @@ export function createBillMap(groups) {
     y = constrain(y, viewport.clientHeight, world.offsetHeight * scale)
     world.style.transform = `translate(${x}px, ${y}px) scale(${scale})`
     world.classList.toggle('map-close', scale >= labelZoom)
-    world.style.setProperty('--overview-heading-size', `${Math.max(24, 11 / scale)}px`)
+    world.style.setProperty('--overview-heading-size', `${Math.max(25, 12 / scale)}px`)
     minus.disabled = scale <= fitScale + .001
     plus.disabled = scale >= 2
     positionHint()
@@ -234,9 +234,9 @@ export function createBillMap(groups) {
     const compact = viewport.clientWidth < 540
     const columns = compact ? 3 : 4
     const width = compact ? 266 : 302
-    const gap = compact ? 20 : 32
-    const margin = 20
-    const levels = Array.from({ length: columns }, (_, index) => margin + (index % 2) * 24)
+    const gap = compact ? 16 : 43
+    const margin = 22
+    const levels = Array.from({ length: columns }, (_, index) => margin + [12, 44, 0, 30][index])
     world.style.setProperty('--region-width', `${width}px`)
     world.classList.add('map-close')
 
@@ -247,9 +247,10 @@ export function createBillMap(groups) {
     })
     regions.sort((a, b) => b.height - a.height)
 
-    for (const { topic, height } of regions) {
+    for (const [index, { topic, height }] of regions.entries()) {
       const column = levels.indexOf(Math.min(...levels))
-      topic.card.style.left = `${margin + column * (width + gap)}px`
+      const drift = compact ? 0 : [4, -8, 12, -4][index % 4]
+      topic.card.style.left = `${margin + column * (width + gap) + drift}px`
       topic.card.style.top = `${levels[column]}px`
       topic.card.style.height = `${height}px`
       levels[column] += height + gap
