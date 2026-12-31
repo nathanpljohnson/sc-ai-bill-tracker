@@ -1,5 +1,5 @@
-import { billCount, billLink, element, findMembers, loadLegislature, loadHomeBills, memberLink, portrait, searchBills, toBills } from './bills.js?v=question-3'
-import { createHero } from './hero.js?v=question-3'
+import { billCount, billLink, element, findMembers, loadLegislature, loadHomeBills, memberLink, portrait, searchBills, toBills } from './bills.js?v=question-4'
+import { createHero } from './hero.js?v=question-4'
 
 const byId = id => document.getElementById(id)
 const params = new URLSearchParams(location.search)

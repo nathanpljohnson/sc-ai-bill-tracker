@@ -1,5 +1,5 @@
-import { billCount, billLink, element, loadHomeBills, loadLegislature, memberLink } from './bills.js?v=question-3'
-import { createMenu } from './menu.js?v=question-3'
+import { billCount, billLink, element, loadHomeBills, loadLegislature, memberLink } from './bills.js?v=question-4'
+import { createMenu } from './menu.js?v=question-4'
 
 const byId = id => document.getElementById(id)
 const gcd = (a, b) => b ? gcd(b, a % b) : a

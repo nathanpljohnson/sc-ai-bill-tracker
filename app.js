@@ -1,6 +1,6 @@
-import { billCount, element, fixSpelling, findMembers, loadLegislature, memberLink, normalize, readBills, searchBills, searchWords } from './bills.js?v=question-3'
-import { createHero } from './hero.js?v=question-3'
-import { createCould } from './home.js?v=question-3'
+import { billCount, element, fixSpelling, findMembers, loadLegislature, memberLink, normalize, readBills, searchBills, searchWords } from './bills.js?v=question-4'
+import { createHero } from './hero.js?v=question-4'
+import { createCould } from './home.js?v=question-4'
 
 const form = document.getElementById('bill-search')
 const finder = document.getElementById('bill-finder')

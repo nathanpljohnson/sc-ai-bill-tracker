@@ -1,5 +1,5 @@
-import { issues } from './bills.js?v=question-3'
-import { createMenu } from './menu.js?v=question-3'
+import { issues } from './bills.js?v=question-4'
+import { createMenu } from './menu.js?v=question-4'
 
 const svgNamespace = 'http://www.w3.org/2000/svg'
 const stages = ['In committee', 'Cleared committee', 'Passed one chamber', 'Passed both chambers', 'Became law']
@@ -1043,7 +1043,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
         topicText.animate([{ opacity: 0, transform: 'translateY(.22em)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' })
       }
       next()
-    }, 4200)
+    }, 3500)
   }
 
   byId('ask-choose').addEventListener('click', menu.open)
