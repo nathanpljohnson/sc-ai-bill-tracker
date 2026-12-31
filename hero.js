@@ -221,18 +221,36 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
       link.href = bill.href
       card.append(link)
     }
+    card.classList.remove('is-member')
     card.classList.toggle('is-touch', touch)
     if (x === undefined) placeCard(mark.x, mark.y - mark.h / 2, mark.y + mark.h / 2)
     else placeCard(x, y, y + 10)
     light([index], color(topicOf(bill)))
   }
 
+  function portrait(member) {
+    const image = element('img', 'portrait')
+    image.alt = ''
+    image.width = 125
+    image.height = 160
+    image.decoding = 'async'
+    image.addEventListener('error', () => image.remove())
+    image.src = `assets/members/${member.id}.jpg`
+    return image
+  }
+
+  const represents = member => `${parties[member.p] || member.p}, ${chambers[member.c]} District ${member.d}`
+
   function showMember(member, x, top, bottom) {
-    card.replaceChildren(
-      element('p', 'hero-card-title', titled(member)),
-      element('p', 'hero-card-facts', `${chambers[member.c]} District ${member.d} · ${member.bills.length ? billCount(member.bills.length) : 'No bills on this list'}`)
-    )
+    const text = element('div')
+    text.append(element('p', 'hero-card-title', titled(member)), element('p', 'hero-card-facts', represents(member)))
+    const shown = member.bills.slice(0, member.bills.length > 4 ? 3 : 4)
+    text.append(...shown.map(index => element('p', 'hero-card-bill', bills[index].title)))
+    if (member.bills.length > shown.length) text.append(element('p', 'hero-card-facts', `and ${member.bills.length - shown.length} more`))
+    if (!shown.length) text.append(element('p', 'hero-card-facts', 'No bills on this list'))
+    card.replaceChildren(portrait(member), text)
     card.classList.remove('is-touch')
+    card.classList.add('is-member')
     placeCard(x, top, bottom)
   }
 
@@ -534,66 +552,55 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     return targets
   }
 
-  const person = 'M-14 12C-14 1-8-2-3-3A7.2 7.2 0 1 1 3-3C8-2 14 1 14 12Z'
-
   const rostrums = {
-    H: { d: 'M213 640Q213 626 227 625L586 622Q594 622 594 614V604Q594 591 607 591H714Q727 591 727 604V614Q727 622 735 622L1097 625Q1111 626 1111 640V715Q1111 728 1098 728H226Q213 728 213 715Z', name: 'Speaker', x: 660, y: 670 },
+    H: { d: 'M227 752H580Q594 752 594 738V706Q594 688 612 688H709Q727 688 727 706V738Q727 752 741 752H1097Q1111 752 1111 766V806Q1111 820 1097 820H227Q213 820 213 806V766Q213 752 227 752Z', name: 'Speaker', x: 660, y: 786 },
     S: { d: 'M405 556L447 550Q500 532 546 526V508H770V526Q820 530 866 548L908 556V583H900V611H872Q760 566 657 565Q550 566 442 610H414V580H405Z', name: 'President', x: 657, y: 540 }
   }
 
   function chamber(width) {
     const small = narrow()
     const which = chosen.chamber
-    const { box: [left, top, across, down], desk } = legislature.rooms[which]
+    const [left, top, across] = legislature.rooms[which].box
+    // Some rows sit too close together for faces, so they are spread apart. Seat order is unchanged.
+    const [stretch, down, radius] = which === 'H' ? [1.24, 705, 25.5] : small ? [1.4, 728, 33] : [1, 520, 30]
     const pad = small ? 12 : 32
     const k = Math.min((width - pad * 2) / across, small ? 9 : .92)
     const inset = (width - across * k) / 2
     const height = down * k + pad * 2
-    const spot = ([x, y]) => [inset + (x - left) * k, pad + (y - top) * k]
+    const spot = ([x, y]) => [inset + (x - left) * k, pad + (y - top) * stretch * k]
     drawing.append(svg('rect', { class: 'room', x: 0, y: 0, width, height, rx: small ? 16 : 22 }))
     const { d, name, x, y } = rostrums[which]
     const room = svg('g', { transform: `translate(${inset - left * k} ${pad - top * k}) scale(${k})` })
-    room.append(svg('path', { class: 'rostrum', d }))
-    const title = svg('text', { class: 'rostrum-name', x, y: y + 6, 'font-size': small ? 34 : 17 })
+    const spread = which === 'S' ? stretch : 1
+    room.append(svg('path', { class: 'rostrum', d, transform: `translate(0 ${top * (1 - spread)}) scale(1 ${spread})` }))
+    const title = svg('text', { class: 'rostrum-name', x, y: top + (y - top) * spread + 6, 'font-size': small ? 34 : 17 })
     title.textContent = name
     room.append(title)
     drawing.append(room)
-    const deskWidth = (desk[0] - 4) * k
-    const deskHeight = (which === 'H' ? 22 : 27) * k
+    const dots = small && which === 'H'
     const members = legislature.members.filter(member => member.c === which).sort((a, b) => a.seat[1] - b.seat[1])
-    const back = which === 'H' ? 19 : 25
-    const scale = k * (which === 'H' ? .92 : 1.25)
     members.forEach((member, order) => {
       const [cx, cy] = spot(member.seat)
-      const angle = member.seat[2]
-      const turn = angle * Math.PI / 180
-      const node = svg('g', { class: 'seat', transform: `translate(${cx} ${cy})` })
-      const sitter = svg('path', {
-        class: `sitter is-tone-${member.d * 7 % 3}`, d: person,
-        transform: `translate(${Math.sin(turn) * back * k} ${-Math.cos(turn) * back * k}) scale(${scale})`
-      })
-      sitter.style.animationDelay = `${order * 420 / members.length}ms`
-      const desk = svg('g', { transform: `rotate(${angle})` })
-      desk.append(svg('rect', { class: 'desk', x: -deskWidth / 2, y: -deskHeight / 2, width: deskWidth, height: deskHeight, rx: small ? 1.5 : 4 }))
-      node.append(sitter, desk)
-      if (member.bills.length) {
-        node.classList.add('has-bills')
-        if (!small || which === 'S') {
-          const count = svg('text', { y: small ? 3.5 : 4.5, 'font-size': small ? 10 : 13, })
-          count.textContent = member.bills.length
-          node.append(count)
-        }
+      const sponsor = member.bills.length > 0
+      const node = element('div', `seat${sponsor ? ' has-bills' : ''}${dots ? ' is-dot' : ''}`)
+      const size = 2 * (dots ? (sponsor ? 7 : 4.5) : small ? (sponsor ? 13 : 10) : radius * k)
+      Object.assign(node.style, { left: `${cx}px`, top: `${cy}px`, width: `${size}px`, height: `${size}px`, animationDelay: `${order * 420 / members.length}ms` })
+      node.setAttribute('aria-hidden', 'true')
+      if (!dots) {
+        node.append(portrait(member))
+        if (sponsor) node.append(element('span', 'seat-count', member.bills.length))
       }
-      drawing.append(node)
+      labels.append(node)
       places.push({ node, member, cx, cy })
     })
+    const reach = radius * k
     const cover = svg('rect', { class: 'cover', x: 0, y: 0, width, height })
     const nearest = event => {
       const [px, py] = stagePoint(event)
       const found = places.reduce((best, seat) => {
         const far = Math.hypot(seat.cx - px, seat.cy - py)
         return far < best.far ? { far, seat } : best
-      }, { far: small ? 24 : deskWidth * .7 }).seat
+      }, { far: small ? 24 : reach * 1.25 }).seat
       cover.style.cursor = found ? 'pointer' : ''
       return found
     }
@@ -601,7 +608,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
       if (event.pointerType === 'touch') return
       const seat = nearest(event)
       hover(seat && [seat.member])
-      if (seat) showMember(seat.member, seat.cx, seat.cy - deskHeight, seat.cy + deskHeight)
+      if (seat) showMember(seat.member, seat.cx, seat.cy - reach * 1.6, seat.cy + reach * 1.6)
       else hideCard()
     })
     cover.addEventListener('pointerleave', () => {
@@ -613,8 +620,8 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
       if (seat) choose([seat.member])
     })
     drawing.append(cover)
-    const other = spot([x, y])
-    return { targets: atHome(member => member.c === which ? spot(member.seat) : other, { w: deskWidth, h: deskHeight }), height, mode: 'home' }
+    const other = [width / 2, height]
+    return { targets: atHome(member => member.c === which ? spot(member.seat) : other, { w: reach * 2, h: reach * 2 }), height, mode: 'home' }
   }
 
   function hover(members = []) {
@@ -700,7 +707,10 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     })[chosen.groups](),
     chamber: () => {
       const members = legislature.members.filter(member => member.c === chosen.chamber)
-      return `${members.filter(member => member.bills.length).length} ${chosen.chamber === 'H' ? 'representatives' : 'senators'} introduced these bills. Color marks the topic above.`
+      const count = members.filter(member => member.bills.length).length
+      const who = chosen.chamber === 'H' ? 'representatives' : 'senators'
+      if (narrow()) return `The ${count} ${who} ${chosen.chamber === 'H' ? 'with larger dots' : 'in color'} introduced these bills.`
+      return `The ${count} ${who} in color introduced these bills. Bright rings match the topic above.`
     },
     districts: () => 'Select where you live to see your representative and senator.',
     progress: () => {
@@ -861,8 +871,11 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
         const link = element('a', '', titled(member))
         link.href = `https://www.scstatehouse.gov/member.php?code=${member.id}`
         name.append(link)
-        block.append(name, element('p', '', `${parties[member.p] || member.p}, ${chambers[member.c]} District ${member.d}`),
-          member.bills.length ? billList(member) : element('p', '', 'Has not introduced a bill on this list.'))
+        const head = element('div', 'person-head')
+        const text = element('div')
+        text.append(name, element('p', '', represents(member)))
+        head.append(portrait(member), text)
+        block.append(head, member.bills.length ? billList(member) : element('p', '', 'Has not introduced a bill on this list.'))
         return block
       }))
       return
@@ -871,12 +884,13 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     const block = element('section', 'person')
     const list = element('ol', 'person-ranks')
     const leaders = legislature.members.filter(member => member.c === code && member.bills.length)
-      .sort((a, b) => b.bills.length - a.bills.length).slice(0, 5)
+      .sort((a, b) => b.bills.length - a.bills.length).slice(0, narrow() ? undefined : 5)
     list.append(...leaders.map(member => {
       const item = element('li')
       const button = element('button', '', titled(member))
       button.type = 'button'
       button.addEventListener('click', () => choose([member]))
+      button.prepend(portrait(member))
       item.append(button, element('span', '', billCount(member.bills.length)))
       return item
     }))

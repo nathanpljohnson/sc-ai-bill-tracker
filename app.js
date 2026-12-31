@@ -1,4 +1,4 @@
-import { createHero } from './hero.js?v=topics-3'
+import { createHero } from './hero.js?v=portraits-2'
 
 const form = document.getElementById('bill-search')
 const finder = document.getElementById('bill-finder')
