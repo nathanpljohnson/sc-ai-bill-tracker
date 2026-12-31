@@ -111,12 +111,22 @@ footer p { max-width: 46rem; margin: .5rem 0; }
 .chart-frame .chart-heading { fill: var(--indigo); font-size: 16px; font-weight: 700; }
 .referral-band path { fill-opacity: .6; stroke: var(--ink); stroke-width: .35; }
 .has-selection .referral-band:not([aria-current]) path { fill-opacity: .3; }
-.referral-band[aria-current] path, .referral-band:hover path, .referral-band:focus-visible path {
+.referral-band[aria-current] path, .referral-band.is-highlighted path {
   fill-opacity: .95;
   stroke-width: 2;
 }
+.has-highlight .referral-band:not(.is-highlighted) path { fill-opacity: .15; stroke-opacity: .3; stroke-width: .35; }
 .referral-band:focus-visible { outline: none; }
-.referral-band:focus-visible path { stroke: var(--ink); stroke-width: 3; }
+.referral-band:focus-visible path { stroke-width: 3; }
+.referral-endpoint-hit { fill: transparent; }
+.referral-endpoint.is-highlighted .referral-endpoint-hit { fill: #e5eafb; }
+.referral-endpoint.is-highlighted text { text-decoration: underline; text-underline-offset: .15em; }
+.referral-endpoint:focus-visible { outline: none; }
+.referral-endpoint:focus-visible .referral-endpoint-hit {
+  stroke: var(--indigo);
+  stroke-width: 2;
+  stroke-dasharray: 4 2;
+}
 .referral-mobile { display: none; }
 #bill-results { scroll-margin-top: 1rem; flex-wrap: wrap; }
 #bill-results:focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; }

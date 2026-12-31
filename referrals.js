@@ -53,9 +53,10 @@ export function createReferralChart(groups) {
     }
     return y
   }
+  const width = 1100
   const height = Math.max(position(topics), position(destinations))
-  chart.setAttribute('viewBox', `0 0 1100 ${height}`)
-  chart.setAttribute('width', '1100')
+  chart.setAttribute('viewBox', `0 0 ${width} ${height}`)
+  chart.setAttribute('width', width)
   chart.setAttribute('height', height)
 
   const left = 250
@@ -63,6 +64,45 @@ export function createReferralChart(groups) {
   const controlLeft = left + 195
   const controlRight = right - 195
   const routes = []
+  let hovered
+  let focused
+  let highlighted
+
+  function drawHighlight() {
+    highlighted?.element.classList.remove('is-highlighted')
+    highlighted = hovered || focused
+    highlighted?.element.classList.add('is-highlighted')
+    const connected = new Set(highlighted?.routes)
+    chart.classList.toggle('has-highlight', Boolean(highlighted))
+    for (const route of routes) {
+      route.link.classList.toggle('is-highlighted', connected.has(route))
+    }
+  }
+
+  function previewConnections(element, connections) {
+    const target = { element, routes: connections }
+    element.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return
+      hovered = target
+      drawHighlight()
+    })
+    element.addEventListener('pointerleave', () => {
+      if (hovered !== target) return
+      hovered = undefined
+      drawHighlight()
+    })
+    element.addEventListener('focus', () => {
+      if (!element.matches(':focus-visible')) return
+      focused = target
+      drawHighlight()
+    })
+    element.addEventListener('blur', () => {
+      if (focused !== target) return
+      focused = undefined
+      drawHighlight()
+    })
+  }
+
   for (const topic of topics) {
     picker.add(new Option(topic.label, topic.value))
     for (const committee of destinations) {
@@ -90,20 +130,36 @@ export function createReferralChart(groups) {
       chart.append(link)
       route.link = link
       routes.push(route)
+      previewConnections(link, [route])
     }
   }
 
   function drawColumn(nodes, x, end, heading) {
     const labelX = end ? x - 13 : x + 13
     const anchor = end ? 'end' : 'start'
-    const column = svgElement('g', { 'aria-hidden': 'true', 'pointer-events': 'none' })
-    column.append(svgElement('text', { x: labelX, y: 24, 'text-anchor': anchor, class: 'chart-heading' }, heading))
+    const column = svgElement('g', {})
+    column.append(svgElement('text', { x: labelX, y: 24, 'text-anchor': anchor, class: 'chart-heading', 'aria-hidden': 'true' }, heading))
     for (const node of nodes) {
       const barHeight = node.size * heightPerBill
-      column.append(
-        svgElement('rect', { x: end ? x - 7 : x, y: node.y, width: 7, height: barHeight, fill: node.color || '#1e2a78' }),
-        svgElement('text', { x: labelX, y: node.y + barHeight / 2, 'text-anchor': anchor, 'dominant-baseline': 'central' }, node.label)
+      const connections = end ? [...node.routes.values()] : routes.filter(route => route.committee === node)
+      const endpoint = svgElement('g', {
+        class: 'referral-endpoint',
+        tabindex: '0',
+        role: 'group',
+        'aria-label': `${node.label}, ${connections.length} ${connections.length === 1 ? 'connection' : 'connections'}`
+      })
+      const hitX = end ? 0 : x
+      endpoint.append(
+        svgElement('rect', {
+          class: 'referral-endpoint-hit', x: hitX, y: node.y - 5,
+          width: end ? x : width - x, height: barHeight + 10,
+          'aria-hidden': 'true'
+        }),
+        svgElement('rect', { x: end ? x - 7 : x, y: node.y, width: 7, height: barHeight, fill: node.color || '#1e2a78', 'aria-hidden': 'true' }),
+        svgElement('text', { x: labelX, y: node.y + barHeight / 2, 'text-anchor': anchor, 'dominant-baseline': 'central', 'aria-hidden': 'true' }, node.label)
       )
+      previewConnections(endpoint, connections)
+      column.append(endpoint)
     }
     chart.append(column)
   }
