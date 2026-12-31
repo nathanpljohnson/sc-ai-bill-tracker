@@ -1,5 +1,5 @@
 import { createBillMap } from './bill-map.js?v=bill-atlas-3'
-import { createReferralChart } from './referrals.js?v=atlas-interactions-1'
+import { createReferralChart } from './referrals.js?v=referral-workspace-1'
 
 const form = document.querySelector('.filters')
 const groups = [...document.querySelectorAll('.bill-group')].map(section => ({
@@ -18,16 +18,29 @@ function billCount(n) {
 }
 
 const spectrum = document.querySelector('.atlas-spectrum')
-const spectrumReadout = document.getElementById('spectrum-readout')
-const idleReadout = spectrumReadout.textContent
+const spectrumWrap = spectrum.closest('.atlas-spectrum-wrap')
+const tooltip = document.getElementById('spectrum-tooltip')
 const largestTopic = Math.max(...groups.map(group => group.rows.length))
 let hoveredBar
 let focusedBar
 
 function showSpectrumReadout() {
   const active = hoveredBar || focusedBar
-  spectrumReadout.textContent = active?.getAttribute('aria-label') || idleReadout
   for (const bar of spectrum.children) bar.classList.toggle('is-previewed', bar === active)
+  if (!active) {
+    tooltip.hidden = true
+    return
+  }
+  tooltip.textContent = active.getAttribute('aria-label')
+  tooltip.hidden = false
+  const frame = spectrumWrap.getBoundingClientRect()
+  const mark = active.firstElementChild.getBoundingClientRect()
+  const half = tooltip.offsetWidth / 2
+  const center = mark.left + mark.width / 2 - frame.left
+  const left = Math.max(half, Math.min(frame.width - half, center))
+  tooltip.style.left = `${left}px`
+  tooltip.style.top = `${mark.top - frame.top}px`
+  tooltip.style.setProperty('--tip-offset', `${center - left}px`)
 }
 
 spectrum.replaceChildren(...groups.map(({ section, rows }) => {
@@ -64,7 +77,15 @@ spectrum.replaceChildren(...groups.map(({ section, rows }) => {
   })
   return bar
 }))
-spectrum.closest('.atlas-spectrum-wrap').hidden = !groups.length
+spectrumWrap.hidden = !groups.length
+spectrum.addEventListener('scroll', showSpectrumReadout, { passive: true })
+window.addEventListener('resize', showSpectrumReadout)
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !tooltip.hidden) {
+    hoveredBar = focusedBar = undefined
+    showSpectrumReadout()
+  }
+})
 
 function apply(hash = location.hash) {
   const filters = Object.fromEntries(new FormData(form))
@@ -97,8 +118,8 @@ function apply(hash = location.hash) {
   count.textContent = shown ? billCount(shown) + route : 'No bills match. Try fewer filters.'
   clear.hidden = !active.length
   const params = new URLSearchParams(active)
-  const band = new URLSearchParams(location.search).get('band')
-  if (band) params.set('band', band)
+  const referral = new URLSearchParams(location.search).get('referral')
+  if (referral) params.set('referral', referral)
   const query = params.size ? '?' + params : ''
   history.replaceState(null, '', location.pathname + query + hash)
 }

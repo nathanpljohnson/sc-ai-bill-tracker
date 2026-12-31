@@ -6,7 +6,7 @@
 <title>South Carolina SI Bill Tracker</title>
 <meta name="description" content="46 bills on super intelligence, data centers and surveillance tech are filed for the 2027–28 session. None has made it out of committee yet.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=atlas-interactions-1">
+<link rel="stylesheet" href="style.css?v=referral-workspace-1">
 </head>
 <body class="atlas-home">
 <header class="atlas-header">
@@ -20,7 +20,7 @@
         <p class="atlas-session">South Carolina · 2027–28 session</p>
         <h1>SI Bill Tracker</h1>
         <p class="lead">Follow South Carolina legislation on super intelligence, data centers, and surveillance technology.</p>
-        <a class="atlas-cta" href="#bills">Explore the bills</a>
+        <div class="atlas-hero-actions"><a class="atlas-cta" href="#bills">Explore the bills</a><a class="atlas-update-link" href="#this-week">See what changed</a></div>
       </div>
       <div class="atlas-snapshot">
         <p><strong>46</strong> bills filed <span>All in committee</span></p>
@@ -28,8 +28,9 @@
           <div class="atlas-spectrum" role="group" aria-labelledby="spectrum-title"></div>
           <div class="atlas-spectrum-caption">
             <span id="spectrum-title">Bills by topic</span>
-            <span id="spectrum-readout">Select a bar to open its bills</span>
+            <span>Select a bar to open its bills</span>
           </div>
+          <div id="spectrum-tooltip" class="spectrum-tooltip" aria-hidden="true" hidden></div>
         </div>
       </div>
     </div>
@@ -680,23 +681,22 @@
 </section>
 <section class="referrals" aria-labelledby="referrals-title" hidden>
   <h2 id="referrals-title">Where bills are referred</h2>
-  <p id="referrals-help">Each band connects a topic to a committee. Wider bands represent more bills. Hover over or tab to a topic or committee to highlight all its connections. Select a band to see its bills directly below the diagram.</p>
-  <div class="referral-mobile">
-    <p>Choose a topic to see where its bills were referred.</p>
-    <label>Topic <select id="referral-topic"></select></label>
-    <h3 id="referral-committees-title">Committees</h3>
-    <ul id="referral-committees" role="list" aria-labelledby="referral-committees-title"></ul>
+  <p id="referrals-help">Choose a topic to see where its bills went, or a committee to see what’s on its docket.</p>
+  <div class="referral-controls">
+    <label>Topic <select id="referral-topic"><option value="">All topics</option></select></label>
+    <label>Committee <select id="referral-committee"><option value="">All committees</option></select></label>
+    <div class="referral-overview"><p id="referral-overview"></p><a id="referral-view-bills" href="#referral-results" hidden>View bills</a></div>
   </div>
   <div class="chart-frame">
     <svg id="referral-chart" role="group" aria-labelledby="referrals-title" aria-describedby="referrals-help"></svg>
   </div>
   <p id="referral-status" class="visually-hidden" role="status"></p>
-  <section class="referral-results" id="referral-results" aria-labelledby="referral-results-title" hidden>
+  <section class="referral-results" id="referral-results" tabindex="-1" aria-labelledby="referral-results-title" hidden>
     <div class="referral-results-header">
       <h3 id="referral-results-title">Matching bills</h3>
       <p id="referral-results-summary"></p>
     </div>
-    <ul class="referral-results-list" role="list"></ul>
+    <div class="referral-results-list"></div>
   </section>
 </section>
 <section class="atlas-status" aria-labelledby="session-progress"><h2 id="session-progress">Session progress</h2>
@@ -708,6 +708,6 @@
 <p>Summaries are a plain-English reading of each bill's text, not legal advice. Check the bill itself before relying on any point.</p>
 <p>Bill text and status come from the <a href="https://www.scstatehouse.gov">South Carolina General Assembly</a>. Sponsor names follow the official <a href="https://www.scstatehouse.gov/member?chamber=H">House</a> and <a href="https://www.scstatehouse.gov/member?chamber=S">Senate</a> member directories. This is an independent project, not a site of the General Assembly.</p>
 </div></footer>
-<script type="module" src="app.js?v=atlas-interactions-1"></script>
+<script type="module" src="app.js?v=referral-workspace-1"></script>
 </body>
 </html>
