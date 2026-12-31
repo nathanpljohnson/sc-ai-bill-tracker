@@ -1,5 +1,5 @@
 import { createBillMap } from './bill-map.js?v=bill-atlas-3'
-import { createReferralChart } from './referrals.js?v=referral-highlight-2'
+import { createReferralChart } from './referrals.js?v=atlas-interactions-1'
 
 const form = document.querySelector('.filters')
 const groups = [...document.querySelectorAll('.bill-group')].map(section => ({
@@ -7,14 +7,6 @@ const groups = [...document.querySelectorAll('.bill-group')].map(section => ({
   rows: [...section.querySelectorAll('.bill')],
   count: section.querySelector('.group-count'),
   clusters: section.querySelectorAll('.bill-subgroup, .companion-set')
-}))
-const spectrum = document.querySelector('.atlas-spectrum')
-const largestTopic = Math.max(...groups.map(group => group.rows.length))
-spectrum.replaceChildren(...groups.map(({ section, rows }) => {
-  const bar = document.createElement('span')
-  bar.style.setProperty('--share', rows.length / largestTopic)
-  bar.title = section.querySelector('h3').textContent.trim()
-  return bar
 }))
 const count = document.getElementById('count')
 const clear = document.getElementById('clear')
@@ -24,6 +16,55 @@ const billMap = createBillMap(groups)
 function billCount(n) {
   return `${n} ${n === 1 ? 'bill' : 'bills'}`
 }
+
+const spectrum = document.querySelector('.atlas-spectrum')
+const spectrumReadout = document.getElementById('spectrum-readout')
+const idleReadout = spectrumReadout.textContent
+const largestTopic = Math.max(...groups.map(group => group.rows.length))
+let hoveredBar
+let focusedBar
+
+function showSpectrumReadout() {
+  const active = hoveredBar || focusedBar
+  spectrumReadout.textContent = active?.getAttribute('aria-label') || idleReadout
+  for (const bar of spectrum.children) bar.classList.toggle('is-previewed', bar === active)
+}
+
+spectrum.replaceChildren(...groups.map(({ section, rows }) => {
+  const heading = section.querySelector('h3')
+  const bar = document.createElement('a')
+  const mark = document.createElement('span')
+  bar.href = location.pathname + '#' + heading.id
+  bar.dataset.topic = heading.id
+  bar.setAttribute('aria-label', `${heading.firstChild.textContent.trim()} · ${billCount(rows.length)}`)
+  bar.style.setProperty('--share', rows.length / largestTopic)
+  bar.append(mark)
+  bar.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'touch') return
+    hoveredBar = bar
+    showSpectrumReadout()
+  })
+  bar.addEventListener('pointerleave', () => {
+    if (hoveredBar !== bar) return
+    hoveredBar = undefined
+    showSpectrumReadout()
+  })
+  bar.addEventListener('focus', () => {
+    focusedBar = bar
+    showSpectrumReadout()
+  })
+  bar.addEventListener('blur', () => {
+    focusedBar = undefined
+    showSpectrumReadout()
+  })
+  bar.addEventListener('click', event => {
+    if (bar.href !== location.href || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    openLinkedTopic()
+  })
+  return bar
+}))
+spectrum.closest('.atlas-spectrum-wrap').hidden = !groups.length
 
 function apply(hash = location.hash) {
   const filters = Object.fromEntries(new FormData(form))
@@ -79,7 +120,9 @@ apply()
 
 function openLinkedTopic() {
   if (billMap.openTopic(location.hash.slice(1))) {
-    document.getElementById('bills').scrollIntoView()
+    const heading = document.getElementById('bills')
+    heading.focus({ preventScroll: true })
+    heading.scrollIntoView()
   }
 }
 window.addEventListener('hashchange', openLinkedTopic)

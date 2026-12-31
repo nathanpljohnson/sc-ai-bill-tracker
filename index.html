@@ -6,7 +6,7 @@
 <title>South Carolina SI Bill Tracker</title>
 <meta name="description" content="46 bills on super intelligence, data centers and surveillance tech are filed for the 2027–28 session. None has made it out of committee yet.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=atlas-refresh-1">
+<link rel="stylesheet" href="style.css?v=atlas-interactions-1">
 </head>
 <body class="atlas-home">
 <header class="atlas-header">
@@ -24,14 +24,19 @@
       </div>
       <div class="atlas-snapshot">
         <p><strong>46</strong> bills filed <span>All in committee</span></p>
-        <div class="atlas-spectrum" aria-hidden="true"></div>
-        <span class="atlas-spectrum-label">Bills by topic</span>
+        <div class="atlas-spectrum-wrap" hidden>
+          <div class="atlas-spectrum" role="group" aria-labelledby="spectrum-title"></div>
+          <div class="atlas-spectrum-caption">
+            <span id="spectrum-title">Bills by topic</span>
+            <span id="spectrum-readout">Select a bar to open its bills</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </header>
 <main class="wrap">
-<section class="directory" aria-labelledby="bills"><h2 id="bills">Explore bills by topic</h2>
+<section class="directory" aria-labelledby="bills"><h2 id="bills" tabindex="-1">Explore bills by topic</h2>
 <nav class="topic-index" aria-label="Bill topics">
   <ul role="list">
   <li><a href="#topic-1">Consumer protection</a></li>
@@ -703,6 +708,6 @@
 <p>Summaries are a plain-English reading of each bill's text, not legal advice. Check the bill itself before relying on any point.</p>
 <p>Bill text and status come from the <a href="https://www.scstatehouse.gov">South Carolina General Assembly</a>. Sponsor names follow the official <a href="https://www.scstatehouse.gov/member?chamber=H">House</a> and <a href="https://www.scstatehouse.gov/member?chamber=S">Senate</a> member directories. This is an independent project, not a site of the General Assembly.</p>
 </div></footer>
-<script type="module" src="app.js?v=atlas-refresh-1"></script>
+<script type="module" src="app.js?v=atlas-interactions-1"></script>
 </body>
 </html>

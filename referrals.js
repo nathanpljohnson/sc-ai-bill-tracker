@@ -1,5 +1,4 @@
 const svgNamespace = 'http://www.w3.org/2000/svg'
-const colors = ['#5666b5', '#a76a32', '#26746a', '#90527a', '#527b48', '#34778c']
 
 function svgElement(name, attributes, label) {
   const element = document.createElementNS(svgNamespace, name)
@@ -20,10 +19,11 @@ export function createReferralChart(groups) {
   const summary = document.getElementById('referral-results-summary')
   const status = document.getElementById('referral-status')
   const committees = new Map()
-  const topics = groups.map(({ rows }, index) => {
+  const topics = groups.map(({ section, rows }, index) => {
     const topic = rows[0].dataset.topic
-    const label = rows[0].closest('.bill-group').querySelector('h3').firstChild.textContent.trim()
-    const node = { value: topic, label, color: colors[index % colors.length], size: 0, routes: new Map() }
+    const heading = section.querySelector('h3')
+    const label = heading.firstChild.textContent.trim()
+    const node = { value: topic, id: heading.id, label, size: 0, routes: new Map() }
     for (const row of rows) {
       const name = row.dataset.committee
       if (!name) continue
@@ -61,8 +61,10 @@ export function createReferralChart(groups) {
 
   const left = 250
   const right = 746
-  const controlLeft = left + 195
-  const controlRight = right - 195
+  const join = 4
+  const terminalWidth = 8
+  const controlLeft = left + 224
+  const controlRight = right - 224
   const routes = []
   const endpoints = []
   let hovered
@@ -118,14 +120,17 @@ export function createReferralChart(groups) {
       topic.nextY += thickness
       committee.nextY += thickness
 
-      const path = `M ${left} ${y1} C ${controlLeft} ${y1}, ${controlRight} ${y2}, ${right} ${y2}
-        v ${thickness} C ${controlRight} ${y2 + thickness}, ${controlLeft} ${y1 + thickness}, ${left} ${y1 + thickness} Z`
+      const path = `M ${left - join} ${y1} H ${left}
+        C ${controlLeft} ${y1}, ${controlRight} ${y2}, ${right} ${y2} H ${right + join}
+        v ${thickness} H ${right}
+        C ${controlRight} ${y2 + thickness}, ${controlLeft} ${y1 + thickness}, ${left} ${y1 + thickness}
+        H ${left - join} Z`
       const count = route.bills.length
       route.label = `${topic.label} → ${committee.label} · ${count} ${count === 1 ? 'bill' : 'bills'}`
       route.value = new URLSearchParams({ topic: route.topic, committee: committee.label }).toString()
       const query = new URLSearchParams({ band: route.value })
-      const link = svgElement('a', { href: `?${query}#referrals-title`, 'aria-label': route.label, class: 'referral-band' })
-      link.append(svgElement('title', {}, route.label), svgElement('path', { d: path, fill: topic.color }))
+      const link = svgElement('a', { href: `?${query}#referrals-title`, 'aria-label': route.label, class: 'referral-band', 'data-topic': topic.id })
+      link.append(svgElement('title', {}, route.label), svgElement('path', { d: path }))
       link.addEventListener('click', event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
         event.preventDefault()
@@ -139,7 +144,7 @@ export function createReferralChart(groups) {
   }
 
   function drawColumn(nodes, x, end, heading) {
-    const labelX = end ? x - 13 : x + 13
+    const labelX = end ? x - 16 : x + 16
     const anchor = end ? 'end' : 'start'
     const column = svgElement('g', {})
     column.append(svgElement('text', { x: labelX, y: 24, 'text-anchor': anchor, class: 'chart-heading', 'aria-hidden': 'true' }, heading))
@@ -150,16 +155,21 @@ export function createReferralChart(groups) {
         class: 'referral-endpoint',
         tabindex: '0',
         role: 'group',
+        'data-topic': node.id || '',
         'aria-label': `${node.label}, ${connections.length} ${connections.length === 1 ? 'connection' : 'connections'}`
       })
-      const hitX = end ? 0 : x
+      const inset = 8
+      const hitX = end ? inset : x
       endpoint.append(
         svgElement('rect', {
           class: 'referral-endpoint-hit', x: hitX, y: node.y - 5,
-          width: end ? x : width - x, height: barHeight + 10,
+          width: end ? x - inset : width - x - inset, height: barHeight + 10, rx: 5,
           'aria-hidden': 'true'
         }),
-        svgElement('rect', { x: end ? x - 7 : x, y: node.y, width: 7, height: barHeight, fill: node.color || '#1e2a78', 'aria-hidden': 'true' }),
+        svgElement('rect', {
+          class: 'referral-terminal', x: end ? x - terminalWidth : x, y: node.y,
+          width: terminalWidth, height: barHeight, rx: 2, 'aria-hidden': 'true'
+        }),
         svgElement('text', { x: labelX, y: node.y + barHeight / 2, 'text-anchor': anchor, 'dominant-baseline': 'central', 'aria-hidden': 'true' }, node.label)
       )
       endpoints.push({ element: endpoint, connections })
@@ -188,7 +198,7 @@ export function createReferralChart(groups) {
       const band = document.createElement('span')
       band.className = 'mobile-referral-band'
       band.style.setProperty('--band-share', route.bills.length / topic.size)
-      band.style.setProperty('--band-color', topic.color)
+      band.dataset.topic = topic.id
       band.setAttribute('aria-hidden', 'true')
       const name = document.createElement('span')
       name.textContent = route.committee.label
