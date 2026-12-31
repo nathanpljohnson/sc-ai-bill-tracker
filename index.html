@@ -6,7 +6,7 @@
 <title>South Carolina AI Bill Tracker</title>
 <meta name="description" content="46 bills on AI, data centers and surveillance tech are filed for the 2027–28 session. None has made it out of committee yet.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=bill-facets-1">
+<link rel="stylesheet" href="style.css?v=bill-search-layout-1">
 </head>
 <body class="atlas-home">
 <header class="atlas-header">
@@ -20,13 +20,6 @@
         <p class="atlas-session">South Carolina · 2027–28 session</p>
         <h1>AI Bill Tracker</h1>
         <p class="lead">Follow South Carolina legislation on AI, data centers, and surveillance technology.</p>
-        <form id="bill-search" class="finder-search" role="search" hidden>
-          <label for="bill-query">Find a bill</label>
-          <div class="finder-search-field">
-            <input id="bill-query" type="search" name="q" placeholder="Try insurance denials" autocomplete="off">
-            <button type="submit">Search</button>
-          </div>
-        </form>
         <div class="atlas-hero-actions"><a class="atlas-update-link" href="#this-week">See what changed this week</a></div>
       </div>
       <div class="atlas-snapshot">
@@ -62,6 +55,13 @@
 </nav>
 <div class="finder" id="bill-finder" hidden>
   <div id="referrals-title" class="finder-controls" aria-labelledby="finder-filter-title">
+    <form id="bill-search" class="finder-search" role="search" hidden>
+      <label for="bill-query">Find a bill</label>
+      <div class="finder-search-field">
+        <input id="bill-query" type="search" name="q" placeholder="Try insurance denials" autocomplete="off">
+        <button type="submit">Search</button>
+      </div>
+    </form>
     <div class="finder-filter-heading">
       <h3 id="finder-filter-title">Filter bills</h3>
       <button type="button" id="clear" hidden>Clear all</button>
@@ -683,6 +683,6 @@
 <p>Summaries are a plain-English reading of each bill's text, not legal advice. Check the bill itself before relying on any point.</p>
 <p>Bill text and status come from the <a href="https://www.scstatehouse.gov">South Carolina General Assembly</a>. Sponsor names follow the official <a href="https://www.scstatehouse.gov/member?chamber=H">House</a> and <a href="https://www.scstatehouse.gov/member?chamber=S">Senate</a> member directories. This is an independent project, not a site of the General Assembly.</p>
 </div></footer>
-<script type="module" src="app.js?v=bill-facets-1"></script>
+<script type="module" src="app.js?v=bill-search-layout-1"></script>
 </body>
 </html>

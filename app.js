@@ -382,7 +382,9 @@ finder.addEventListener('change', event => {
 })
 form.addEventListener('submit', event => {
   event.preventDefault()
-  focusResults()
+  closeFacets()
+  resultHeading.focus({ preventScroll: true })
+  form.closest('.finder-controls').scrollIntoView({ block: 'start' })
 })
 clear.addEventListener('click', () => {
   const order = sort.value
@@ -400,7 +402,7 @@ document.querySelector('a[href="#referrals-title"]').addEventListener('click', e
   committee.details.open = true
   history.replaceState(null, '', location.pathname + location.search + '#referrals-title')
   committee.summary.focus({ preventScroll: true })
-  facetGrid.scrollIntoView({ block: 'start' })
+  form.closest('.finder-controls').scrollIntoView({ block: 'start' })
 })
 window.addEventListener('popstate', readLocation)
 finder.hidden = form.hidden = false

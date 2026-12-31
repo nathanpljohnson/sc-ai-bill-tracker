@@ -285,11 +285,11 @@ footer p { max-width: 46rem; margin: .5rem 0; }
 }
 @media (max-width: 30rem) { .track { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-.finder-search { max-width: 36rem; margin: 1rem 0 .5rem; }
-.finder-search label { display: block; margin-bottom: .35rem; color: #e4edff; font-size: .86rem; font-weight: 680; }
+.finder-search { margin: 0 0 .75rem; padding-bottom: .75rem; border-bottom: 1px solid var(--rule); }
+.finder-search label { display: block; margin-bottom: .35rem; color: var(--ink); font-size: 1rem; font-weight: 700; }
 .finder-search-field {
   display: flex; align-items: stretch; gap: .4rem; padding: .26rem;
-  border-radius: .9rem; background: #fff; color: var(--ink);
+  border: 1px solid #9ba8bd; border-radius: .75rem; background: #fff; color: var(--ink);
 }
 .finder-search-field input {
   min-width: 0; width: 100%; border: 0; border-radius: .65rem;
@@ -297,6 +297,7 @@ footer p { max-width: 46rem; margin: .5rem 0; }
   background: #fff url("assets/lucide/search.svg") .65rem center / 1rem no-repeat;
 }
 .finder-search-field input:focus-visible { outline-offset: -2px; }
+.finder-search-field:focus-within { border-color: var(--link); }
 .finder-search-field button {
   flex: none; min-height: 2.75rem; padding: .4rem .8rem; border-radius: .66rem;
   background: #2455a2; color: #fff; font-weight: 690; text-decoration: none;
@@ -305,6 +306,7 @@ footer p { max-width: 46rem; margin: .5rem 0; }
 .finder-search-field button:focus-visible { outline-offset: 2px; }
 .finder { margin-top: .8rem; }
 .finder-controls {
+  scroll-margin-top: .75rem;
   padding: clamp(.65rem, 2vw, 1rem);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
