@@ -1,0 +1,30 @@
+name: Update bill status
+on:
+  schedule:
+    - cron: '15 11 * * 1-6'
+    - cron: '15 21 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  pages: write
+concurrency: status
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq poppler-utils
+      - run: python3 tools/update.py
+      - name: Publish
+        run: |
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am 'Update bill status from the official record'
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Send notes
+        run: python3 tools/notes.py

@@ -1,5 +1,5 @@
-import { billCount, billLink, element, loadHomeBills, searchBills, toBills } from './bills.js?v=question-4'
-import { createHero } from './hero.js?v=question-4'
+import { billCount, billLink, element, loadHomeBills, searchBills, toBills } from './bills.js?v=question-5'
+import { createHero } from './hero.js?v=question-5'
 
 const byId = id => document.getElementById(id)
 

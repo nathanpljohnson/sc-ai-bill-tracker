@@ -1,6 +1,6 @@
-import { billCount, element, fixSpelling, findMembers, loadLegislature, memberLink, normalize, readBills, searchBills, searchWords } from './bills.js?v=question-4'
-import { createHero } from './hero.js?v=question-4'
-import { createCould } from './home.js?v=question-4'
+import { billCount, element, fixSpelling, findMembers, loadLegislature, memberLink, normalize, readBills, searchBills, searchWords } from './bills.js?v=question-5'
+import { createHero } from './hero.js?v=question-5'
+import { createCould } from './home.js?v=question-5'
 
 const form = document.getElementById('bill-search')
 const finder = document.getElementById('bill-finder')
@@ -148,7 +148,7 @@ function makeResult(bill) {
   const facts = document.createElement('dl')
   facts.className = 'finder-bill-facts'
   for (const [label, value] of [
-    ['Current committee', bill.row.dataset.committee || 'No committee listed'],
+    ['Committee', bill.row.dataset.committee || 'No committee listed'],
     ['Latest action', bill.action]
   ]) {
     const fact = document.createElement('div')
@@ -356,6 +356,14 @@ createHero({
   askAll: text => start(() => { query.value = text }),
   select: (key, value) => start(() => { facets.find(facet => facet.key === key).options.find(option => option.value === value).input.checked = true })
 })
-const moved = bills.filter(bill => bill.row.dataset.stage !== 'In committee').length
-document.getElementById('hero-fact').append(`${bills.length} AI-related bills filed for 2027–\u206028. ${moved ? `${moved} ${moved === 1 ? 'has' : 'have'}` : 'None has'} left committee. `,
-  element('a', { href: '#this-week' }, 'See what’s new'))
+const moves = [...document.querySelectorAll('.moves:not(.coming) li')]
+const hearing = document.querySelector('.coming li')
+const fact = document.getElementById('hero-fact')
+if (moves.length) {
+  const [day, link, move] = moves[0].children
+  fact.append('Latest: ', element('a', { href: link.getAttribute('href') }, link.querySelector('b').textContent), ` ${move.textContent}, ${day.textContent.replaceAll(' ', '\u00a0')}. `)
+} else if (hearing) {
+  const [day, link] = hearing.children
+  fact.append('Next hearing: ', element('a', { href: link.getAttribute('href') }, link.querySelector('b').textContent), `, ${day.textContent.replaceAll(' ', '\u00a0')}. `)
+} else fact.append(`${bills.length} AI-related bills filed for 2027–\u206028. None has left committee. `)
+fact.append(element('a', { href: '#this-week' }, moves.length > 1 ? 'See what else changed' : hearing && !moves.length ? 'See what’s coming up' : 'See what’s new'))

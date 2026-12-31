@@ -1,5 +1,5 @@
-import { issues } from './bills.js?v=question-4'
-import { createMenu } from './menu.js?v=question-4'
+import { issues } from './bills.js?v=question-5'
+import { createMenu } from './menu.js?v=question-5'
 
 const svgNamespace = 'http://www.w3.org/2000/svg'
 const stages = ['In committee', 'Cleared committee', 'Passed one chamber', 'Passed both chambers', 'Became law']
@@ -745,7 +745,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
   const most = key => [...groupBy(bills, key)].sort((a, b) => b[1].length - a[1].length)[0]
   const captions = {
     wall: () => typed ? (asked.length ? 'Select a bill to see what it would do.' : 'Try a bill number, a sponsor or a broader word.') : issues[prompts[turn].topic]?.[2] || '',
-    connections: () => 'Each line is one bill, from its topic to the committee that has it.',
+    connections: () => 'Each line is one bill, from its topic to its committee.',
     groups: () => ({
       topic: () => { const [name, list] = most(bill => bill.topicName); return `${name} lead with ${billCount(list.length)}.` },
       committee: () => { const [name, list] = most(committeeOf); return `${name} has the most, with ${billCount(list.length)}.` },

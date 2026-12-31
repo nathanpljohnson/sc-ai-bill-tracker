@@ -30,6 +30,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .news p { margin: 0 0 .75rem; }
 .news ul { columns: 2; column-gap: 2rem; margin-bottom: 1rem; }
 .news li { break-inside: avoid; padding: .2rem 0; }
+.news .moves { columns: 1; }
+.moves li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0 1rem; padding: .6rem 0; border-top: 1px solid var(--rule); }
+.moves time { grid-row: span 2; color: var(--soft); }
+.moves a { width: fit-content; }
 .quiet { color: var(--soft); font-size: .9rem; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.25rem 0 1rem; }
@@ -74,6 +78,9 @@ button { font: inherit; color: var(--link); background: none; border: 0; padding
 .small h1 { font-size: clamp(2rem, 4.8vw, 3.4rem); font-weight: 600; letter-spacing: -.025em; line-height: 1.08; }
 .track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; margin-top: 2rem; font-size: .9rem; color: var(--soft); }
 .track li { border-top: 4px solid #d2d2d7; padding-top: .5rem; }
+.small .next { max-width: 44rem; margin-top: 1.4rem; font-size: 1.05rem; line-height: 1.5; text-wrap: pretty; }
+.small .next a { font-size: inherit; }
+.amended { margin: .6rem 0; padding: .7rem 1rem; border-radius: .75rem; background: #fff4d6; font-size: .95rem; }
 .track .done { border-color: var(--core); } .track [aria-current] { color: var(--ink); font-weight: 600; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 3.5rem; padding-top: 2.5rem; }
 .cols h2 { margin-bottom: .6rem; }
