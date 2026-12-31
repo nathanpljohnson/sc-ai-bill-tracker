@@ -51,18 +51,15 @@ export function createBillMap(groups) {
     const heading = section.querySelector('h3')
     const title = heading.firstChild.textContent.trim()
     const card = element('section', 'map-cluster')
-    const headingWrapper = element('h4')
-    const zoom = element('button', 'map-cluster-title', title)
-    zoom.type = 'button'
-    const arrow = element('span', 'map-arrow', '→')
-    arrow.setAttribute('aria-hidden', 'true')
-    zoom.append(arrow)
-    zoom.setAttribute('aria-label', `Browse ${title}`)
-    const detailTitle = element('span', 'map-detail-title', title)
-    headingWrapper.append(zoom, detailTitle)
+    const headingWrapper = element('h4', '', title)
+    const viewBills = element('button', 'map-view-bills', 'View bills')
+    viewBills.type = 'button'
+    viewBills.setAttribute('aria-label', `View bills for ${title}`)
     const tally = element('p', 'map-tally')
+    const meta = element('div', 'map-cluster-meta')
+    meta.append(tally, viewBills)
     const header = element('header', 'map-cluster-header')
-    header.append(headingWrapper, tally)
+    header.append(headingWrapper, meta)
     const nodes = element('ul', 'map-nodes')
     nodes.setAttribute('role', 'list')
     const items = []
@@ -95,7 +92,7 @@ export function createBillMap(groups) {
     topicSelect.add(option)
     const topic = { id: heading.id, card, option, tally, items }
     headingWrapper.tabIndex = -1
-    zoom.addEventListener('click', () => {
+    viewBills.addEventListener('click', () => {
       showTopic(topic)
       headingWrapper.focus()
     })

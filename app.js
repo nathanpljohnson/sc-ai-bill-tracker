@@ -1,4 +1,4 @@
-import { createBillMap } from './bill-map.js?v=bill-atlas-2'
+import { createBillMap } from './bill-map.js?v=bill-atlas-3'
 import { createReferralChart } from './referrals.js?v=bill-atlas-1'
 
 const form = document.querySelector('.filters')
