@@ -245,11 +245,15 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     const text = element('div')
     text.append(element('p', 'hero-card-title', titled(member)), element('p', 'hero-card-facts', represents(member)))
     const shown = member.bills.slice(0, member.bills.length > 4 ? 3 : 4)
-    text.append(...shown.map(index => element('p', 'hero-card-bill', bills[index].title)))
+    text.append(...shown.map(index => {
+      const bill = element(touch ? 'a' : 'p', 'hero-card-bill', bills[index].title)
+      if (touch) bill.href = bills[index].href
+      return bill
+    }))
     if (member.bills.length > shown.length) text.append(element('p', 'hero-card-facts', `and ${member.bills.length - shown.length} more`))
     if (!shown.length) text.append(element('p', 'hero-card-facts', 'No bills on this list'))
     card.replaceChildren(portrait(member), text)
-    card.classList.remove('is-touch')
+    card.classList.toggle('is-touch', touch)
     card.classList.add('is-member')
     placeCard(x, top, bottom)
   }
@@ -564,32 +568,47 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     // Some rows sit too close together for faces, so they are spread apart. Seat order is unchanged.
     const [stretch, down, radius] = which === 'H' ? [1.24, 705, 25.5] : small ? [1.4, 728, 33] : [1, 520, 30]
     const pad = small ? 12 : 32
-    const k = Math.min((width - pad * 2) / across, small ? 9 : .92)
+    // On a phone the two sides of the House stack, because 16 faces do not fit across.
+    const stacked = small && which === 'H'
+    const k = stacked ? Math.min((width - pad * 2) / 516, .72) : Math.min((width - pad * 2) / across, small ? 9 : .92)
     const inset = (width - across * k) / 2
-    const height = down * k + pad * 2
-    const spot = ([x, y]) => [inset + (x - left) * k, pad + (y - top) * stretch * k]
+    const side = 528 * k + 40
+    const height = stacked ? pad * 2 + side * 2 + 76 : down * k + pad * 2
+    const spot = ([x, y]) => {
+      if (!stacked) return [inset + (x - left) * k, pad + (y - top) * stretch * k]
+      if (y > 600) return [width / 2, pad + side * 2 + 26]
+      const right = x > 660
+      return [width / 2 + (x - (right ? 960 : 356.3)) * k, pad + (right ? side : 0) + 32 + (y - 149) * stretch * k + radius * k]
+    }
     drawing.append(svg('rect', { class: 'room', x: 0, y: 0, width, height, rx: small ? 16 : 22 }))
     const { d, name, x, y } = rostrums[which]
-    const room = svg('g', { transform: `translate(${inset - left * k} ${pad - top * k}) scale(${k})` })
-    const spread = which === 'S' ? stretch : 1
-    room.append(svg('path', { class: 'rostrum', d, transform: `translate(0 ${top * (1 - spread)}) scale(1 ${spread})` }))
-    const title = svg('text', { class: 'rostrum-name', x, y: top + (y - top) * spread + 6, 'font-size': small ? 34 : 17 })
-    title.textContent = name
-    room.append(title)
-    drawing.append(room)
-    const dots = small && which === 'H'
+    const caption = (text, x, y, size) => {
+      const node = svg('text', { class: 'rostrum-name', x, y, 'font-size': size })
+      node.textContent = text
+      return node
+    }
+    if (stacked) {
+      const base = pad + side * 2
+      drawing.append(caption('Left side', width / 2, pad + 14, 13), caption('Right side', width / 2, pad + side + 14, 13),
+        svg('rect', { class: 'rostrum', x: width / 2 - 70, y: base, width: 140, height: 76, rx: 12 }), caption(name, width / 2, base + 64, 13))
+    } else {
+      const room = svg('g', { transform: `translate(${inset - left * k} ${pad - top * k}) scale(${k})` })
+      const spread = which === 'S' ? stretch : 1
+      room.append(svg('path', { class: 'rostrum', d, transform: `translate(0 ${top * (1 - spread)}) scale(1 ${spread})` }),
+        caption(name, x, top + (y - top) * spread + 6, small ? 34 : 17))
+      drawing.append(room)
+    }
+    const compact = small && !stacked
     const members = legislature.members.filter(member => member.c === which).sort((a, b) => a.seat[1] - b.seat[1])
     members.forEach((member, order) => {
       const [cx, cy] = spot(member.seat)
       const sponsor = member.bills.length > 0
-      const node = element('div', `seat${sponsor ? ' has-bills' : ''}${dots ? ' is-dot' : ''}`)
-      const size = 2 * (dots ? (sponsor ? 7 : 4.5) : small ? (sponsor ? 13 : 10) : radius * k)
+      const node = element('div', `seat${sponsor ? ' has-bills' : ''}${compact ? ' is-compact' : ''}`)
+      const size = 2 * (compact ? (sponsor ? 13 : 10) : radius * k)
       Object.assign(node.style, { left: `${cx}px`, top: `${cy}px`, width: `${size}px`, height: `${size}px`, animationDelay: `${order * 420 / members.length}ms` })
       node.setAttribute('aria-hidden', 'true')
-      if (!dots) {
-        node.append(portrait(member))
-        if (sponsor) node.append(element('span', 'seat-count', member.bills.length))
-      }
+      node.append(portrait(member))
+      if (sponsor && !compact) node.append(element('span', 'seat-count', member.bills.length))
       labels.append(node)
       places.push({ node, member, cx, cy })
     })
@@ -617,7 +636,9 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     })
     cover.addEventListener('click', event => {
       const seat = nearest(event)
-      if (seat) choose([seat.member])
+      if (!seat) return
+      choose([seat.member])
+      if (touch) showMember(seat.member, seat.cx, seat.cy - reach * 1.6, seat.cy + reach * 1.6)
     })
     drawing.append(cover)
     const other = [width / 2, height]
@@ -709,7 +730,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
       const members = legislature.members.filter(member => member.c === chosen.chamber)
       const count = members.filter(member => member.bills.length).length
       const who = chosen.chamber === 'H' ? 'representatives' : 'senators'
-      if (narrow()) return `The ${count} ${who} ${chosen.chamber === 'H' ? 'with larger dots' : 'in color'} introduced these bills.`
+      if (narrow()) return `The ${count} ${who} in color introduced these bills.`
       return `The ${count} ${who} in color introduced these bills. Bright rings match the topic above.`
     },
     districts: () => 'Select where you live to see your representative and senator.',
