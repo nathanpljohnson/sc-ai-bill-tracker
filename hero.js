@@ -1,18 +1,7 @@
+import { issues } from './bills.js?v=opening-1'
+
 const svgNamespace = 'http://www.w3.org/2000/svg'
 const stages = ['In committee', 'Cleared committee', 'Passed one chamber', 'Passed both chambers', 'Became law']
-const issues = {
-  'Data centers': ['AI and data centers', '#0066cc', 'The giant computing sites that power AI.'],
-  'Deepfakes & likeness': ['AI deepfakes', '#d30f45', 'Fake images, video and voices made with AI.'],
-  'Chatbots & minors': ['AI chatbots and kids', '#8944ab', 'AI companions and chatbots that talk with minors.'],
-  'Healthcare & insurance': ['AI in health care', '#0a7a74', 'AI that helps decide treatment and insurance claims.'],
-  'License plate readers': ['AI and license plate readers', '#4240b8', 'Cameras and AI systems that read plates and log where cars go.'],
-  'Education': ['AI in schools', '#c93400', 'AI tools in classrooms and on school devices.'],
-  'Government use & rights': ['AI and government', '#00758a', 'Limits on how government uses AI, and on AI’s legal status.'],
-  'Consumer protection': ['AI in hiring and lending', '#b0207a', 'AI that helps decide who gets jobs, loans and housing.'],
-  'Autonomous vehicles': ['AI and driverless cars', '#1d7a35', 'Cars driven by AI instead of a person.'],
-  'Computing rights': ['the right to use AI', '#7a5f3e', 'Limits on when government can restrict computing, including AI.'],
-  'Other bills that mention AI': [null, '#5f5f66']
-}
 const blue = '#0066cc'
 const parties = { R: 'Republican', D: 'Democrat' }
 const chambers = { H: 'House', S: 'Senate' }
@@ -55,7 +44,7 @@ function shortSponsor(text) {
   return surname(first) + (others.length ? ` + ${others.length}` : '')
 }
 
-export function createHero({ bills, search, setQuery, askAll, select }) {
+export function createHero({ bills, search, askAll, select, start = 'chamber' }) {
   const byId = id => document.getElementById(id)
   const hero = byId('hero')
   const stage = byId('hero-stage')
@@ -890,7 +879,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
         const block = element('section', 'person')
         const name = element('h3')
         const link = element('a', '', titled(member))
-        link.href = `https://www.scstatehouse.gov/member.php?code=${member.id}`
+        link.href = `?m=${chambers[member.c].toLowerCase()}-${member.d}`
         name.append(link)
         const head = element('div', 'person-head')
         const text = element('div')
@@ -996,7 +985,6 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
   }
 
   function sync(text) {
-    if (question.value !== text) question.value = text
     if (!text.trim()) {
       prompt()
       return
@@ -1007,7 +995,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
   }
 
   byId('ask-own').addEventListener('click', () => question.select())
-  question.addEventListener('input', () => setQuery(question.value))
+  question.addEventListener('input', () => sync(question.value))
   ask.addEventListener('submit', event => {
     event.preventDefault()
     if (question.value.trim()) askAll(question.value.trim())
@@ -1025,11 +1013,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     show(view, { quick: true })
   })
 
-  const moved = bills.filter(bill => bill.row.dataset.stage !== stages[0]).length
-  byId('hero-count').textContent = `${bills.length} AI-related bills filed for 2027–28. ${moved ? `${moved} ${moved === 1 ? 'has' : 'have'}` : 'None has'} left committee.`
-
   prompt()
-  show('wall', { quick: calm.matches })
+  show(start, { quick: calm.matches })
   next()
-  return { sync }
 }

@@ -1,4 +1,5 @@
-import { createHero } from './hero.js?v=portraits-4'
+import { billCount, element, fixSpelling, findMembers, loadLegislature, memberLink, normalize, readBills, searchBills, searchWords } from './bills.js?v=opening-1'
+import { createOpening, createYou } from './home.js?v=opening-1'
 
 const form = document.getElementById('bill-search')
 const finder = document.getElementById('bill-finder')
@@ -12,55 +13,16 @@ const clear = document.getElementById('clear')
 const facetGrid = document.getElementById('finder-facets')
 const chips = document.getElementById('finder-chips')
 const sort = form.elements.sort
+const people = document.getElementById('finder-people')
+const fixed = document.getElementById('finder-fixed')
 const groups = [...source.querySelectorAll('.bill-group')].map(section => ({
   section,
   rows: [...section.querySelectorAll('.bill')]
 }))
 const topicNames = new Map()
-let hero
-
-function billCount(count) {
-  return `${count} ${count === 1 ? 'bill' : 'bills'}`
-}
-
-function normalize(text) {
-  return text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
-    .replace(/\b([hs])[.\s]*(?:b[.\s]*)?(?=\d)/g, '$1').replace(/[^a-z0-9]+/g, ' ')
-    .replace(/\bself driving( (car|vehicle)s?)?\b/g, 'driverless').replace(/\bhealthcare\b/g, 'health care').trim()
-}
-
-const synonyms = [
-  ['kid', 'child', 'minor', 'teen'],
-  ['doctor', 'physician', 'clinician'],
-  ['hiring', 'hire', 'job', 'employ'],
-  ['chatgpt', 'openai', 'chatbot'],
-  ['driverless', 'autonomous', 'tesla', 'waymo'],
-  ['moratorium', 'pause'],
-  ['student', 'school'],
-  ['electric', 'energy', 'power']
-]
-
-const bills = groups.flatMap(({ section, rows }) => {
-  const heading = section.querySelector('h3')
-  const topic = rows[0].dataset.topic
-  const topicName = heading.firstChild.textContent.trim()
-  topicNames.set(topic, topicName)
-  return rows.map(row => {
-    const link = row.querySelector('.bill-intro a')
-    const proposal = row.closest('.companion-set')?.querySelector('.companion-proposal')
-    const number = link.querySelector('.num')?.textContent || link.textContent.split('·').at(-1).trim()
-    const title = proposal?.querySelector('h4').textContent || link.lastChild.textContent.trim()
-    const description = (proposal || row).querySelector('.bill-preview')?.textContent || ''
-    const [sponsor, , action] = row.querySelectorAll('.bill-facts dd')
-    const date = action.querySelector('time')?.dateTime || ''
-    return {
-      row, title, description, number, topicName, date, sponsorText: sponsor.textContent,
-      action, href: link.href, search: normalize(`${row.dataset.q} ${topicName}`).split(' '),
-      titleKey: normalize(title), numberKey: normalize(number), committeeKey: normalize(row.dataset.committee),
-      sponsorKey: normalize(sponsor.textContent)
-    }
-  })
-})
+const bills = readBills(source)
+for (const bill of bills) topicNames.set(bill.row.dataset.topic, bill.topicName)
+let members = []
 const committees = [...new Set(bills.map(bill => bill.row.dataset.committee).filter(Boolean))].sort()
 const facets = [
   { key: 'topic', label: 'Topic', any: 'All topics', values: [...topicNames] },
@@ -72,6 +34,19 @@ const facets = [
       .map(value => [value, value])
   }
 ]
+
+function buildTopics(facet) {
+  const field = document.getElementById('finder-topics')
+  facet.options = facet.values.map(([value, label]) => {
+    const input = element('input', { type: 'checkbox', name: facet.key, value })
+    input.setAttribute('form', form.id)
+    const count = element('span', { className: 'finder-option-count', ariaHidden: 'true' })
+    const option = element('label', {}, input, element('span', {}, label), count)
+    option.style.setProperty('--tint', bills.find(bill => bill.row.dataset.topic === value).color)
+    field.append(option)
+    return { value, label, input, count }
+  })
+}
 
 function buildFacet(facet) {
   const details = document.createElement('details')
@@ -123,10 +98,12 @@ function buildFacet(facet) {
   Object.assign(facet, { details, summary, state, options, reset })
 }
 
-for (const facet of facets) buildFacet(facet)
+const [topicFacet, ...menus] = facets
+buildTopics(topicFacet)
+for (const facet of menus) buildFacet(facet)
 
 function closeFacets() {
-  for (const { details } of facets) details.open = false
+  for (const { details } of menus) details.open = false
 }
 
 document.addEventListener('click', event => {
@@ -134,7 +111,7 @@ document.addEventListener('click', event => {
 })
 facetGrid.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return
-  const open = facets.find(({ details }) => details.open)
+  const open = menus.find(({ details }) => details.open)
   if (!open) return
   closeFacets()
   open.summary.focus()
@@ -153,7 +130,9 @@ function makeResult(bill) {
   const sponsor = document.createElement('span')
   sponsor.className = 'finder-sponsor'
   sponsor.textContent = bill.sponsorText
-  context.append(number, document.createTextNode(bill.topicName), sponsor)
+  const topic = element('span', { className: 'finder-bill-topic' }, bill.topicName)
+  topic.style.setProperty('--tint', bill.color)
+  context.append(number, topic, sponsor)
   const title = document.createElement('p')
   title.className = 'finder-bill-title'
   const link = document.createElement('a')
@@ -217,7 +196,7 @@ function focusResults() {
 }
 
 function renderChips(selections) {
-  chips.replaceChildren(...facets.flatMap(({ key, label, summary, options }) => options
+  chips.replaceChildren(...menus.flatMap(({ key, label, summary, options }) => options
     .filter(option => selections[key].has(option.value))
     .map(({ input, label: value }) => {
       const item = document.createElement('li')
@@ -244,28 +223,22 @@ function matchesFacets(bill, selections, except) {
   return facets.every(({ key }) => key === except || !selections[key].size || selections[key].has(bill.row.dataset[key]))
 }
 
-function searchWords(phrase) {
-  const terms = phrase.split(' ').filter(Boolean)
-  const stopWords = new Set(['a', 'an', 'the', 'of', 'on', 'in', 'for', 'about', 'and', 'bill', 'bills'])
-  const keywords = terms.filter(word => !stopWords.has(word))
-  return keywords.length ? keywords : terms
-}
-
-function searchBills(text) {
-  const words = searchWords(normalize(text))
-  return bills.filter(bill => words.every(word => {
-    const stem = word.length > 4 ? word.replace(/s$/, '') : word
-    const stems = [stem, ...synonyms.filter(group => group.some(term => word.startsWith(term))).flat()]
-    return bill.search.some(token => stems.some(stem => token.startsWith(stem))) || bill.numberKey.includes(word)
-  }))
+function namedMembers(text) {
+  const words = text.toLowerCase().split(/\s+/)
+  return findMembers(members, text)
+    .filter(member => words.some(word => /\d/.test(word) || (word.length > 2 && member.name.some(own => own.startsWith(word)))))
 }
 
 function apply(hash = location.hash, push = true) {
   const formData = new FormData(form)
   const selections = Object.fromEntries(facets.map(({ key }) => [key, new Set(formData.getAll(key))]))
-  const phrase = normalize(query.value)
+  const exact = namedMembers(query.value)
+  const text = exact.length ? query.value : fixSpelling(bills, query.value)
+  const named = exact.length ? exact : namedMembers(text)
+  const phrase = normalize(text)
   const words = searchWords(phrase)
-  const searchMatches = searchBills(query.value)
+  const found = searchBills(bills, text)
+  const searchMatches = found.length || named.length !== 1 ? found : named[0].bills
   const matches = searchMatches.filter(bill => matchesFacets(bill, selections))
 
   function rank(bill) {
@@ -281,9 +254,11 @@ function apply(hash = location.hash, push = true) {
 
   for (const facet of facets) {
     const selected = facet.options.filter(option => selections[facet.key].has(option.value))
-    facet.state.textContent = selected.length > 1 ? `${selected.length} selected` : selected[0]?.label || facet.any
-    facet.details.classList.toggle('has-selection', Boolean(selected.length))
-    facet.reset.hidden = !selected.length
+    if (facet.details) {
+      facet.state.textContent = selected.length > 1 ? `${selected.length} selected` : selected[0]?.label || facet.any
+      facet.details.classList.toggle('has-selection', Boolean(selected.length))
+      facet.reset.hidden = !selected.length
+    }
     const counts = new Map()
     for (const bill of searchMatches.filter(bill => matchesFacets(bill, selections, facet.key))) {
       const value = bill.row.dataset[facet.key]
@@ -293,7 +268,11 @@ function apply(hash = location.hash, push = true) {
   }
   renderChips(selections)
   resultHeading.textContent = matches.length ? billCount(matches.length) : 'No matching bills'
-  empty.hidden = Boolean(matches.length)
+  empty.hidden = Boolean(matches.length || named.length)
+  people.hidden = !named.length
+  people.replaceChildren(...named.slice(0, 3).map(member => element('li', {}, memberLink(member))))
+  fixed.hidden = phrase === normalize(query.value)
+  fixed.textContent = `Showing results for “${phrase}”`
   const params = new URLSearchParams([...formData].filter(([, value]) => value))
   clear.hidden = ![...params.keys()].some(key => key !== 'sort')
 
@@ -301,7 +280,6 @@ function apply(hash = location.hash, push = true) {
     : selections.topic.size === 1 && selections.committee.size !== 1 ? 'committee'
       : selections.topic.size > 1 ? 'topic' : selections.committee.size > 1 ? 'committee' : ''
   renderResults(matches, groupBy)
-  hero?.sync(query.value)
   const url = location.pathname + (params.size ? '?' + params : '') + hash
   if (push && url !== location.pathname + location.search + location.hash) history.pushState(null, '', url)
   else history.replaceState(null, '', url)
@@ -366,29 +344,10 @@ document.querySelector('a[href="#referrals-title"]').addEventListener('click', e
 window.addEventListener('popstate', readLocation)
 finder.hidden = form.hidden = false
 source.hidden = topicIndex.hidden = true
-function showFinder() {
-  resultHeading.focus({ preventScroll: true })
-  form.closest('.finder-controls').scrollIntoView({ block: 'start' })
-}
-hero = createHero({
-  bills,
-  search: searchBills,
-  setQuery(text) {
-    query.value = text
-    applyTyping()
-  },
-  askAll(text) {
-    for (const { options } of facets) for (const { input } of options) input.checked = false
-    query.value = text
-    apply('#bills')
-    showFinder()
-  },
-  select(key, value) {
-    for (const { options } of facets) for (const { input } of options) input.checked = false
-    query.value = ''
-    facets.find(facet => facet.key === key).options.find(option => option.value === value).input.checked = true
-    apply('#bills')
-    showFinder()
-  }
-})
 readLocation()
+loadLegislature(bills).then(data => {
+  members = data.members
+  if (query.value) apply(location.hash, false)
+}).catch(() => {})
+createOpening(bills)
+createYou(bills)

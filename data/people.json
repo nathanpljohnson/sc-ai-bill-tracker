@@ -1,0 +1,517 @@
+[
+ {
+  "id": "parent",
+  "label": "a parent",
+  "lines": [
+   {
+    "bills": [
+     "H3569"
+    ],
+    "text": "Large chatbots would start your child in a limited mode. Memory, role-play and long sessions would need your consent and proof of age. You could also get your child’s full chat logs."
+   },
+   {
+    "bills": [
+     "S66"
+    ],
+    "text": "Chatbots would have to tell your child they’re talking to AI, block sexual content and have a plan for signs of suicide."
+   },
+   {
+    "bills": [
+     "H3593"
+    ],
+    "text": "Schools would need your written consent before your child uses AI in lessons. You could sue if they broke the rules."
+   },
+   {
+    "bills": [
+     "S197"
+    ],
+    "text": "Your child couldn’t use AI at school through 5th grade. In high school, they’d need your consent and their teacher’s permission."
+   },
+   {
+    "bills": [
+     "S207"
+    ],
+    "text": "Driverless ride services couldn’t knowingly carry a child under 12 without someone 18 or older."
+   },
+   {
+    "bills": [
+     "H3743"
+    ],
+    "text": "The state would write a model policy for cutting back devices and generative AI from 4K through 2nd grade. Your district wouldn’t have to use it."
+   }
+  ]
+ },
+ {
+  "id": "student",
+  "label": "a student",
+  "lines": [
+   {
+    "bills": [
+     "S197"
+    ],
+    "text": "Your grade would set the rules. No AI through 5th grade, no chatbots for coursework in grades 6–8, and permission slips in high school."
+   },
+   {
+    "bills": [
+     "H3593"
+    ],
+    "text": "You’d need a parent’s written consent to use AI in lessons. AI that writes or creates content would be off limits on graded work unless it’s authorized."
+   },
+   {
+    "bills": [
+     "H3569"
+    ],
+    "text": "Minors would need age verification and a parent’s consent to unlock a large chatbot’s memory, role-play and long sessions."
+   },
+   {
+    "bills": [
+     "S66"
+    ],
+    "text": "Chatbots couldn’t use points, streaks or badges to keep minors coming back."
+   }
+  ]
+ },
+ {
+  "id": "teacher",
+  "label": "a teacher",
+  "lines": [
+   {
+    "bills": [
+     "S197"
+    ],
+    "text": "You couldn’t display AI tools in class through 5th grade. In every grade, AI couldn’t replace you or decide final grades."
+   },
+   {
+    "bills": [
+     "H3593"
+    ],
+    "text": "You’d have to review AI content. AI alone couldn’t decide grades or discipline."
+   },
+   {
+    "bills": [
+     "H3743"
+    ],
+    "text": "The state would write a model policy on devices and generative AI for the youngest grades. Your district could choose whether to adopt it."
+   }
+  ]
+ },
+ {
+  "id": "patient",
+  "label": "a patient",
+  "lines": [
+   {
+    "bills": [
+     "S190"
+    ],
+    "text": "Your insurer couldn’t deny, reduce or delay care based only on AI. A licensed clinician would make each denial, and the notice would tell you AI was used."
+   },
+   {
+    "bills": [
+     "S194"
+    ],
+    "text": "The same core limits on insurance denials, without some of the protections S.190 gives insurers."
+   },
+   {
+    "bills": [
+     "S107"
+    ],
+    "text": "A health care professional would have to meaningfully review a decision to change or deny your care when AI was used."
+   },
+   {
+    "bills": [
+     "S188"
+    ],
+    "text": "AI couldn’t diagnose you or choose your treatment unless a licensed professional reviewed it."
+   },
+   {
+    "bills": [
+     "S169"
+    ],
+    "text": "No company could offer you AI therapy. A therapist would need your written consent before using AI on a recorded session."
+   }
+  ]
+ },
+ {
+  "id": "clinician",
+  "label": "a health care worker",
+  "lines": [
+   {
+    "bills": [
+     "S188"
+    ],
+    "text": "You could use AI for office work. Diagnosis, treatment and talking directly with patients would need a licensed professional’s review."
+   },
+   {
+    "bills": [
+     "S169"
+    ],
+    "text": "Therapists could use AI for notes and office work, but not to make therapy decisions or detect emotions."
+   },
+   {
+    "bills": [
+     "S190",
+     "S194"
+    ],
+    "text": "Clinicians, not AI, would have to make insurance denials."
+   },
+   {
+    "bills": [
+     "S107"
+    ],
+    "text": "Insurers would need a health care professional’s meaningful review before changing or denying care."
+   }
+  ]
+ },
+ {
+  "id": "applicant",
+  "label": "applying for a job, home or loan",
+  "lines": [
+   {
+    "bills": [
+     "S196"
+    ],
+    "text": "You’d be told when high-risk AI is used to decide. You could correct your data and appeal."
+   },
+   {
+    "bills": [
+     "H3608"
+    ],
+    "text": "You’d be told when AI plays a significant part in a decision against you, and there would be a way to have a human review it."
+   },
+   {
+    "bills": [
+     "H3654"
+    ],
+    "text": "In government decisions, AI alone couldn’t take away your job or benefits."
+   }
+  ]
+ },
+ {
+  "id": "owner",
+  "label": "a business owner",
+  "lines": [
+   {
+    "bills": [
+     "S196"
+    ],
+    "text": "If you use AI to decide on hiring, housing, loans or similar, you’d owe customers notice, corrections and appeals. Having fewer than 50 employees would only excuse some of the paperwork."
+   },
+   {
+    "bills": [
+     "H3608"
+    ],
+    "text": "You’d have to study the risks of AI used for major decisions before using it and every year after. There’s no small-business exemption."
+   },
+   {
+    "bills": [
+     "S206"
+    ],
+    "text": "Social media platforms would have to check you as an advertiser and link every ad to who you are."
+   },
+   {
+    "bills": [
+     "H3636"
+    ],
+    "text": "You’d need consent to use someone’s name, photo, voice or likeness in an ad."
+   },
+   {
+    "bills": [
+     "H3625",
+     "S199"
+    ],
+    "text": "You’d have a right to own and use computing resources, and government would need a compelling reason to limit it."
+   },
+   {
+    "bills": [
+     "H3571",
+     "S203"
+    ],
+    "text": "If you run a chatbot, you couldn’t sell chats, use them for ads or train on them without consent."
+   }
+  ]
+ },
+ {
+  "id": "chatbot",
+  "label": "a chatbot user",
+  "lines": [
+   {
+    "bills": [
+     "H3569"
+    ],
+    "text": "You’d start in a limited mode on large chatbots, even as an adult. Memory, role-play and long sessions would unlock only after you verify your age."
+   },
+   {
+    "bills": [
+     "H3571",
+     "S203"
+    ],
+    "text": "Companies couldn’t sell your chats, use them for ads or train on them unless you agree. The chatbot would have to say it’s AI at the start and every hour."
+   },
+   {
+    "bills": [
+     "S66"
+    ],
+    "text": "No chatbot could claim to be a licensed therapist."
+   }
+  ]
+ },
+ {
+  "id": "driver",
+  "label": "a driver",
+  "lines": [
+   {
+    "bills": [
+     "H3739"
+    ],
+    "text": "Government couldn’t use license plate readers to log where you drive, except to collect tolls. There’s no exception for stolen cars or Amber Alerts."
+   },
+   {
+    "bills": [
+     "H3654"
+    ],
+    "text": "Building a record of your movements over time would generally take a warrant."
+   },
+   {
+    "bills": [
+     "S207"
+    ],
+    "text": "Fully driverless passenger cars would be legal on South Carolina roads. Tickets would go to the operator or owner."
+   },
+   {
+    "bills": [
+     "S108"
+    ],
+    "text": "Your credit couldn’t be used to set your auto insurance price, starting January 1, 2028."
+   }
+  ]
+ },
+ {
+  "id": "neighbor",
+  "label": "living near a data center",
+  "lines": [
+   {
+    "bills": [
+     "H3252"
+    ],
+    "text": "New sites would have to stay 5,000 feet from homes, and noise would be limited to 20 decibels at the edge of the site."
+   },
+   {
+    "bills": [
+     "H3693"
+    ],
+    "text": "Large sites would need a 500-foot setback. Private wells within a quarter mile would be tested first and protected."
+   },
+   {
+    "bills": [
+     "H3253"
+    ],
+    "text": "A new state office would issue permits. Noise would be limited to 60 decibels by day and 50 at night."
+   },
+   {
+    "bills": [
+     "H3742"
+    ],
+    "text": "There would be two state hearings and two local ones before a site could open. Noise limits would be 60 decibels by day and 50 at night."
+   },
+   {
+    "bills": [
+     "S61"
+    ],
+    "text": "Sites of 50 megawatts or more would need a state permit, decided in a trial-like hearing, with buffers and a water plan."
+   },
+   {
+    "bills": [
+     "H3254"
+    ],
+    "text": "Every data center would need 18-foot sound walls and yearly water reports."
+   },
+   {
+    "bills": [
+     "H3282"
+    ],
+    "text": "You’d get a hearing notice in the mail if a project that uses 50 megawatts or more is planned within a mile of your property."
+   },
+   {
+    "bills": [
+     "H3255"
+    ],
+    "text": "Large sites would have to sign a binding community benefits agreement."
+   },
+   {
+    "bills": [
+     "H3316"
+    ],
+    "text": "No new data center could get final approval until January 1, 2029."
+   },
+   {
+    "bills": [
+     "H3688"
+    ],
+    "text": "Large data centers would be paused until a statewide standards law takes effect."
+   },
+   {
+    "bills": [
+     "H3107"
+    ],
+    "text": "State and local governments couldn’t offer incentives to bring a data center here."
+   }
+  ]
+ },
+ {
+  "id": "ratepayer",
+  "label": "paying a power bill",
+  "lines": [
+   {
+    "bills": [
+     "H3282"
+    ],
+    "text": "New customers using 50 megawatts or more would pay the added cost of serving them. Utilities couldn’t pass it to other types of customers."
+   },
+   {
+    "bills": [
+     "H3255"
+    ],
+    "text": "Large data centers would pay their own electric rates, plus a fee into an energy-affordability fund."
+   },
+   {
+    "bills": [
+     "H3693"
+    ],
+    "text": "Data center costs couldn’t be passed on to any other customer."
+   },
+   {
+    "bills": [
+     "H3742"
+    ],
+    "text": "Data centers would need power contracts that keep other customers from paying."
+   },
+   {
+    "bills": [
+     "H3254"
+    ],
+    "text": "Data centers’ power costs couldn’t be unreasonably shifted to you."
+   },
+   {
+    "bills": [
+     "H3252"
+    ],
+    "text": "New data centers would have to build, own or pay for enough new power to cover everything they use."
+   },
+   {
+    "bills": [
+     "S61"
+    ],
+    "text": "Utilities would have 270 days to set separate rates for very large users."
+   },
+   {
+    "bills": [
+     "S110"
+    ],
+    "text": "New data centers of 50 megawatts or more would get part of their power from South Carolina biomass, such as wood or crop waste."
+   }
+  ]
+ },
+ {
+  "id": "artist",
+  "label": "an artist or performer",
+  "lines": [
+   {
+    "bills": [
+     "H3636"
+    ],
+    "text": "You’d own the rights to your name, voice and likeness, including AI copies of your voice. Those rights would last 10 years after death."
+   },
+   {
+    "bills": [
+     "H3133"
+    ],
+    "text": "Selling or sharing a realistic fake image, audio or video of you without consent would be a felony."
+   }
+  ]
+ },
+ {
+  "id": "faked",
+  "label": "worried about deepfakes",
+  "lines": [
+   {
+    "bills": [
+     "H3133"
+    ],
+    "text": "Making a realistic fake of you without consent, for sexual gratification, would be a crime. Selling or sharing any realistic fake of you would be a felony."
+   },
+   {
+    "bills": [
+     "H3134"
+    ],
+    "text": "Developers could be punished for tools built to make fake intimate images."
+   },
+   {
+    "bills": [
+     "H3636"
+    ],
+    "text": "You could sue someone who knowingly publishes your voice or likeness without permission."
+   },
+   {
+    "bills": [
+     "S200"
+    ],
+    "text": "Paid political ads couldn’t use deceptive deepfakes within 90 days of an election without a disclaimer."
+   },
+   {
+    "bills": [
+     "S206"
+    ],
+    "text": "Social media platforms would have to run checks that catch forgeries and deepfakes when they verify advertisers."
+   }
+  ]
+ },
+ {
+  "id": "voter",
+  "label": "a voter",
+  "lines": [
+   {
+    "bills": [
+     "S200"
+    ],
+    "text": "Paid political ads couldn’t use deceptive deepfakes within 90 days of an election without a disclaimer. Federal races aren’t covered."
+   },
+   {
+    "bills": [
+     "H3645"
+    ],
+    "text": "Expert councils, including one covering AI, would advise lawmakers on bills."
+   }
+  ]
+ },
+ {
+  "id": "privacy",
+  "label": "worried about privacy",
+  "lines": [
+   {
+    "bills": [
+     "H3654"
+    ],
+    "text": "Government would need a warrant to buy or access your personal data for investigations. It couldn’t get around that by using data brokers."
+   },
+   {
+    "bills": [
+     "H3739"
+    ],
+    "text": "Government couldn’t use license plate readers, and existing data would be destroyed within 90 days."
+   },
+   {
+    "bills": [
+     "H3571",
+     "S203"
+    ],
+    "text": "Government would need a wiretap warrant to get your chatbot logs."
+   },
+   {
+    "bills": [
+     "H3140"
+    ],
+    "text": "No government body could treat AI as a legal person."
+   }
+  ]
+ }
+]

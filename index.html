@@ -16,58 +16,34 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=portraits-4">
-<noscript><style>#hero, .site-nav a[href="#referrals-title"] { display: none; }</style></noscript>
+<link rel="stylesheet" href="style.css?v=opening-1">
+<noscript><style>#opening, #you, .site-nav a[href="#referrals-title"] { display: none; }</style></noscript>
 </head>
 <body class="atlas-home">
 <div class="site-bar">
   <div class="site-bar-inner">
     <a class="site-name" href="./"><span>South Carolina</span> AI Bill Tracker</a>
-    <nav class="site-nav" aria-label="Tracker sections"><a href="#bills">Bills</a><a href="#referrals-title">Committees</a><a href="#this-week">This week</a></nav>
+    <nav class="site-nav" aria-label="Tracker sections"><a href="#bills">Bills</a><a href="legislators.html">Legislators</a><a href="#referrals-title">Committees</a><a href="#this-week">This week</a></nav>
   </div>
 </div>
-<header class="hero" id="hero" data-view="wall">
-  <div class="hero-top">
-    <form class="ask" id="ask" role="search" aria-label="Ask about a topic">
-      <h1><label for="ask-input">What is South Carolina doing about</label>
-        <span class="ask-line"><span class="ask-field"><input id="ask-input" type="text" autocomplete="off" enterkeyhint="search" placeholder="data centers"><span aria-hidden="true">?</span><span id="ask-mirror" class="ask-mirror" aria-hidden="true"></span></span></span></h1>
-      <p class="hero-fact"><span id="hero-count"></span> <a href="#this-week">See what’s new</a></p>
-      <div class="ask-actions">
-        <button type="submit" id="ask-answer" class="ask-answer"></button>
-        <button type="button" id="ask-own" class="ask-own">Ask about something else</button>
-      </div>
-    </form>
-    <div class="segments" id="hero-views" role="group" aria-label="Arrange the bills">
-      <button type="button" data-view="wall">Bills</button>
-      <button type="button" data-view="connections">Connections</button>
-      <button type="button" data-view="groups">Groups</button>
-      <button type="button" data-view="chamber">Chamber</button>
-      <button type="button" data-view="districts">Districts</button>
-      <button type="button" data-view="progress">Progress</button>
-    </div>
-    <div class="hero-guide">
-      <p class="hero-caption" id="hero-caption" aria-live="polite"></p>
-      <div class="segments is-small" id="hero-options" role="group" aria-label="Choose what to show" hidden></div>
-    </div>
-  </div>
-  <div class="hero-body">
-    <div class="hero-stage" id="hero-stage">
-      <svg class="hero-drawing" id="hero-drawing" aria-hidden="true"></svg>
-      <div class="hero-tiles" id="hero-tiles" role="group" aria-label="Bills. Use the arrow keys to move between them."></div>
-      <div class="hero-labels" id="hero-labels"></div>
-      <div class="hero-card" id="hero-card" hidden></div>
-    </div>
-    <div class="hero-panel" id="hero-panel" hidden>
-      <label for="hero-picker">Find a legislator</label>
-      <select id="hero-picker"><option value="">Choose a name</option></select>
-      <button type="button" id="hero-whole-state" hidden>Show the whole state</button>
-      <div id="hero-people" aria-live="polite"></div>
-    </div>
+<header class="opening" id="opening">
+  <h1>South Carolina could</h1>
+  <ul class="could-list" id="could-list" role="list"></ul>
+  <div class="could-foot">
+    <div><p id="could-text"></p><a class="bill-link" id="could-read"></a></div>
+    <div class="could-start"><p id="could-count"></p><a class="btn" href="#bills">Find a bill</a></div>
   </div>
 </header>
+<section class="you" id="you" aria-labelledby="you-title">
+  <h2 id="you-title">I’m <select id="you-who" aria-label="Who you are"></select> in <select id="you-where" aria-label="Where you live"></select></h2>
+  <div class="you-answer">
+    <div><h3 id="you-total" aria-live="polite"></h3><ul class="you-lines" id="you-lines" role="list"></ul><button type="button" id="you-more"></button></div>
+    <div><h3 id="you-place"></h3><ul id="you-people" role="list"></ul><p class="quiet"><a href="legislators.html?view=districts#explore">Live somewhere else? Use the map.</a></p></div>
+  </div>
+</section>
 <main class="wrap">
 <noscript><h1 class="plain-title">What is South Carolina doing about AI?</h1></noscript>
-<section class="directory" aria-labelledby="bills"><h2 id="bills" tabindex="-1">Explore the bills</h2>
+<section class="directory" aria-labelledby="bills"><h2 id="bills" tabindex="-1">Find a bill</h2>
 <nav class="topic-index" aria-label="Bill topics">
   <ul role="list">
   <li><a href="#topic-1">Consumer protection</a></li>
@@ -84,23 +60,19 @@
   </ul>
 </nav>
 <div class="finder" id="bill-finder" hidden>
-  <div id="referrals-title" class="finder-controls" aria-labelledby="finder-filter-title">
+  <div id="referrals-title" class="finder-controls">
     <form id="bill-search" class="finder-search" role="search" hidden>
-      <label for="bill-query">Find a bill</label>
-      <div class="finder-search-field">
-        <input id="bill-query" type="search" name="q" placeholder="Try insurance denials" autocomplete="off">
-        <button type="submit">Search</button>
-      </div>
+      <input id="bill-query" type="search" name="q" aria-label="Search bills and legislators" placeholder="Insurance, Guffey, H.3569…" autocomplete="off" enterkeyhint="search">
     </form>
-    <div class="finder-filter-heading">
-      <h3 id="finder-filter-title">Filter bills</h3>
-      <button type="button" id="clear" hidden>Clear all</button>
-    </div>
+    <fieldset class="finder-topics" id="finder-topics"><legend class="visually-hidden">Topics</legend></fieldset>
     <div class="finder-facets" id="finder-facets"></div>
     <ul class="finder-chips" id="finder-chips" role="list" aria-label="Active filters" hidden></ul>
   </div>
+  <p class="finder-fixed" id="finder-fixed" hidden></p>
+  <ul class="finder-people" id="finder-people" role="list" aria-label="Legislators" hidden></ul>
   <div class="finder-results-bar">
     <h3 id="bill-results" tabindex="-1" aria-live="polite" aria-atomic="true"></h3>
+    <button type="button" id="clear" hidden>Clear all</button>
     <div class="finder-sort"><label for="finder-sort-order">Sort</label>
       <select id="finder-sort-order" name="sort" form="bill-search">
         <option value="">Best match</option>
@@ -629,6 +601,6 @@
 <p>Summaries are a plain-English reading of each bill's text, not legal advice. Check the bill itself before relying on any point.</p>
 <p>Bill text and status come from the <a href="https://www.scstatehouse.gov">South Carolina General Assembly</a>. Sponsor names follow the official <a href="https://www.scstatehouse.gov/member?chamber=H">House</a> and <a href="https://www.scstatehouse.gov/member?chamber=S">Senate</a> member directories. This is an independent project, not a site of the General Assembly.</p>
 </div></footer>
-<script type="module" src="app.js?v=portraits-4"></script>
+<script type="module" src="app.js?v=opening-1"></script>
 </body>
 </html>
