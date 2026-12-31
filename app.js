@@ -1,4 +1,4 @@
-import { createHero } from './hero.js?v=palmetto-7'
+import { createHero } from './hero.js?v=quiet-5'
 
 const form = document.getElementById('bill-search')
 const finder = document.getElementById('bill-finder')
@@ -365,6 +365,8 @@ hero = createHero({
     showFinder()
   },
   select(key, value) {
+    for (const { options } of facets) for (const { input } of options) input.checked = false
+    query.value = ''
     facets.find(facet => facet.key === key).options.find(option => option.value === value).input.checked = true
     apply('#bills')
     showFinder()

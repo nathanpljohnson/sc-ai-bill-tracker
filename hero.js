@@ -1,15 +1,27 @@
 const svgNamespace = 'http://www.w3.org/2000/svg'
-const markSize = 20
-const topicColors = ['#8fb4ff', '#c9d2ea', '#c7a3ff', '#6fdcc6', '#ffd763', '#ff9dbb', '#7bd3ff', '#d6ef7a', '#ff9d57', '#fff3d6', '#97a6d6']
 const stages = ['In committee', 'Cleared committee', 'Passed one chamber', 'Passed both chambers', 'Became law']
-const prompts = ['deepfakes', 'data centers', 'chatbots', 'license plate readers', 'insurance denials', 'schools']
+const issues = {
+  'Data centers': ['data centers', '#0066cc'],
+  'Deepfakes & likeness': ['deepfakes', '#d30f45'],
+  'Chatbots & minors': ['kids and chatbots', '#8944ab'],
+  'Healthcare & insurance': ['AI in health care', '#0a7a74'],
+  'License plate readers': ['license plate readers', '#4240b8'],
+  'Education': ['AI in schools', '#c93400'],
+  'Government use & rights': ['government use of AI', '#00758a'],
+  'Consumer protection': ['AI hiring and lending', '#b0207a'],
+  'Autonomous vehicles': ['driverless vehicles', '#1d7a35'],
+  'Computing rights': ['the right to compute', '#7a5f3e'],
+  'Other bills that mention AI': [null, '#5f5f66']
+}
+const blue = '#0066cc'
 const parties = { R: 'Republican', D: 'Democrat' }
+const chambers = { H: 'House', S: 'Senate' }
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 function svg(name, attributes) {
-  const element = document.createElementNS(svgNamespace, name)
-  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value)
-  return element
+  const node = document.createElementNS(svgNamespace, name)
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value)
+  return node
 }
 
 function element(name, className, text) {
@@ -20,10 +32,11 @@ function element(name, className, text) {
 }
 
 const billCount = count => `${count} ${count === 1 ? 'bill' : 'bills'}`
+const glide = t => 1 - (1 - t) ** 4
 const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2
 const mix = (a, b, t) => a + (b - a) * t
 
-function groupBills(bills, key) {
+function groupBy(bills, key) {
   const groups = new Map()
   bills.forEach((bill, index) => {
     const value = key(bill)
@@ -35,64 +48,85 @@ function groupBills(bills, key) {
 
 const surname = name => name.replace(/,? (Jr\.?|Sr\.?|II|III|IV|Ph\.D\.)$/, '').split(' ').at(-1)
 const sponsorNames = text => text.replace(/^(Rep\.|Senators?)\s+/, '').split(/,? and |, (?!Jr|Sr)/)
+const titled = member => `${member.c === 'H' ? 'Rep.' : 'Sen.'} ${member.n}`
 
 function shortSponsor(text) {
   const [first, ...others] = sponsorNames(text)
-  return surname(first) + (others.length ? ` + ${others.length} others` : '')
+  return surname(first) + (others.length ? ` + ${others.length}` : '')
 }
 
 export function createHero({ bills, search, setQuery, askAll, select }) {
-  const hero = document.getElementById('hero')
-  const stage = document.getElementById('hero-stage')
-  const scene = document.getElementById('hero-scene')
-  const drawing = document.getElementById('hero-drawing')
-  const labels = document.getElementById('hero-labels')
-  const lights = document.getElementById('hero-lights')
-  const card = document.getElementById('hero-card')
-  const caption = document.getElementById('hero-caption')
-  const panel = document.getElementById('hero-panel')
-  const legislators = document.getElementById('hero-legislators')
-  const picker = document.getElementById('hero-picker')
-  const wholeState = document.getElementById('hero-whole-state')
-  const ask = document.getElementById('ask')
-  const question = document.getElementById('ask-input')
-  const answer = document.getElementById('ask-answer')
-  const tabs = [...document.querySelectorAll('#hero-views button')]
+  const byId = id => document.getElementById(id)
+  const hero = byId('hero')
+  const stage = byId('hero-stage')
+  const drawing = byId('hero-drawing')
+  const labels = byId('hero-labels')
+  const tiles = byId('hero-tiles')
+  const card = byId('hero-card')
+  const caption = byId('hero-caption')
+  const options = byId('hero-options')
+  const panel = byId('hero-panel')
+  const people = byId('hero-people')
+  const picker = byId('hero-picker')
+  const wholeState = byId('hero-whole-state')
+  const ask = byId('ask')
+  const question = byId('ask-input')
+  const mirror = byId('ask-mirror')
+  const answer = byId('ask-answer')
+  const pause = byId('ask-pause')
+  const views = byId('hero-views')
+  const tabs = [...views.querySelectorAll('button')]
 
-  const topics = [...new Set(bills.map(bill => bill.topicName))]
-  const color = index => topicColors[topics.indexOf(bills[index].topicName) % topicColors.length]
-  let view
-  let threads = []
-  let frame
-  let touring = true
-  let introTimer
-  let promptTimer
-  let pinned
-  let touch = false
-  let current = 0
-  let legislature
-  let selected = []
-  let zoom = { k: 1, x: 0, y: 0 }
+  const topicOf = bill => bill.row.dataset.topic
+  const committeeOf = bill => bill.row.dataset.committee || 'No committee listed'
+  const byTopic = groupBy(bills, topicOf)
+  const color = topic => issues[topic]?.[1] || blue
+  const prompts = [...byTopic.keys()].filter(topic => issues[topic]?.[0] !== null)
+    .map(topic => ({ topic, text: issues[topic]?.[0] || bills[byTopic.get(topic)[0]].topicName.toLowerCase(), color: color(topic) }))
+  prompts.sort((a, b) => Object.keys(issues).indexOf(a.topic) - Object.keys(issues).indexOf(b.topic))
 
-  const marks = bills.map((bill, index) => {
-    const link = element('a', 'light')
-    link.href = bill.href
-    link.tabIndex = index ? -1 : 0
-    link.setAttribute('aria-label', `${bill.number}, ${bill.title}. ${bill.topicName}. ${bill.row.dataset.committee || 'No committee listed'}`)
-    link.style.setProperty('--light', color(index))
-    link.style.setProperty('--phase', `${-(index * 37 % 50) / 10}s`)
-    link.append(element('i'))
-    lights.append(link)
-    return { link, x: 0, y: 0, s: 1 }
-  })
+  const wallOrder = [...byTopic].sort((a, b) =>
+    (issues[a[0]]?.[0] === null) - (issues[b[0]]?.[0] === null) || b[1].length - a[1].length).flatMap(([, indexes]) => indexes)
 
-  function place(mark) {
-    mark.link.style.transform = `translate(${mark.x}px, ${mark.y}px) scale(${mark.s})`
+  const chosen = { groups: 'topic', chamber: 'H', districts: 'H' }
+  const choices = {
+    groups: [['topic', 'Topic'], ['committee', 'Committee'], ['chamber', 'House or Senate'], ['sponsor', 'Sponsor']],
+    chamber: [['H', 'House'], ['S', 'Senate']],
+    districts: [['H', 'House'], ['S', 'Senate']]
   }
 
-  function move(targets, { duration = 900, stagger = 9 } = {}) {
+  let view
+  let threads = []
+  let labelled = []
+  let places = []
+  let frame
+  let touch = false
+  let pinned
+  let current = wallOrder[0]
+  let legislature
+  let selected = []
+  let map
+
+  const marks = bills.map((bill, index) => {
+    const link = element('a', 'tile')
+    link.href = bill.href
+    link.tabIndex = index === current ? 0 : -1
+    link.setAttribute('aria-label', `${bill.number}, ${bill.title}. ${bill.topicName}. ${committeeOf(bill)}`)
+    link.append(element('span', 'tile-number', bill.number), element('span', 'tile-title', bill.title))
+    return { link, x: 0, y: 0, w: 60, h: 40 }
+  })
+
+  tiles.append(...wallOrder.map(index => marks[index].link))
+
+  function place({ link, x, y, w, h }) {
+    link.style.transform = `translate(${x - w / 2}px, ${y - h / 2}px)`
+    link.style.width = `${w}px`
+    link.style.height = `${h}px`
+  }
+
+  function move(targets, { duration = 850, stagger = 7 } = {}) {
     cancelAnimationFrame(frame)
-    const from = marks.map(({ x, y, s }) => ({ x, y, s }))
+    const from = marks.map(({ x, y, w, h }) => ({ x, y, w, h }))
     const jump = calm.matches || document.hidden || !duration
     const start = performance.now()
     function draw(now) {
@@ -101,26 +135,25 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
         const mark = marks[index]
         const t = jump ? 1 : Math.max(0, Math.min(1, (now - start - index * stagger) / duration))
         if (t < 1) busy = true
-        let point = target
         if (target.ride && t < 1) {
           const lead = .4
-          point = target.ride(t < lead ? 0 : ease((t - lead) / (1 - lead)))
-          if (t < lead) {
-            const u = ease(t / lead)
-            point = { x: mix(from[index].x, point.x, u), y: mix(from[index].y, point.y, u) }
-          }
-          mark.x = point.x
-          mark.y = point.y
-          mark.s = mix(from[index].s, target.s, Math.min(1, t / lead))
+          const point = target.ride(t < lead ? 0 : ease((t - lead) / (1 - lead)))
+          const u = glide(Math.min(1, t / lead))
+          mark.x = mix(from[index].x, point.x, u)
+          mark.y = mix(from[index].y, point.y, u)
+          mark.w = mix(from[index].w, target.w, u)
+          mark.h = mix(from[index].h, target.h, u)
         } else {
-          const u = ease(t)
-          mark.x = mix(from[index].x, target.x, u)
-          mark.y = mix(from[index].y, target.y, u)
-          mark.s = mix(from[index].s, target.s, u)
+          const u = glide(t)
+          for (const key of ['x', 'y', 'w', 'h']) mark[key] = mix(from[index][key], target[key], u)
         }
         place(mark)
-        if (target.ride) threads[index].style.strokeDashoffset = t < .4 ? 1 : 1 - ease((t - .4) / .6)
-        if (target.ride && t === 1) threads[index].style.strokeDasharray = 'none'
+        if (target.ride) {
+          for (const line of threads[index]) {
+            line.style.strokeDashoffset = t < .4 ? 1 : 1 - ease((t - .4) / .6)
+            if (t === 1) line.style.strokeDasharray = 'none'
+          }
+        }
       })
       if (busy) frame = requestAnimationFrame(draw)
     }
@@ -128,19 +161,22 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     else frame = requestAnimationFrame(draw)
   }
 
-  // Highlighting
+  // Highlighting: one topic, search or bill at a time
 
-  function light(indexes) {
-    const lit = indexes && new Set(indexes)
-    stage.classList.toggle('is-lit', Boolean(lit))
-    marks.forEach(({ link }, index) => link.classList.toggle('is-on', Boolean(lit?.has(index))))
-    threads.forEach((thread, index) => thread.classList.toggle('is-on', Boolean(lit?.has(index))))
+  let asked = []
+  let askedColor = blue
+
+  function light(indexes, tint) {
+    const lit = new Set(indexes)
+    stage.style.setProperty('--tint', tint)
+    marks.forEach(({ link }, index) => link.classList.toggle('is-on', lit.has(index)))
+    threads.forEach(([, line], index) => line.classList.toggle('is-on', lit.has(index)))
+    for (const { node, indexes } of labelled) node.classList.toggle('is-on', indexes.some(index => lit.has(index)))
+    for (const { node, member } of places) node.classList.toggle('is-on', member.bills.some(index => lit.has(index)))
   }
 
-  let asked
   function rest() {
-    const chosen = view === 'seats' ? selected.flatMap(member => member.bills) : []
-    light(chosen.length ? chosen : asked)
+    light(asked, askedColor)
   }
 
   function hideCard() {
@@ -148,48 +184,48 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     pinned = undefined
   }
 
-  function placeCard(x, y) {
+  function placeCard(x, top, bottom) {
     card.hidden = false
     const half = card.offsetWidth / 2
-    const above = y - card.offsetHeight - 16
+    const above = top - card.offsetHeight - 10
     card.style.left = `${Math.max(half, Math.min(stage.clientWidth - half, x))}px`
-    card.style.top = `${above < 0 ? y + 18 : above}px`
+    card.style.top = `${above < -60 ? bottom + 10 : above}px`
   }
 
-  function showBill(index, x = marks[index].x, y = marks[index].y) {
+  function showBill(index, x, y) {
     const bill = bills[index]
+    const mark = marks[index]
     const topic = element('p', 'hero-card-topic', bill.topicName)
-    topic.style.setProperty('--light', color(index))
-    const title = element('p', 'hero-card-title', bill.title)
-    const facts = element('p', 'hero-card-facts', `${bill.number} · ${bill.sponsorText} · ${bill.row.dataset.committee || 'No committee listed'}`)
-    card.replaceChildren(topic, title, facts)
+    card.style.setProperty('--tint', color(topicOf(bill)))
+    card.replaceChildren(
+      topic,
+      element('p', 'hero-card-title', bill.title),
+      element('p', 'hero-card-text', bill.description),
+      element('p', 'hero-card-facts', `${bill.number} · ${bill.sponsorText} · ${committeeOf(bill)}`)
+    )
     if (touch) {
       const link = element('a', 'hero-card-link', 'Open this bill')
       link.href = bill.href
       card.append(link)
     }
     card.classList.toggle('is-touch', touch)
-    placeCard(x, y)
-    light([index])
+    if (x === undefined) placeCard(mark.x, mark.y - mark.h / 2, mark.y + mark.h / 2)
+    else placeCard(x, y, y + 10)
+    light([index], color(topicOf(bill)))
   }
 
-  function showLegislator(member, x, y) {
+  function showMember(member, x, top, bottom) {
     card.replaceChildren(
-      element('p', 'hero-card-title', `${member.c === 'H' ? 'Rep.' : 'Sen.'} ${member.n}`),
-      element('p', 'hero-card-facts', `${member.c === 'H' ? 'House' : 'Senate'} District ${member.d} · ${member.bills.length ? billCount(member.bills.length) : 'No bills here'}`)
+      element('p', 'hero-card-title', titled(member)),
+      element('p', 'hero-card-facts', `${chambers[member.c]} District ${member.d} · ${member.bills.length ? billCount(member.bills.length) : 'No bills on this list'}`)
     )
     card.classList.remove('is-touch')
-    placeCard(x, y)
-    light(member.bills)
+    placeCard(x, top, bottom)
   }
 
   function stagePoint(event) {
     const box = stage.getBoundingClientRect()
     return [event.clientX - box.left, event.clientY - box.top]
-  }
-
-  function byPerson() {
-    return view === 'seats' || view === 'districts'
   }
 
   marks.forEach(({ link }, index) => {
@@ -211,31 +247,24 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
       rest()
     })
     link.addEventListener('click', event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-      if (byPerson() && event.detail) {
-        event.preventDefault()
-        const member = legislature.members.find(member => member.home.includes(index))
-        if (member) choose([member])
-        return
-      }
-      if (!touch || !event.detail) return
+      if (!touch || !event.detail || event.metaKey || event.ctrlKey) return
       event.preventDefault()
       pinned = index
       showBill(index)
     })
   })
-  lights.addEventListener('keydown', event => {
+  tiles.addEventListener('keydown', event => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
     if (!step) return
     event.preventDefault()
     marks[current].link.tabIndex = -1
-    current = (current + step + marks.length) % marks.length
+    current = wallOrder[(wallOrder.indexOf(current) + step + marks.length) % marks.length]
     marks[current].link.tabIndex = 0
     marks[current].link.focus()
   })
   document.addEventListener('pointerdown', event => {
     touch = event.pointerType === 'touch'
-    if (pinned === undefined || card.contains(event.target)) return
+    if (card.hidden || card.contains(event.target)) return
     hideCard()
     rest()
   }, true)
@@ -245,104 +274,64 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     rest()
   })
 
-  // Labels
-
-  function addLabel({ text, count, x, y, width, align = 'center', indexes, onSelect, tint, className = '' }) {
-    const label = element(onSelect ? 'button' : 'div', `hero-label is-${align} ${className}`)
-    if (onSelect) label.type = 'button'
-    label.style.left = `${x}px`
-    label.style.top = `${y}px`
-    label.style.width = `${width}px`
-    if (tint) label.style.setProperty('--light', tint)
-    if (count !== undefined) label.append(element('strong', '', count))
-    label.append(element('span', '', text))
-    if (indexes) {
-      label.setAttribute('aria-label', `${text}, ${billCount(indexes.length)}`)
-      const on = event => {
-        if (event.pointerType !== 'touch') light(indexes)
-      }
-      label.addEventListener('pointerenter', on)
-      label.addEventListener('focus', on)
-      label.addEventListener('pointerleave', rest)
-      label.addEventListener('blur', rest)
+  function addLabel({ text, x, y, width, className = '', indexes, onSelect }) {
+    const node = element(onSelect ? 'button' : 'div', `hero-label ${className}`)
+    if (onSelect) {
+      node.type = 'button'
+      node.addEventListener('click', onSelect)
     }
-    if (onSelect) label.addEventListener('click', onSelect)
-    labels.append(label)
+    node.style.left = `${x}px`
+    node.style.top = `${y}px`
+    node.style.width = `${width}px`
+    node.append(element('span', '', text))
+    if (indexes) {
+      labelled.push({ node, indexes })
+      node.setAttribute('aria-label', `${text}, ${billCount(indexes.length)}`)
+      const tints = new Set(indexes.map(index => color(topicOf(bills[index]))))
+      const on = event => {
+        if (event.pointerType !== 'touch') light(indexes, tints.size === 1 ? [...tints][0] : blue)
+      }
+      node.addEventListener('pointerenter', on)
+      node.addEventListener('focus', on)
+      node.addEventListener('pointerleave', rest)
+      node.addEventListener('blur', rest)
+    }
+    labels.append(node)
   }
 
-  // Views. Each returns one target per bill.
+  // Views. Each draws itself and returns its height and one target per bill.
 
   const narrow = () => stage.clientWidth < 700
 
-  function palmetto(width, height) {
+  function wall(width) {
     const small = narrow()
-    const crown = { x: width * (small ? .5 : .76), y: height * (small ? .4 : .42) }
-    const reach = small ? Math.min(width * .43, 190) : Math.min(height * .42, width * .22, 230)
-    const base = { x: crown.x - reach * .1, y: height - 8 }
-    const angles = [-118, -90, -62, -32, 0, 32, 62, 90, 118]
-    const fronds = angles.map(degrees => {
-      const angle = degrees * Math.PI / 180
-      const side = Math.sin(angle)
-      const lift = -Math.cos(angle)
-      const length = reach * (1 - Math.abs(degrees) / 118 * .12)
-      const middle = { x: crown.x + side * length * .62, y: crown.y + lift * length * .62 - reach * .2 }
-      const tip = { x: crown.x + side * length, y: crown.y + lift * length * .82 + Math.abs(side) * reach * .24 }
-      return t => ({
-        x: (1 - t) ** 2 * crown.x + 2 * t * (1 - t) * middle.x + t * t * tip.x,
-        y: (1 - t) ** 2 * crown.y + 2 * t * (1 - t) * middle.y + t * t * tip.y
-      })
+    const gap = small ? 6 : 10
+    const columns = small ? 5 : Math.max(5, Math.min(9, Math.round(width / 152)))
+    const w = (width - gap * (columns - 1)) / columns
+    const h = small ? 42 : 112
+    const targets = []
+    wallOrder.forEach((index, order) => {
+      targets[index] = { x: (order % columns) * (w + gap) + w / 2, y: Math.floor(order / columns) * (h + gap) + h / 2, w, h }
     })
-    const half = reach * .06
-    drawing.append(svg('path', {
-      class: 'palmetto-trunk',
-      d: `M${crown.x - half} ${crown.y} Q${crown.x - half * 1.7} ${(crown.y + base.y) / 2} ${base.x - half * 1.6} ${base.y}
-        H${base.x + half * 1.6} Q${crown.x + half * .9} ${(crown.y + base.y) / 2} ${crown.x + half} ${crown.y}Z`
-    }))
-    for (const frond of fronds) {
-      let blades = ''
-      for (let t = .16; t <= 1; t += .055) {
-        const at = frond(t)
-        const ahead = frond(Math.min(1.02, t + .02))
-        const direction = Math.atan2(ahead.y - at.y, ahead.x - at.x)
-        const blade = reach * .27 * Math.sin(Math.PI * Math.min(.94, t * .82 + .14))
-        for (const turn of [-.62, .62]) {
-          blades += `M${at.x} ${at.y}q${Math.cos(direction + turn) * blade * .6} ${Math.sin(direction + turn) * blade * .6} ${Math.cos(direction + turn) * blade} ${Math.sin(direction + turn) * blade + blade * .22}`
-        }
-      }
-      const end = frond(1)
-      const bend = frond(.5)
-      blades += `M${crown.x} ${crown.y}Q${2 * bend.x - (crown.x + end.x) / 2} ${2 * bend.y - (crown.y + end.y) / 2} ${end.x} ${end.y}`
-      drawing.append(svg('path', { class: 'palmetto-frond', d: blades }))
-    }
-    const onTrunk = Math.min(10, marks.length)
-    const rings = Math.ceil((marks.length - onTrunk) / fronds.length)
-    return marks.map((_, index) => {
-      if (index < onTrunk) {
-        const t = (index + .8) / (onTrunk + .3)
-        return { x: mix(crown.x, base.x, t) + (index % 2 ? 1 : -1) * half * .9, y: mix(crown.y, base.y, t), s: small ? .55 : .62 }
-      }
-      const slot = index - onTrunk
-      const ring = Math.floor(slot / fronds.length)
-      const at = fronds[slot % fronds.length](mix(.3, 1, rings > 1 ? ring / (rings - 1) : 1))
-      return { ...at, s: small ? .6 : .72 }
-    })
+    tiles.style.setProperty('--card', `${w - 24}px`)
+    return { targets, height: Math.ceil(marks.length / columns) * (h + gap) - gap, mode: small ? 'chip' : 'card' }
   }
 
-  function connections(width, height) {
+  function connections(width) {
     const small = narrow()
-    const left = small ? Math.max(92, width * .3) : Math.min(260, width * .23)
-    const right = small ? width * .64 : width - Math.min(330, width * .3)
-    const topicNodes = [...groupBills(bills, bill => bill.topicName)].map(([name, indexes]) => ({ name, indexes, key: 'topic', value: bills[indexes[0]].row.dataset.topic }))
-    const committeeNodes = [...groupBills(bills, bill => bill.row.dataset.committee || 'No committee listed')]
-      .map(([name, indexes]) => ({
-        name, indexes, key: 'committee', value: name,
-        rank: indexes.reduce((total, index) => total + topics.indexOf(bills[index].topicName), 0) / indexes.length
-      })).sort((a, b) => a.rank - b.rank)
-    const gap = small ? 12 : 8
+    const height = small ? 620 : Math.max(500, Math.min(600, innerHeight - 260))
+    const left = small ? Math.max(96, width * .3) : Math.min(230, width * .22)
+    const right = small ? width * .66 : width - Math.min(310, width * .3)
+    const topicNodes = [...byTopic].map(([value, indexes]) => ({ name: bills[indexes[0]].topicName, indexes, key: 'topic', value }))
+    const rank = new Map(topicNodes.flatMap((node, order) => node.indexes.map(index => [index, order])))
+    const committeeNodes = [...groupBy(bills, committeeOf)].map(([name, indexes]) => ({
+      name, indexes, key: 'committee', value: name, rank: indexes.reduce((total, index) => total + rank.get(index), 0) / indexes.length
+    })).sort((a, b) => a.rank - b.rank)
+    const gap = small ? 12 : 10
     const least = small ? 30 : 20
     const span = (nodes, pitch) => nodes.reduce((total, node) => total + Math.max(least, node.indexes.length * pitch) + gap, -gap)
     let pitch = 12
-    while (pitch > 3 && Math.max(span(topicNodes, pitch), span(committeeNodes, pitch)) > height - 24) pitch -= .1
+    while (pitch > 3 && Math.max(span(topicNodes, pitch), span(committeeNodes, pitch)) > height) pitch -= .1
 
     const ends = marks.map(() => ({}))
     function stack(nodes, side, order) {
@@ -350,7 +339,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
       for (const node of nodes) {
         const slot = Math.max(least, node.indexes.length * pitch)
         const top = y + (slot - node.indexes.length * pitch) / 2;
-        [...node.indexes].sort(order).forEach((index, place) => { ends[index][side] = top + (place + .5) * pitch })
+        [...node.indexes].sort(order).forEach((index, at) => { ends[index][side] = top + (at + .5) * pitch })
         node.y = y + slot / 2
         y += slot + gap
       }
@@ -359,14 +348,17 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     stack(topicNodes, 'from', (a, b) => committeeRank(a) - committeeRank(b) || a - b)
     stack(committeeNodes, 'to', (a, b) => a - b)
 
-    const bend = (right - left) * .46
+    const bend = (right - left) * .5
+    const above = svg('g', {})
     threads = ends.map(({ from, to }, index) => {
-      const thread = svg('path', {
-        class: 'thread', d: `M${left} ${from}C${left + bend} ${from} ${right - bend} ${to} ${right} ${to}`,
-        stroke: color(index), 'stroke-width': pitch + .4, pathLength: 1
+      const [thread, litThread] = ['thread', 'thread-lit'].map(name => {
+        const line = svg('path', {
+          class: name, d: `M${left} ${from}C${left + bend} ${from} ${right - bend} ${to} ${right} ${to}`,
+          'stroke-width': Math.max(2, pitch - 1.5), pathLength: 1
+        })
+        line.style.strokeDasharray = line.style.strokeDashoffset = 1
+        return line
       })
-      thread.style.strokeDasharray = 1
-      thread.style.strokeDashoffset = 1
       thread.addEventListener('pointermove', event => {
         if (event.pointerType !== 'touch') showBill(index, ...stagePoint(event))
       })
@@ -384,22 +376,24 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
         showBill(index, ...stagePoint(event))
       })
       drawing.append(thread)
-      return thread
+      above.append(litThread)
+      return [thread, litThread]
     })
+    drawing.append(above)
     for (const node of topicNodes) {
       addLabel({
-        text: node.name, x: 0, y: node.y, width: left - 14, align: 'end', indexes: node.indexes, tint: color(node.indexes[0]),
+        text: node.name, x: 0, y: node.y, width: left - 14, className: 'is-end', indexes: node.indexes,
         onSelect: () => select(node.key, node.value)
       })
     }
     for (const node of committeeNodes) {
       addLabel({
-        text: node.name, x: right + 18, y: node.y, width: width - right - 18, align: 'start', indexes: node.indexes,
+        text: node.name, x: right + 16, y: node.y, width: width - right - 16, indexes: node.indexes,
         onSelect: () => select(node.key, node.value)
       })
     }
-    return ends.map(({ from, to }) => ({
-      x: right + 5, y: to, s: Math.min(.8, pitch * .92 / markSize),
+    const targets = ends.map(({ from, to }) => ({
+      x: right + 2, y: to, w: 4, h: Math.max(2, pitch - 1.5),
       ride: t => {
         const a = (1 - t) ** 3
         const b = 3 * t * (1 - t) ** 2
@@ -408,235 +402,294 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
         return { x: a * left + b * (left + bend) + c * (right - bend) + d * right, y: (a + b) * from + (c + d) * to }
       }
     }))
+    return { targets, height, mode: 'bar' }
   }
 
-  function clusters(width, height, groups, { cell, shape = 1, short = text => text, tinted, onSelect }) {
+  const groupings = {
+    topic: { groups: () => new Map([...byTopic].map(([value, list]) => [bills[list[0]].topicName, list])), label: 216, pick: (_, list) => select('topic', topicOf(bills[list[0]])) },
+    committee: { groups: () => groupBy(bills, committeeOf), label: 290, pick: name => select('committee', name) },
+    chamber: { groups: () => groupBy(bills, bill => bill.row.dataset.chamber), label: 90, pick: name => select('chamber', name) },
+    sponsor: { groups: () => groupBy(bills, bill => bill.sponsorText), label: 130, short: shortSponsor, pick: name => askAll(sponsorNames(name)[0]) }
+  }
+
+  function groups(width) {
     const small = narrow()
-    const entries = [...groups].sort((a, b) => b[1].length - a[1].length)
-    const rows = Math.ceil(entries.length / Math.max(2, Math.floor(width / cell)))
-    const perRow = Math.ceil(entries.length / rows)
-    const rowHeight = height / rows
-    const cellWidth = width / perRow
-    const footer = small ? 64 : 90
-    const columnsFor = count => count <= 2 && shape < 1 ? 1 : Math.max(1, Math.round(Math.sqrt(count * shape)))
-    const tallest = Math.max(...entries.map(([, indexes]) => Math.ceil(indexes.length / columnsFor(indexes.length))))
-    const widest = Math.max(...entries.map(([, indexes]) => columnsFor(indexes.length)))
-    const pitch = Math.min(small ? 26 : 46, cellWidth * .86 / widest, (rowHeight - footer - 8) / tallest)
+    const { groups: make, label, short = text => text, pick } = groupings[chosen.groups]
+    const entries = [...make()].sort((a, b) => b[1].length - a[1].length)
+    const columns = !small && entries.length > 14 ? 2 : 1
+    const gutter = 56
+    const columnWidth = (width - gutter * (columns - 1)) / columns
+    const labelWidth = small ? Math.min(label, 112) : label
+    const w = small ? 13 : 54
+    const h = small ? 22 : 30
+    const gap = small ? 3 : 6
+    const per = Math.floor((columnWidth - labelWidth - 34) / (w + gap))
+    const half = Math.ceil(entries.length / columns)
     const targets = []
-    entries.forEach(([name, indexes], place) => {
-      const row = Math.floor(place / perRow)
-      const inRow = Math.min(perRow, entries.length - row * perRow)
-      const x = (width - inRow * cellWidth) / 2 + (place % perRow + .5) * cellWidth
-      const floor = (row + 1) * rowHeight - footer
-      const columns = Math.min(indexes.length, columnsFor(indexes.length))
-      indexes.forEach((index, order) => {
-        const level = Math.floor(order / columns)
-        const inLevel = Math.min(columns, indexes.length - level * columns)
-        targets[index] = {
-          x: x + (order % columns - (inLevel - 1) / 2) * pitch, y: floor - (level + .5) * pitch, s: pitch * .74 / markSize
-        }
-      })
-      drawing.append(svg('path', { class: 'ground-line', d: `M${x - cellWidth * .4} ${floor + 4}H${x + cellWidth * .4}` }))
-      addLabel({
-        text: short(name), count: indexes.length, x: x - cellWidth / 2 + 3, y: floor + 8, width: cellWidth - 6,
-        className: 'is-below', indexes, tint: tinted && color(indexes[0]), onSelect: () => onSelect(name, indexes)
-      })
+    let height = 0
+    for (let column = 0; column < columns; column++) {
+      let y = 0
+      for (const [name, indexes] of entries.slice(column * half, (column + 1) * half)) {
+        const left = column * (columnWidth + gutter)
+        const lines = Math.ceil(indexes.length / per)
+        const row = Math.max(small ? 42 : 0, lines * (h + gap) - gap + (small ? 18 : 16))
+        const top = y + (row - lines * (h + gap) + gap) / 2
+        addLabel({
+          text: short(name), x: left, y: y + row / 2, width: labelWidth - 14, indexes, onSelect: () => pick(name, indexes)
+        })
+        const end = left + labelWidth + Math.min(per, indexes.length) * (w + gap)
+        addLabel({ text: indexes.length, x: end + 6, y: y + row / 2, width: 30, className: 'is-count' })
+        indexes.forEach((index, order) => {
+          targets[index] = {
+            x: left + labelWidth + (order % per) * (w + gap) + w / 2, y: top + Math.floor(order / per) * (h + gap) + h / 2, w, h
+          }
+        })
+        y += row
+        drawing.append(svg('path', { class: 'rule', d: `M${left} ${y}h${columnWidth}` }))
+      }
+      height = Math.max(height, y)
+    }
+    return { targets, height: height + 1, mode: small ? 'bar' : 'chip' }
+  }
+
+  function progress(width) {
+    const small = width < 1080
+    const byStage = groupBy(bills, bill => bill.row.dataset.stage)
+    const targets = []
+    const gap = small ? 8 : 12
+    const pad = narrow() ? 14 : 18
+    const between = small ? 5 : 6
+    const fits = Math.floor((width - pad * 2 + between) / (47 + between))
+    const w = small ? (width - pad * 2 - between * (fits - 1)) / fits : 54
+    const h = 30
+    const most = Math.max(...stages.map(name => byStage.get(name)?.length || 0))
+    const wide = small ? width : (width - gap * 4) * .36
+    const widths = stages.map(name => small || byStage.get(name)?.length === most ? wide : (width - gap * 4 - wide) / 4)
+    const head = small ? 58 : 104
+    const across = name => Math.floor((widths[stages.indexOf(name)] - pad * 2 + between) / (w + between) + .01)
+    const need = stages.map(name => {
+      const count = byStage.get(name)?.length || 0
+      return head + (count ? Math.ceil(count / across(name)) * (h + between) - between + pad : 0)
     })
+    const tallest = Math.max(...need)
+    let y = 0
+    let x = 0
+    stages.forEach((name, order) => {
+      const indexes = byStage.get(name) || []
+      const left = x
+      const boxWidth = widths[order]
+      const boxHeight = small ? need[order] : tallest
+      drawing.append(svg('rect', { class: 'step', x: left, y, width: boxWidth, height: boxHeight, rx: 16 }))
+      addLabel({ text: indexes.length, x: small ? left + boxWidth - pad - 60 : left + pad, y: y + (small ? 29 : 42), width: 60, className: `is-figure${small ? ' is-stacked' : ''}${indexes.length ? '' : ' is-none'}` })
+      addLabel({ text: name, x: left + pad, y: y + (small ? 29 : 78), width: boxWidth - pad - (small ? pad + 60 : 4), className: indexes.length ? 'is-step' : 'is-step is-none' })
+      indexes.forEach((index, at) => {
+        targets[index] = { x: left + pad + (at % across(name)) * (w + between) + w / 2, y: y + head + Math.floor(at / across(name)) * (h + between) + h / 2, w, h }
+      })
+      if (small) y += boxHeight + gap
+      else x += boxWidth + gap
+    })
+    return { targets, height: small ? y - gap : tallest, mode: 'chip' }
+  }
+
+  function atHome(locate, size) {
+    const targets = marks.map(() => ({ x: stage.clientWidth / 2, y: 0, ...size }))
+    for (const member of legislature.members) {
+      const [x, y] = locate(member)
+      for (const index of member.home) targets[index] = { x, y, ...size }
+    }
     return targets
   }
 
-  function swarm(count, x, y, pitch) {
-    return Array.from({ length: count }, (_, order) => ({
-      x: x + pitch * Math.sqrt(order) * Math.cos(order * 2.39996),
-      y: y + pitch * Math.sqrt(order) * Math.sin(order * 2.39996)
-    }))
+  const rostrums = {
+    H: { d: 'M213 640Q213 626 227 625L586 622Q594 622 594 614V604Q594 591 607 591H714Q727 591 727 604V614Q727 622 735 622L1097 625Q1111 626 1111 640V715Q1111 728 1098 728H226Q213 728 213 715Z', name: 'Speaker', x: 660, y: 670 },
+    S: { d: 'M405 556L447 550Q500 532 546 526V508H770V526Q820 530 866 548L908 556V583H900V611H872Q760 566 657 565Q550 566 442 610H414V580H405Z', name: 'President', x: 657, y: 540 }
   }
 
-  function atHome(locate, pitch, s) {
-    const targets = marks.map(() => ({ x: stage.clientWidth / 2, y: stage.clientHeight - 20, s }))
-    for (const member of legislature.members) {
-      const [x, y] = locate(member)
-      swarm(member.home.length, x, y, pitch).forEach((point, order) => { targets[member.home[order]] = { ...point, s } })
-    }
-    return targets
-  }
-
-  function seats(width, height) {
+  function chamber(width) {
     const small = narrow()
-    const rooms = small
-      ? { H: { x: 16, y: 46, w: width - 32 }, S: { x: 42, y: height * .5 + 26, w: width - 84 } }
-      : { H: { x: 24, y: 62, w: width * .53 - 48 }, S: { x: width * .58 + 24, y: 62, w: width * .42 - 60 } }
-    const stretch = small ? 1.18 : Math.min(1.75, (height - 130) / (rooms.H.w * .46))
-    const locate = member => {
-      const room = rooms[member.c]
-      const flex = member.c === 'H' ? stretch : Math.min(1, (height - 130) / (room.w * .47))
-      return [room.x + member.seat[0] * room.w, room.y + member.seat[1] * room.w * flex]
+    const which = chosen.chamber
+    const { box: [left, top, across, down], desk } = legislature.rooms[which]
+    const pad = small ? 12 : 32
+    const k = Math.min((width - pad * 2) / across, small ? 9 : .92)
+    const inset = (width - across * k) / 2
+    const height = down * k + pad * 2
+    const spot = ([x, y]) => [inset + (x - left) * k, pad + (y - top) * k]
+    drawing.append(svg('rect', { class: 'room', x: 0, y: 0, width, height, rx: small ? 16 : 22 }))
+    const { d, name, x, y } = rostrums[which]
+    const room = svg('g', { transform: `translate(${inset - left * k} ${pad - top * k}) scale(${k})` })
+    room.append(svg('path', { class: 'rostrum', d }))
+    const title = svg('text', { class: 'rostrum-name', x, y: y + 6, 'font-size': small ? 34 : 17 })
+    title.textContent = name
+    room.append(title)
+    drawing.append(room)
+    const deskWidth = (desk[0] - 4) * k
+    const deskHeight = (which === 'H' ? (small ? 32 : 28) : desk[1] - 4) * k
+    const members = legislature.members.filter(member => member.c === which)
+    for (const member of members) {
+      const [cx, cy] = spot(member.seat)
+      const node = svg('g', { class: 'seat', transform: `translate(${cx} ${cy}) rotate(${member.seat[2]})` })
+      node.append(svg('rect', { x: -deskWidth / 2, y: -deskHeight / 2, width: deskWidth, height: deskHeight, rx: small ? 2 : 5 }))
+      if (member.bills.length) {
+        node.classList.add('has-bills')
+        if (!small || which === 'S') {
+          const count = svg('text', { y: small ? 3.5 : 4.5, 'font-size': small ? 10 : 13, transform: `rotate(${-member.seat[2]})` })
+          count.textContent = member.bills.length
+          node.append(count)
+        }
+      }
+      drawing.append(node)
+      places.push({ node, member, cx, cy })
     }
-    const size = small ? 11 : 17
-    for (const [chamber, name] of [['H', 'House'], ['S', 'Senate']]) {
-      const room = rooms[chamber]
-      addLabel({ text: name, x: room.x, y: room.y - (small ? 32 : 42), width: room.w, className: 'is-room' })
+    const cover = svg('rect', { class: 'cover', x: 0, y: 0, width, height })
+    const nearest = event => {
+      const [px, py] = stagePoint(event)
+      const found = places.reduce((best, seat) => {
+        const far = Math.hypot(seat.cx - px, seat.cy - py)
+        return far < best.far ? { far, seat } : best
+      }, { far: small ? 24 : deskWidth * .7 }).seat
+      cover.style.cursor = found ? 'pointer' : ''
+      return found
     }
-    for (const member of legislature.members) {
-      const [x, y] = locate(member)
-      const seat = svg('rect', {
-        class: 'seat', x: x - size / 2, y: y - size * .32, width: size, height: size * .64, rx: 2
-      })
-      seat.classList.toggle('has-bills', Boolean(member.bills.length))
-      const hit = svg('rect', { class: 'seat-hit', x: x - size * .75, y: y - size * .75, width: size * 1.5, height: size * 1.5 })
-      member.seatMark = seat
-      hit.addEventListener('pointerenter', event => {
-        if (event.pointerType !== 'touch') showLegislator(member, x, y - 6)
-      })
-      hit.addEventListener('pointerleave', () => {
-        hideCard()
-        rest()
-      })
-      hit.addEventListener('click', () => choose([member]))
-      drawing.append(seat, hit)
-    }
-    return atHome(locate, small ? 5.6 : 7.4, small ? .42 : .56)
+    cover.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch') return
+      const seat = nearest(event)
+      hover(seat && [seat.member])
+      if (seat) showMember(seat.member, seat.cx, seat.cy - deskHeight, seat.cy + deskHeight)
+      else hideCard()
+    })
+    cover.addEventListener('pointerleave', () => {
+      hover()
+      hideCard()
+    })
+    cover.addEventListener('click', event => {
+      const seat = nearest(event)
+      if (seat) choose([seat.member])
+    })
+    drawing.append(cover)
+    const other = spot([x, y])
+    return { targets: atHome(member => member.c === which ? spot(member.seat) : other, { w: deskWidth, h: deskHeight }), height, mode: 'home' }
   }
 
-  function districts(width, height) {
+  function hover(members = []) {
+    for (const { node, member } of places) node.classList.toggle('is-hovered', members.includes(member))
+  }
+
+  function districts(width) {
     const small = narrow()
+    const which = chosen.districts
     const [mapWidth, mapHeight] = legislature.size
-    const room = innerWidth < 896 ? width : Math.min(width * .62, width - 380)
-    const fit = Math.min(room / mapWidth, (height - 12) / mapHeight)
-    const left = (room - mapWidth * fit) / 2
-    const top = (height - mapHeight * fit) / 2
-    const map = svg('g', { class: 'district-map' })
-    drawing.classList.toggle('is-zoomed', zoom.k > 1)
-    drawing.style.setProperty('--room', `${room}px`)
-    const frame = svg('svg', { x: 0, y: 0, width: room, height, viewBox: `0 0 ${room} ${height}` })
-    for (const chamber of ['H', 'S']) {
-      for (const member of legislature.members.filter(member => member.c === chamber)) {
-        const shape = svg('path', { d: member.path, class: `district is-${chamber}` })
-        shape.classList.toggle('has-bills', Boolean(member.bills.length))
-        member.shape = shape
-        map.append(shape)
+    const height = Math.min(width * mapHeight / mapWidth, small ? 400 : Math.max(460, Math.min(680, innerHeight - 215)))
+    const fit = height / mapHeight
+    map = { width, height, fit, left: (width - mapWidth * fit) / 2, k: 1, x: 0, y: 0 }
+    map.shapes = svg('g', { class: 'district-map' })
+    for (const chamberCode of [which === 'H' ? 'S' : 'H', which]) {
+      for (const member of legislature.members.filter(member => member.c === chamberCode)) {
+        member.shape = svg('path', { d: member.path, class: chamberCode === which ? 'district' : 'district is-under' })
+        if (member.bills.length) member.shape.classList.add('has-bills')
+        if (chamberCode === which) places.push({ node: member.shape, member })
+        map.shapes.append(member.shape)
       }
     }
-    frame.append(map)
-    drawing.append(frame)
-    const project = (x, y) => [
-      left + (x * fit) * zoom.k + zoom.x,
-      top + (y * fit) * zoom.k + zoom.y
-    ]
-    map.style.transform = `translate(${left + zoom.x}px, ${top + zoom.y}px) scale(${fit * zoom.k})`
-    legislature.cities.forEach(([name, x, y]) => {
-      const [cx, cy] = project(x, y)
-      if (cx < 0 || cx > room - 20 || cy < 8 || cy > height - 8) return
-      const flip = cx + 90 > room
-      addLabel({ text: name, x: flip ? cx - 95 : cx + 5, y: cy, width: 90, align: flip ? 'end' : 'start', className: 'is-city' })
-    })
-    function membersAt(event) {
+    drawing.append(map.shapes)
+    const at = event => {
       const [x, y] = stagePoint(event)
-      const point = new DOMPoint((x - left - zoom.x) / fit / zoom.k, (y - top - zoom.y) / fit / zoom.k)
-      return legislature.members.filter(member => member.shape.isPointInFill(point))
+      const point = new DOMPoint((x - map.left - map.x) / map.fit / map.k, (y - map.y) / map.fit / map.k)
+      return legislature.members.filter(member => member.shape.isPointInFill(point)).sort((a, b) => (b.c === which) - (a.c === which))
     }
-    map.addEventListener('pointermove', event => {
+    map.shapes.addEventListener('pointermove', event => {
       if (event.pointerType === 'touch') return
-      const found = membersAt(event)
-      for (const member of legislature.members) member.shape.classList.toggle('is-hovered', found.includes(member))
+      const [member] = at(event)
+      if (!member) return
+      const [x, y] = stagePoint(event)
+      hover([member])
+      showMember(member, x, y - 6, y + 14)
     })
-    map.addEventListener('pointerleave', () => {
-      for (const member of legislature.members) member.shape.classList.remove('is-hovered')
+    map.shapes.addEventListener('pointerleave', () => {
+      hover()
+      hideCard()
     })
-    map.addEventListener('click', event => {
-      const found = membersAt(event)
+    map.shapes.addEventListener('click', event => {
+      const found = at(event)
       if (found.length) choose(found)
     })
-    districts.frame = { room, height, fit, left, top }
-    const targets = atHome(member => project(...member.at), small ? 4.6 : 6.2, small ? .36 : .5)
-    return targets.map(target => target.x < -20 || target.x > room + 10 || target.y < -20 || target.y > height + 20
-      ? { ...target, x: Math.max(-40, Math.min(room, target.x)), s: 0 } : target)
+    aim()
+    return { targets: atHome(member => project(...member.at), { w: 16, h: 16 }), height, mode: 'home' }
   }
 
-  function road(width, height) {
-    const small = narrow()
-    const widths = small ? [.215, .185, .165, .165, .27] : [.2, .15, .15, .15, .35]
-    const step = widths[0] * width
-    let left = 0
-    const rise = small ? 34 : Math.min(48, height * .09)
-    const face = small ? 82 : 78
-    const byStage = groupBills(bills, bill => bill.row.dataset.stage)
-    const pitch = step * .94 / (small ? 5 : 8)
-    const across = small ? 5 : 8
-    const targets = []
-    stages.forEach((name, order) => {
-      const top = height - face - order * rise
-      const indexes = byStage.get(name) || []
-      drawing.append(svg('path', { class: `road-step${indexes.length ? ' is-reached' : ''}`, d: `M${left} ${top}H${width}V${height}H${left}Z` }))
-      const stepWidth = widths[order] * width
-      const middle = left + stepWidth / 2
-      addLabel({ text: name, count: indexes.length, x: left + 1, y: top + 8, width: stepWidth - 2, className: 'is-below is-step' })
-      indexes.forEach((index, place) => {
-        const level = Math.floor(place / across)
-        const inLevel = Math.min(across, indexes.length - level * across)
-        targets[index] = {
-          x: middle + (place % across - (inLevel - 1) / 2) * pitch,
-          y: top - (level + .55) * pitch, s: pitch * .74 / markSize
-        }
-      })
-      left += stepWidth
-    })
-    const building = widths.at(-1) * width * .96
-    scene.style.setProperty('--house-width', `${building}px`)
-    scene.style.setProperty('--house-left', `${width - widths.at(-1) * width * .98}px`)
-    scene.style.setProperty('--house-bottom', `${face + 4 * rise - 1}px`)
-    return targets.map(target => target || { x: 0, y: height, s: .5 })
+  function project(x, y) {
+    return [map.left + x * map.fit * map.k + map.x, y * map.fit * map.k + map.y]
   }
 
-  const layouts = {
-    palmetto,
-    connections,
-    topic: (width, height) => clusters(width, height, groupBills(bills, bill => bill.topicName), {
-      cell: 100, shape: narrow() ? 1 : .38, tinted: true, onSelect: (_, indexes) => select('topic', bills[indexes[0]].row.dataset.topic)
-    }),
-    committee: (width, height) => clusters(width, height, groupBills(bills, bill => bill.row.dataset.committee || 'No committee listed'), {
-      cell: 104, shape: narrow() ? 1 : .38, onSelect: name => select('committee', name)
-    }),
-    chamber: (width, height) => clusters(width, height, groupBills(bills, bill => bill.row.dataset.chamber), {
-      cell: 160, shape: narrow() ? 1 : 1.4, onSelect: name => select('chamber', name)
-    }),
-    sponsor: (width, height) => clusters(width, height, groupBills(bills, bill => bill.sponsorText), {
-      cell: 84, short: shortSponsor, onSelect: name => askAll(sponsorNames(name)[0])
-    }),
-    seats, districts, road
+  function aim() {
+    map.shapes.style.transform = `translate(${map.left + map.x}px, ${map.y}px) scale(${map.fit * map.k})`
+    labels.replaceChildren()
+    for (const [name, x, y] of legislature.cities) {
+      const [cx, cy] = project(x, y)
+      if (cx < 8 || cx > map.width - 8 || cy < 10 || cy > map.height - 10) continue
+      const flip = cx + 90 > map.width
+      addLabel({ text: name, x: flip ? cx - 98 : cx + 8, y: cy, width: 90, className: flip ? 'is-city is-end' : 'is-city' })
+    }
+    wholeState.hidden = map.k === 1
   }
 
-  function most(key) {
-    return [...groupBills(bills, key)].sort((a, b) => b[1].length - a[1].length)[0]
-  }
+  const layouts = { wall, connections, groups, chamber, districts, progress }
 
+  const most = key => [...groupBy(bills, key)].sort((a, b) => b[1].length - a[1].length)[0]
   const captions = {
-    palmetto: () => `Every light is a bill. ${matchMedia('(hover: none)').matches ? 'Tap' : 'Point at'} one to see what it would do.`,
-    connections: () => 'Each ribbon is one bill, running from its topic to the committee that has it.',
-    topic: () => { const [name, list] = most(bill => bill.topicName); return `The biggest group is ${name.toLowerCase()}, with ${billCount(list.length)}.` },
-    committee: () => { const [name, list] = most(bill => bill.row.dataset.committee); return `${name} has the most, with ${billCount(list.length)}.` },
-    chamber: () => 'Where each bill started. Matching House and Senate versions count separately.',
-    sponsor: () => { const [name, list] = most(bill => bill.sponsorText); return `${name.replace(/"[^"]*" /, '')} introduced the most, with ${billCount(list.length)}.` },
-    seats: () => `${legislature.members.filter(member => member.bills.length).length} of ${legislature.members.length} legislators introduced these bills. Select a lit desk.`,
-    districts: () => 'Select where you live to see who represents you and what they introduced.',
-    road: () => {
+    wall: () => `Every tile is a bill. ${matchMedia('(hover: none)').matches ? 'Tap' : 'Point at'} one to see what it would do.`,
+    connections: () => 'Each line is one bill, from its topic to the committee that has it.',
+    groups: () => ({
+      topic: () => { const [name, list] = most(bill => bill.topicName); return `${name} lead with ${billCount(list.length)}.` },
+      committee: () => { const [name, list] = most(committeeOf); return `${name} has the most, with ${billCount(list.length)}.` },
+      chamber: () => 'Where each bill started. Matching House and Senate versions count separately.',
+      sponsor: () => { const [name, list] = most(bill => bill.sponsorText); return `${name.replace(/"[^"]*" /, '')} introduced the most, with ${billCount(list.length)}.` }
+    })[chosen.groups](),
+    chamber: () => {
+      const members = legislature.members.filter(member => member.c === chosen.chamber)
+      return `${members.filter(member => member.bills.length).length} of ${members.length} ${chosen.chamber === 'H' ? 'representatives' : 'senators'} introduced these bills.`
+    },
+    districts: () => 'Select where you live to see your representative and senator.',
+    progress: () => {
       const waiting = bills.filter(bill => bill.row.dataset.stage === stages[0]).length
-      return waiting === bills.length ? `All ${bills.length} bills are still on the first step.` : `${waiting} of ${bills.length} bills are still on the first step.`
+      return waiting === bills.length ? `All ${bills.length} bills are still at the first step.` : `${waiting} of ${bills.length} bills are still at the first step.`
     }
   }
 
-  function heightFor(name) {
-    if (name === 'districts' && innerWidth < 896) return Math.round(stage.clientWidth * .82) + 16
-    if (!narrow() && name === 'seats') return Math.max(400, Math.min(540, innerHeight - hero.querySelector('.hero-top').offsetHeight - 84))
-    if (narrow()) return { sponsor: 700, topic: 640, committee: 640, seats: 440, chamber: 470, road: 390 }[name] || 600
-    return Math.max(430, Math.min(620, innerHeight - hero.querySelector('.hero-top').offsetHeight - 24))
+  function slide(group) {
+    const on = group.querySelector('[aria-pressed="true"]')
+    if (!on) return
+    for (const [key, value] of [['x', on.offsetLeft], ['y', on.offsetTop], ['w', on.offsetWidth], ['h', on.offsetHeight]]) {
+      group.style.setProperty(`--${key}`, `${value}px`)
+    }
+  }
+
+  function renderOptions() {
+    const list = choices[view]
+    options.hidden = !list
+    if (!list) return
+    if (options.dataset.view !== view) {
+      options.dataset.view = view
+      options.replaceChildren(...list.map(([value, text]) => {
+        const button = element('button', '', text)
+        button.type = 'button'
+        button.dataset.value = value
+        button.addEventListener('click', () => {
+          chosen[view] = value
+          selected = []
+          show(view)
+        })
+        return button
+      }))
+    }
+    for (const button of options.children) button.setAttribute('aria-pressed', String(button.dataset.value === chosen[view]))
+    slide(options)
   }
 
   let request = 0
-  async function show(name, options = {}) {
+  async function show(name, { quick = false } = {}) {
     const turn = ++request
-    if ((name === 'seats' || name === 'districts') && !legislature) {
-      caption.textContent = 'Loading the General Assembly…'
+    const seated = name === 'chamber' || name === 'districts'
+    if (seated && !legislature) {
       try {
         await loadLegislature()
       } catch {
@@ -645,29 +698,29 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
       }
       if (turn !== request) return
     }
-    if (name !== view) {
-      selected = []
-      zoom = { k: 1, x: 0, y: 0 }
-    }
+    if (name !== view) selected = []
     view = name
     hero.dataset.view = name
-    drawing.classList.remove('is-zoomed')
     for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.view === name))
+    slide(views)
+    renderOptions()
+    panel.hidden = !seated
+    wholeState.hidden = true
     const focusedLabel = labels.contains(document.activeElement)
-    stage.style.height = `${heightFor(name)}px`
     hideCard()
     threads = []
+    labelled = []
+    places = []
     drawing.replaceChildren()
     labels.replaceChildren()
-    const width = stage.clientWidth
-    const height = heightFor(name)
-    drawing.setAttribute('viewBox', `0 0 ${width} ${height}`)
-    const targets = layouts[name](width, height)
+    const { targets, height, mode } = layouts[name](stage.clientWidth)
+    stage.style.height = `${height}px`
+    tiles.dataset.mode = mode
+    tiles.inert = mode === 'home'
     caption.textContent = captions[name]()
-    panel.hidden = !byPerson()
-    if (byPerson()) renderLegislators()
-    if (focusedLabel) lights.querySelector('[tabindex="0"]').focus({ preventScroll: true })
-    move(targets, name === 'connections' && !options.quick ? { duration: 1900, stagger: 14 } : { duration: options.quick ? 0 : 900 })
+    if (seated) renderPeople()
+    if (focusedLabel) marks[current].link.focus({ preventScroll: true })
+    move(targets, quick ? { duration: 0 } : name === 'connections' ? { duration: 1700, stagger: 10 } : {})
     rest()
   }
 
@@ -675,25 +728,25 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
 
   let loading
   function loadLegislature() {
-    loading ||= fetch('data/legislature.json?v=1').then(response => {
+    loading ||= fetch('data/legislature.json?v=2').then(response => {
       if (!response.ok) throw new Error(response.status)
       return response.json()
     }).then(data => {
       for (const member of data.members) member.bills = member.home = []
       bills.forEach((bill, index) => {
-        const chamber = bill.row.dataset.chamber === 'House' ? 'H' : 'S'
-        const sponsors = data.members.filter(member => member.c === chamber && bill.sponsorText.includes(member.n))
+        const code = bill.row.dataset.chamber === 'House' ? 'H' : 'S'
+        const sponsors = data.members.filter(member => member.c === code && bill.sponsorText.includes(member.n))
           .sort((a, b) => bill.sponsorText.indexOf(a.n) - bill.sponsorText.indexOf(b.n))
         for (const member of sponsors) member.bills = [...member.bills, index]
         if (sponsors[0]) sponsors[0].home = [...sponsors[0].home, index]
       })
       legislature = data
-      for (const [chamber, label] of [['H', 'House'], ['S', 'Senate']]) {
+      for (const [code, label] of Object.entries(chambers)) {
         const group = element('optgroup')
         group.label = label
-        group.append(...data.members.filter(member => member.c === chamber)
+        group.append(...data.members.filter(member => member.c === code)
           .sort((a, b) => surname(a.n).localeCompare(surname(b.n)) || a.n.localeCompare(b.n))
-          .map(member => new Option(`${surname(member.n)}, ${member.n.replace(` ${surname(member.n)}`, '')} (District ${member.d})`, `${chamber}${member.d}`)))
+          .map(member => new Option(`${surname(member.n)}, ${member.n.replace(` ${surname(member.n)}`, '')} (${member.d})`, `${code}${member.d}`)))
         picker.append(group)
       }
     }).catch(error => {
@@ -706,168 +759,186 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
   function choose(members) {
     selected = members
     hideCard()
-    rest()
     if (view === 'districts') {
-      const area = members.find(member => member.c === 'S') || members[0]
-      const box = area.shape.getBBox()
-      const { room, height, fit, left, top } = districts.frame
-      const k = Math.max(1, Math.min(7, .62 * Math.min(room / (box.width * fit), height / (box.height * fit))))
-      zoom = {
-        k, x: room / 2 - left - (box.x + box.width / 2) * fit * k, y: height / 2 - top - (box.y + box.height / 2) * fit * k
-      }
-      drawing.replaceChildren()
-      labels.replaceChildren()
-      move(districts(stage.clientWidth, heightFor('districts')), { duration: 650, stagger: 0 })
+      const area = members[0].shape.getBBox()
+      map.k = Math.max(1, Math.min(8, .5 * Math.min(map.width / (area.width * map.fit), map.height / (area.height * map.fit))))
+      map.x = map.width / 2 - map.left - (area.x + area.width / 2) * map.fit * map.k
+      map.y = map.height / 2 - (area.y + area.height / 2) * map.fit * map.k
+      aim()
     }
-    renderLegislators()
+    renderPeople()
+    rest()
   }
 
-  function renderLegislators() {
+  function billList(member) {
+    const list = element('ul')
+    list.append(...member.bills.map(index => {
+      const item = element('li')
+      const bill = element('a', '', bills[index].title)
+      bill.href = bills[index].href
+      item.append(bill, element('span', '', bills[index].number))
+      return item
+    }))
+    return list
+  }
+
+  function renderPeople() {
     picker.value = selected.length === 1 ? `${selected[0].c}${selected[0].d}` : ''
-    wholeState.hidden = view !== 'districts' || zoom.k === 1
-    for (const member of legislature.members) {
-      member.shape?.classList.toggle('is-selected', selected.includes(member))
-      member.seatMark?.classList.toggle('is-selected', selected.includes(member))
+    for (const { node, member } of places) node.classList.toggle('is-selected', selected.includes(member))
+    if (view === 'districts') {
+      for (const { node, member } of places) if (selected.includes(member)) map.shapes.append(node)
     }
-    const note = element('p', 'hero-panel-note', view === 'seats'
-      ? 'Desks follow the 2026 chamber charts. New members are shown at their predecessor’s desk until the 2027 charts are posted.'
-      : 'Districts are the lines used in the 2026 elections. Brighter lines are Senate districts.')
-    legislators.replaceChildren(...selected.map(member => {
-      const block = element('section', 'legislator')
-      const name = element('h3')
-      const link = element('a', '', `${member.c === 'H' ? 'Rep.' : 'Sen.'} ${member.n}`)
-      link.href = `https://www.scstatehouse.gov/member.php?code=${member.id}`
-      name.append(link)
-      block.append(name, element('p', '', `${parties[member.p] || member.p} · ${member.c === 'H' ? 'House' : 'Senate'} District ${member.d}`))
-      if (member.bills.length) {
-        const list = element('ul')
-        list.append(...member.bills.map(index => {
-          const item = element('li')
-          const bill = element('a', '', bills[index].title)
-          bill.href = bills[index].href
-          item.style.setProperty('--light', color(index))
-          item.append(bill, element('span', '', bills[index].number))
-          item.addEventListener('pointerenter', () => light([index]))
-          item.addEventListener('pointerleave', rest)
-          return item
-        }))
-        block.append(list)
-      } else {
-        block.append(element('p', 'legislator-none', 'Has not introduced a bill on this list.'))
-      }
-      return block
-    }), note)
+    if (selected.length) {
+      people.replaceChildren(...selected.map(member => {
+        const block = element('section', 'person')
+        const name = element('h3')
+        const link = element('a', '', titled(member))
+        link.href = `https://www.scstatehouse.gov/member.php?code=${member.id}`
+        name.append(link)
+        block.append(name, element('p', '', `${parties[member.p] || member.p}, ${chambers[member.c]} District ${member.d}`),
+          member.bills.length ? billList(member) : element('p', '', 'Has not introduced a bill on this list.'))
+        return block
+      }))
+      return
+    }
+    const code = chosen[view]
+    const block = element('section', 'person')
+    const list = element('ol', 'person-ranks')
+    const leaders = legislature.members.filter(member => member.c === code && member.bills.length)
+      .sort((a, b) => b.bills.length - a.bills.length).slice(0, 5)
+    list.append(...leaders.map(member => {
+      const item = element('li')
+      const button = element('button', '', titled(member))
+      button.type = 'button'
+      button.addEventListener('click', () => choose([member]))
+      item.append(button, element('span', '', billCount(member.bills.length)))
+      return item
+    }))
+    block.append(element('h3', '', `Most bills in the ${chambers[code]}`), list)
+    people.replaceChildren(block, element('p', 'hero-note', view === 'chamber'
+      ? 'Desks follow the official 2026 chart. New members appear at their predecessor’s desk until the 2027 chart is posted.'
+      : 'These are the district lines used in the 2026 elections.'))
   }
 
-  picker.addEventListener('change', () => {
+  picker.addEventListener('change', async () => {
     const member = legislature.members.find(member => `${member.c}${member.d}` === picker.value)
-    choose(member ? [member] : [])
+    if (!member) return
+    if (member.c !== chosen[view]) {
+      chosen[view] = member.c
+      await show(view)
+    }
+    choose([member])
   })
   wholeState.addEventListener('click', () => {
     selected = []
-    zoom = { k: 1, x: 0, y: 0 }
-    show('districts')
+    Object.assign(map, { k: 1, x: 0, y: 0 })
+    aim()
+    renderPeople()
+    rest()
     picker.focus()
   })
 
-  // Question
+  // The question. Until someone types, it moves through the topics these bills cover.
 
-  function findBills(text) {
-    const found = new Set(search(text))
-    return bills.flatMap((bill, index) => found.has(bill) ? [index] : [])
-  }
+  let turn = 0
+  let playing = !calm.matches
+  let held = false
+  let timer
 
-  const measure = document.createElement('canvas').getContext('2d')
   function fitQuestion() {
-    const style = getComputedStyle(question)
-    const text = question.value || question.placeholder
-    measure.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
-    question.style.width = `${measure.measureText(text).width + (parseFloat(style.letterSpacing) || 0) * text.length + 5}px`
+    const field = question.parentElement
+    field.style.fontSize = ''
+    mirror.textContent = question.value || question.placeholder
+    const scale = Math.min(1, (ask.clientWidth - 6) / (mirror.offsetWidth + mirror.offsetHeight * .55))
+    if (scale < 1) field.style.fontSize = `${scale}em`
+    question.style.width = `${mirror.offsetWidth + 2}px`
   }
 
-  function prompt(text) {
+  function ready(indexes, tint) {
+    asked = indexes
+    askedColor = tint
+    hero.style.setProperty('--tint', tint)
+    answer.textContent = indexes.length ? `See ${billCount(indexes.length)}` : 'No matching bills'
+    answer.disabled = !indexes.length
+    if (card.hidden) rest()
+  }
+
+  function prompt() {
+    const { text, topic, color } = prompts[turn]
     question.placeholder = text
     fitQuestion()
+    ready(byTopic.get(topic), color)
+  }
+
+  function next() {
+    clearTimeout(timer)
+    if (!playing) return
+    timer = setTimeout(async () => {
+      if (!held && !document.hidden && !question.value && document.activeElement !== question && hero.getBoundingClientRect().bottom > 0) {
+        await question.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-.18em)' }], { duration: 220, easing: 'ease-in' }).finished
+        if (question.value || !playing) return next()
+        turn = (turn + 1) % prompts.length
+        prompt()
+        question.animate([{ opacity: 0, transform: 'translateY(.22em)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' })
+      }
+      next()
+    }, 3000)
   }
 
   function sync(text) {
     if (question.value !== text) question.value = text
-    fitQuestion()
-    asked = text.trim() ? findBills(text) : undefined
-    answer.hidden = !asked
-    if (asked) answer.textContent = asked.length ? `See ${billCount(asked.length)}` : 'No matching bills'
-    answer.disabled = Boolean(asked && !asked.length)
-    rest()
-  }
-
-  function stopTour() {
-    touring = false
-    clearTimeout(introTimer)
-    clearTimeout(promptTimer)
-    prompt('type any topic')
-    if (!question.value) {
-      asked = undefined
-      rest()
-    }
-  }
-
-  function tour(turn = 0) {
-    if (turn >= prompts.length) {
-      stopTour()
-      prompt(prompts[0])
+    if (!text.trim()) {
+      prompt()
       return
     }
-    prompt(prompts[turn])
-    question.classList.remove('is-turning')
-    void question.offsetWidth
-    question.classList.add('is-turning')
-    asked = findBills(prompts[turn])
-    if (card.hidden) rest()
-    promptTimer = setTimeout(tour, 2300, turn + 1)
+    fitQuestion()
+    const found = new Set(search(text))
+    ready(bills.flatMap((bill, index) => found.has(bill) ? [index] : []), blue)
   }
 
-  question.addEventListener('focus', stopTour)
+  function renderPause() {
+    pause.setAttribute('aria-label', playing ? 'Pause the changing topics' : 'Play the changing topics')
+    pause.classList.toggle('is-paused', !playing)
+  }
+
+  pause.addEventListener('click', () => {
+    playing = !playing
+    renderPause()
+    next()
+  })
+  byId('ask-own').addEventListener('click', () => question.select())
   question.addEventListener('input', () => setQuery(question.value))
   ask.addEventListener('submit', event => {
     event.preventDefault()
-    askAll(question.value.trim() || (question.placeholder === 'type any topic' ? '' : question.placeholder))
+    if (question.value.trim()) askAll(question.value.trim())
+    else select('topic', prompts[turn].topic)
   })
-  for (const tab of tabs) {
-    tab.addEventListener('click', () => {
-      stopTour()
-      show(tab.dataset.view)
-    })
-  }
+  stage.addEventListener('pointerenter', event => { held = event.pointerType !== 'touch' })
+  stage.addEventListener('pointerleave', () => { held = false })
+  for (const tab of tabs) tab.addEventListener('click', () => show(tab.dataset.view))
 
   let lastWidth = innerWidth
   window.addEventListener('resize', () => {
     if (innerWidth === lastWidth) return
     lastWidth = innerWidth
     fitQuestion()
-    zoom = { k: 1, x: 0, y: 0 }
     show(view, { quick: true })
   })
 
-  prompt(prompts[0])
-  document.fonts.ready.then(fitQuestion)
-  const linked = location.search || location.hash
-  if (linked || calm.matches) {
-    touring = false
-    show('connections', { quick: true })
-  } else {
-    const width = stage.clientWidth
+  const moved = bills.filter(bill => bill.row.dataset.stage !== stages[0]).length
+  byId('hero-count').textContent = `${billCount(bills.length)} filed for 2027–28. ${moved ? `${moved} ${moved === 1 ? 'has' : 'have'}` : 'None has'} left committee.`
+
+  prompt()
+  renderPause()
+  if (location.search || location.hash || calm.matches) show('wall', { quick: true })
+  else {
+    const { targets } = wall(stage.clientWidth)
     marks.forEach((mark, index) => {
-      mark.x = width * ((index * 29 % marks.length) + .5) / marks.length
-      mark.y = heightFor('palmetto') + 30
-      mark.s = .3
+      Object.assign(mark, targets[index], { x: stage.clientWidth / 2 + (index % 5 - 2) * 3, y: 130 - (index % 7) * 2 })
       place(mark)
     })
-    show('palmetto')
-    introTimer = setTimeout(() => {
-      show('connections')
-      introTimer = setTimeout(() => touring && tour(), 3400)
-    }, 3400)
-    stage.addEventListener('pointerdown', () => touring && stopTour(), { once: true })
+    show('wall')
   }
+  next()
   return { sync }
 }

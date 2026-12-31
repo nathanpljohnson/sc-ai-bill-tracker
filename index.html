@@ -5,55 +5,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>South Carolina AI Bill Tracker</title>
 <meta name="description" content="46 bills on AI, data centers and surveillance tech are filed for the 2027–28 session. None has made it out of committee yet.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500..800&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=palmetto-7">
+<link rel="stylesheet" href="style.css?v=quiet-5">
 </head>
 <body class="atlas-home">
-<header class="hero" id="hero" data-view="palmetto">
+<div class="site-bar">
+  <div class="site-bar-inner">
+    <a class="site-name" href="./"><span>South Carolina</span> AI Bill Tracker</a>
+    <nav class="site-nav" aria-label="Tracker sections"><a href="#bills">Bills</a><a href="#referrals-title">Committees</a><a href="#this-week">This week</a></nav>
+  </div>
+</div>
+<header class="hero" id="hero" data-view="wall">
   <div class="hero-top">
-    <div class="hero-bar">
-      <a class="hero-wordmark" href="./">South Carolina AI Bill Tracker</a>
-      <nav class="hero-nav" aria-label="Tracker sections"><a href="#bills">Find bills</a><a href="#referrals-title">Committees</a><a href="#this-week">This week</a></nav>
-    </div>
     <form class="ask" id="ask" role="search" aria-label="Ask about a topic">
       <h1><label for="ask-input">What is South Carolina doing about</label>
-        <span class="ask-field"><input id="ask-input" type="text" autocomplete="off" enterkeyhint="search" placeholder="deepfakes"><span aria-hidden="true">?</span></span></h1>
-      <button type="submit" id="ask-answer" class="ask-answer" aria-live="polite" hidden></button>
+        <span class="ask-line"><span class="ask-field"><input id="ask-input" type="text" autocomplete="off" enterkeyhint="search" placeholder="data centers"><span aria-hidden="true">?</span><span id="ask-mirror" class="ask-mirror" aria-hidden="true"></span></span></span></h1>
+      <p class="hero-fact"><span id="hero-count"></span> <a href="#this-week">See what’s new</a></p>
+      <div class="ask-actions">
+        <button type="submit" id="ask-answer" class="ask-answer"></button>
+        <button type="button" id="ask-own" class="ask-own">Ask about something else</button>
+        <button type="button" id="ask-pause" class="ask-pause"></button>
+      </div>
     </form>
-    <p class="hero-fact"><strong>46</strong> bills filed for 2027–28. None has left committee. <a href="#this-week">See what changed this week</a></p>
-    <div class="hero-views" id="hero-views" role="group" aria-label="Arrange the bills">
-      <button type="button" data-view="palmetto">Palmetto</button>
+    <div class="segments" id="hero-views" role="group" aria-label="Arrange the bills">
+      <button type="button" data-view="wall">All bills</button>
       <button type="button" data-view="connections">Connections</button>
-      <button type="button" data-view="topic">Topic</button>
-      <button type="button" data-view="committee">Committee</button>
-      <button type="button" data-view="chamber">House or Senate</button>
-      <button type="button" data-view="sponsor">Sponsor</button>
-      <button type="button" data-view="seats">Desks</button>
+      <button type="button" data-view="groups">Groups</button>
+      <button type="button" data-view="chamber">Chamber</button>
       <button type="button" data-view="districts">Districts</button>
-      <button type="button" data-view="road">Road to law</button>
+      <button type="button" data-view="progress">Progress</button>
     </div>
-    <p class="hero-caption" id="hero-caption" aria-live="polite"></p>
+    <div class="hero-guide">
+      <p class="hero-caption" id="hero-caption" aria-live="polite"></p>
+      <div class="segments is-small" id="hero-options" role="group" aria-label="Choose what to show" hidden></div>
+    </div>
   </div>
   <div class="hero-body">
     <div class="hero-stage" id="hero-stage">
-      <div class="hero-scene" id="hero-scene" aria-hidden="true">
-        <svg class="hero-moon" viewBox="0 0 100 100"><path d="M58 8A42 42 0 1 1 8 58A36 36 0 1 0 58 8Z"/></svg>
-        <img class="hero-house" src="assets/statehouse.svg" alt="">
-      </div>
       <svg class="hero-drawing" id="hero-drawing" aria-hidden="true"></svg>
-      <div class="hero-lights" id="hero-lights" role="group" aria-label="All bills. Use the arrow keys to move between them."></div>
+      <div class="hero-tiles" id="hero-tiles" role="group" aria-label="All bills. Use the arrow keys to move between them."></div>
       <div class="hero-labels" id="hero-labels"></div>
       <div class="hero-card" id="hero-card" hidden></div>
     </div>
     <div class="hero-panel" id="hero-panel" hidden>
-      <div class="hero-pick">
-        <label for="hero-picker">Find a legislator</label>
-        <select id="hero-picker"><option value="">Choose a name</option></select>
-        <button type="button" id="hero-whole-state" hidden>Show the whole state</button>
-      </div>
-      <div id="hero-legislators" aria-live="polite"></div>
+      <label for="hero-picker">Find a legislator</label>
+      <select id="hero-picker"><option value="">Choose a name</option></select>
+      <button type="button" id="hero-whole-state" hidden>Show the whole state</button>
+      <div id="hero-people" aria-live="polite"></div>
     </div>
   </div>
 </header>
@@ -704,6 +701,6 @@
 <p>Summaries are a plain-English reading of each bill's text, not legal advice. Check the bill itself before relying on any point.</p>
 <p>Bill text and status come from the <a href="https://www.scstatehouse.gov">South Carolina General Assembly</a>. Sponsor names follow the official <a href="https://www.scstatehouse.gov/member?chamber=H">House</a> and <a href="https://www.scstatehouse.gov/member?chamber=S">Senate</a> member directories. This is an independent project, not a site of the General Assembly.</p>
 </div></footer>
-<script type="module" src="app.js?v=palmetto-7"></script>
+<script type="module" src="app.js?v=quiet-5"></script>
 </body>
 </html>
