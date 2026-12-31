@@ -1,16 +1,16 @@
 const svgNamespace = 'http://www.w3.org/2000/svg'
 const stages = ['In committee', 'Cleared committee', 'Passed one chamber', 'Passed both chambers', 'Became law']
 const issues = {
-  'Data centers': ['data centers', '#0066cc'],
-  'Deepfakes & likeness': ['deepfakes', '#d30f45'],
-  'Chatbots & minors': ['kids and chatbots', '#8944ab'],
-  'Healthcare & insurance': ['AI in health care', '#0a7a74'],
-  'License plate readers': ['license plate readers', '#4240b8'],
-  'Education': ['AI in schools', '#c93400'],
-  'Government use & rights': ['government use of AI', '#00758a'],
-  'Consumer protection': ['AI hiring and lending', '#b0207a'],
-  'Autonomous vehicles': ['driverless vehicles', '#1d7a35'],
-  'Computing rights': ['the right to compute', '#7a5f3e'],
+  'Data centers': ['AI and data centers', '#0066cc', 'The giant computing sites that power AI.'],
+  'Deepfakes & likeness': ['AI deepfakes', '#d30f45', 'Fake images, video and voices made with AI.'],
+  'Chatbots & minors': ['AI chatbots and kids', '#8944ab', 'AI companions and chatbots that talk with minors.'],
+  'Healthcare & insurance': ['AI in health care', '#0a7a74', 'AI that helps decide treatment and insurance claims.'],
+  'License plate readers': ['AI and license plate readers', '#4240b8', 'Cameras and AI systems that read plates and log where cars go.'],
+  'Education': ['AI in schools', '#c93400', 'AI tools in classrooms and on school devices.'],
+  'Government use & rights': ['AI and government', '#00758a', 'Limits on how government uses AI, and on AI’s legal status.'],
+  'Consumer protection': ['AI in hiring and lending', '#b0207a', 'AI that helps decide who gets jobs, loans and housing.'],
+  'Autonomous vehicles': ['AI and driverless cars', '#1d7a35', 'Cars driven by AI instead of a person.'],
+  'Computing rights': ['the right to use AI', '#7a5f3e', 'Limits on when government can restrict computing, including AI.'],
   'Other bills that mention AI': [null, '#5f5f66']
 }
 const blue = '#0066cc'
@@ -73,7 +73,6 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
   const question = byId('ask-input')
   const mirror = byId('ask-mirror')
   const answer = byId('ask-answer')
-  const pause = byId('ask-pause')
   const views = byId('hero-views')
   const tabs = [...views.querySelectorAll('button')]
 
@@ -103,6 +102,10 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
   let touch = false
   let pinned
   let current = wallOrder[0]
+  let shown = wallOrder
+  let detailed = false
+  let wallWidth = 0
+  let wallHeight = 0
   let legislature
   let selected = []
   let map
@@ -112,8 +115,13 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     link.href = bill.href
     link.tabIndex = index === current ? 0 : -1
     link.setAttribute('aria-label', `${bill.number}, ${bill.title}. ${bill.topicName}. ${committeeOf(bill)}`)
-    link.append(element('span', 'tile-number', bill.number), element('span', 'tile-title', bill.title))
-    return { link, x: 0, y: 0, w: 60, h: 40 }
+    const title = element('strong', 'tile-title', bill.title)
+    const text = element('span', 'tile-text', bill.description)
+    const body = element('span', 'tile-body')
+    body.append(title, text)
+    link.append(element('span', 'tile-number', bill.number), body)
+    link.classList.add('is-away')
+    return { link, title, text, x: stage.clientWidth / 2, y: 140, w: 60, h: 40 }
   })
 
   tiles.append(...wallOrder.map(index => marks[index].link))
@@ -133,7 +141,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
       let busy = false
       targets.forEach((target, index) => {
         const mark = marks[index]
-        const t = jump ? 1 : Math.max(0, Math.min(1, (now - start - index * stagger) / duration))
+        const t = jump ? 1 : Math.max(0, Math.min(1, (now - start - (target.delay ?? index * stagger)) / duration))
         if (t < 1) busy = true
         if (target.ride && t < 1) {
           const lead = .4
@@ -192,6 +200,11 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     card.style.top = `${above < -60 ? bottom + 10 : above}px`
   }
 
+  function present(index) {
+    if (view === 'wall' && detailed) light([index], color(topicOf(bills[index])))
+    else showBill(index)
+  }
+
   function showBill(index, x, y) {
     const bill = bills[index]
     const mark = marks[index]
@@ -230,7 +243,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
 
   marks.forEach(({ link }, index) => {
     link.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'touch') showBill(index)
+      if (event.pointerType !== 'touch') present(index)
     })
     link.addEventListener('pointerleave', event => {
       if (event.pointerType === 'touch') return
@@ -239,7 +252,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     })
     link.addEventListener('focus', () => {
       current = index
-      if (link.matches(':focus-visible')) showBill(index)
+      if (link.matches(':focus-visible')) present(index)
     })
     link.addEventListener('blur', () => {
       if (pinned !== undefined) return
@@ -247,7 +260,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
       rest()
     })
     link.addEventListener('click', event => {
-      if (!touch || !event.detail || event.metaKey || event.ctrlKey) return
+      if (!touch || (view === 'wall' && detailed) || !event.detail || event.metaKey || event.ctrlKey) return
       event.preventDefault()
       pinned = index
       showBill(index)
@@ -258,7 +271,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     if (!step) return
     event.preventDefault()
     marks[current].link.tabIndex = -1
-    current = wallOrder[(wallOrder.indexOf(current) + step + marks.length) % marks.length]
+    current = shown[(shown.indexOf(current) + step + shown.length) % shown.length]
     marks[current].link.tabIndex = 0
     marks[current].link.focus()
   })
@@ -305,16 +318,36 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
 
   function wall(width) {
     const small = narrow()
-    const gap = small ? 6 : 10
-    const columns = small ? 5 : Math.max(5, Math.min(9, Math.round(width / 152)))
-    const w = (width - gap * (columns - 1)) / columns
-    const h = small ? 42 : 112
-    const targets = []
-    wallOrder.forEach((index, order) => {
-      targets[index] = { x: (order % columns) * (w + gap) + w / 2, y: Math.floor(order / columns) * (h + gap) + h / 2, w, h }
+    const gap = small ? 8 : 12
+    const count = shown.length
+    const usual = small ? 396 : 284
+    const single = Math.min(6, Math.floor((width + gap) / 212))
+    const rows = small ? Math.ceil(count / (count <= 3 ? 1 : count <= 6 ? 2 : 3))
+      : count <= single ? 1 : Math.max(2, Math.ceil(count / Math.floor((width + gap) / 150)))
+    const columns = small ? (count <= 3 ? 1 : count <= 6 ? 2 : 3) : Math.ceil(count / rows)
+    const w = Math.min(count === 1 ? 460 : 340, (width - gap * (columns - 1)) / columns) || 0
+    detailed = small ? columns === 1 : rows === 1
+    const targets = marks.map(({ x, y, w, h }) => ({ x, y, w, h }))
+    const inset = detailed ? 18 : small && columns === 3 ? 9 : 13
+    tiles.dataset.detail = detailed ? 'full' : small && columns === 3 ? 'tight' : 'title'
+    tiles.style.setProperty('--inset', `${inset}px`)
+    tiles.style.setProperty('--card', `${w - inset * 2}px`)
+    const titles = shown.map(index => marks[index].title)
+    for (const title of titles) title.style.webkitLineClamp = 'none'
+    const h = Math.max(inset * 2 + (detailed ? 72 : 22) + Math.max(0, ...titles.map(title => title.offsetHeight)), Math.min(small ? 190 : usual, (usual - gap * (rows - 1)) / rows))
+    const height = Math.max(usual, rows * (h + gap) - gap)
+    if (wallWidth !== width) [wallWidth, wallHeight] = [width, usual]
+    if (!question.value) wallHeight = Math.max(wallHeight, height)
+    shown.forEach((index, order) => {
+      const row = Math.floor(order / columns)
+      const inRow = Math.min(columns, count - row * columns)
+      const left = (width - inRow * (w + gap) + gap) / 2
+      targets[index] = { x: left + (order % columns) * (w + gap) + w / 2, y: row * (h + gap) + h / 2, w, h, delay: 90 + order * 35 }
+      const { title, text } = marks[index]
+      const room = h - inset * 2 - 22
+      if (detailed) text.style.webkitLineClamp = Math.max(1, Math.floor((room - title.offsetHeight - 6) / parseFloat(getComputedStyle(text).lineHeight)))
     })
-    tiles.style.setProperty('--card', `${w - 24}px`)
-    return { targets, height: Math.ceil(marks.length / columns) * (h + gap) - gap, mode: small ? 'chip' : 'card' }
+    return { targets, height: Math.max(wallHeight, height), mode: 'card' }
   }
 
   function connections(width) {
@@ -501,6 +534,8 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     return targets
   }
 
+  const person = 'M-14 12C-14 1-8-2-3-3A7.2 7.2 0 1 1 3-3C8-2 14 1 14 12Z'
+
   const rostrums = {
     H: { d: 'M213 640Q213 626 227 625L586 622Q594 622 594 614V604Q594 591 607 591H714Q727 591 727 604V614Q727 622 735 622L1097 625Q1111 626 1111 640V715Q1111 728 1098 728H226Q213 728 213 715Z', name: 'Speaker', x: 660, y: 670 },
     S: { d: 'M405 556L447 550Q500 532 546 526V508H770V526Q820 530 866 548L908 556V583H900V611H872Q760 566 657 565Q550 566 442 610H414V580H405Z', name: 'President', x: 657, y: 540 }
@@ -524,23 +559,34 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     room.append(title)
     drawing.append(room)
     const deskWidth = (desk[0] - 4) * k
-    const deskHeight = (which === 'H' ? (small ? 32 : 28) : desk[1] - 4) * k
-    const members = legislature.members.filter(member => member.c === which)
-    for (const member of members) {
+    const deskHeight = (which === 'H' ? 22 : 27) * k
+    const members = legislature.members.filter(member => member.c === which).sort((a, b) => a.seat[1] - b.seat[1])
+    const back = which === 'H' ? 19 : 25
+    const scale = k * (which === 'H' ? .92 : 1.25)
+    members.forEach((member, order) => {
       const [cx, cy] = spot(member.seat)
-      const node = svg('g', { class: 'seat', transform: `translate(${cx} ${cy}) rotate(${member.seat[2]})` })
-      node.append(svg('rect', { x: -deskWidth / 2, y: -deskHeight / 2, width: deskWidth, height: deskHeight, rx: small ? 2 : 5 }))
+      const angle = member.seat[2]
+      const turn = angle * Math.PI / 180
+      const node = svg('g', { class: 'seat', transform: `translate(${cx} ${cy})` })
+      const sitter = svg('path', {
+        class: `sitter is-tone-${member.d * 7 % 3}`, d: person,
+        transform: `translate(${Math.sin(turn) * back * k} ${-Math.cos(turn) * back * k}) scale(${scale})`
+      })
+      sitter.style.animationDelay = `${order * 420 / members.length}ms`
+      const desk = svg('g', { transform: `rotate(${angle})` })
+      desk.append(svg('rect', { class: 'desk', x: -deskWidth / 2, y: -deskHeight / 2, width: deskWidth, height: deskHeight, rx: small ? 1.5 : 4 }))
+      node.append(sitter, desk)
       if (member.bills.length) {
         node.classList.add('has-bills')
         if (!small || which === 'S') {
-          const count = svg('text', { y: small ? 3.5 : 4.5, 'font-size': small ? 10 : 13, transform: `rotate(${-member.seat[2]})` })
+          const count = svg('text', { y: small ? 3.5 : 4.5, 'font-size': small ? 10 : 13, })
           count.textContent = member.bills.length
           node.append(count)
         }
       }
       drawing.append(node)
       places.push({ node, member, cx, cy })
-    }
+    })
     const cover = svg('rect', { class: 'cover', x: 0, y: 0, width, height })
     const nearest = event => {
       const [px, py] = stagePoint(event)
@@ -644,7 +690,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
 
   const most = key => [...groupBy(bills, key)].sort((a, b) => b[1].length - a[1].length)[0]
   const captions = {
-    wall: () => `Every tile is a bill. ${matchMedia('(hover: none)').matches ? 'Tap' : 'Point at'} one to see what it would do.`,
+    wall: () => question.value.trim() ? (asked.length ? 'Select a bill to see what it would do.' : 'Try a bill number, a sponsor or a broader word.') : issues[prompts[turn].topic]?.[2] || '',
     connections: () => 'Each line is one bill, from its topic to the committee that has it.',
     groups: () => ({
       topic: () => { const [name, list] = most(bill => bill.topicName); return `${name} lead with ${billCount(list.length)}.` },
@@ -654,7 +700,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     })[chosen.groups](),
     chamber: () => {
       const members = legislature.members.filter(member => member.c === chosen.chamber)
-      return `${members.filter(member => member.bills.length).length} of ${members.length} ${chosen.chamber === 'H' ? 'representatives' : 'senators'} introduced these bills.`
+      return `${members.filter(member => member.bills.length).length} ${chosen.chamber === 'H' ? 'representatives' : 'senators'} introduced these bills. Color marks the topic above.`
     },
     districts: () => 'Select where you live to see your representative and senator.',
     progress: () => {
@@ -720,13 +766,27 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     places = []
     drawing.replaceChildren()
     labels.replaceChildren()
+    shown = name === 'wall' ? wallOrder.filter(index => asked.includes(index)) : wallOrder
+    if (!shown.includes(current)) current = shown[0]
     const { targets, height, mode } = layouts[name](stage.clientWidth)
+    marks.forEach((mark, index) => {
+      const { link } = mark
+      const here = shown.includes(index)
+      if (name === 'wall' && here && link.classList.contains('is-away')) {
+        const { x, y, w, h, delay } = targets[index]
+        Object.assign(mark, { x, y: y + 28, w, h })
+        link.style.setProperty('--delay', `${delay}ms`)
+      } else link.style.setProperty('--delay', '0ms')
+      link.classList.toggle('is-away', !here)
+      link.tabIndex = index === current ? 0 : -1
+    })
     stage.style.height = `${height}px`
     tiles.dataset.mode = mode
     tiles.inert = mode === 'home'
+    caption.setAttribute('aria-live', name === 'wall' ? 'off' : 'polite')
     caption.textContent = captions[name]()
     if (seated) renderPeople()
-    if (focusedLabel) marks[current].link.focus({ preventScroll: true })
+    if (focusedLabel) marks[current]?.link.focus({ preventScroll: true })
     move(targets, quick ? { duration: 0 } : name === 'connections' ? { duration: 1700, stagger: 10 } : {})
     rest()
   }
@@ -849,7 +909,6 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
   // The question. Until someone types, it moves through the topics these bills cover.
 
   let turn = 0
-  let playing = !calm.matches
   let overStage = false
   let timer
 
@@ -863,12 +922,17 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
   }
 
   function ready(indexes, tint) {
+    const same = view === 'wall' && indexes.length === asked.length && indexes.every(index => asked.includes(index))
     asked = indexes
     askedColor = tint
     hero.style.setProperty('--tint', tint)
     answer.textContent = indexes.length ? `See ${billCount(indexes.length)}` : 'No matching bills'
     answer.disabled = !indexes.length
-    if (card.hidden) rest()
+    if (view === 'wall' && !same) show('wall')
+    else {
+      if (view === 'wall') caption.textContent = captions.wall()
+      if (card.hidden) rest()
+    }
   }
 
   function prompt() {
@@ -879,20 +943,21 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
   }
 
   const held = () => overStage || [answer, question].includes(document.activeElement) || answer.matches(':hover, :active')
+    || pinned !== undefined || tiles.contains(document.activeElement)
 
   function next() {
     clearTimeout(timer)
-    if (!playing) return
+    if (calm.matches) return
     timer = setTimeout(async () => {
       if (!held() && !document.hidden && !question.value && hero.getBoundingClientRect().bottom > 0) {
         await question.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-.18em)' }], { duration: 220, easing: 'ease-in' }).finished
-        if (question.value || !playing || held()) return next()
+        if (question.value || held()) return next()
         turn = (turn + 1) % prompts.length
         prompt()
         question.animate([{ opacity: 0, transform: 'translateY(.22em)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' })
       }
       next()
-    }, 3000)
+    }, 4200)
   }
 
   function sync(text) {
@@ -906,16 +971,6 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     ready(bills.flatMap((bill, index) => found.has(bill) ? [index] : []), blue)
   }
 
-  function renderPause() {
-    pause.setAttribute('aria-label', playing ? 'Pause the changing topics' : 'Play the changing topics')
-    pause.classList.toggle('is-paused', !playing)
-  }
-
-  pause.addEventListener('click', () => {
-    playing = !playing
-    renderPause()
-    next()
-  })
   byId('ask-own').addEventListener('click', () => question.select())
   question.addEventListener('input', () => setQuery(question.value))
   ask.addEventListener('submit', event => {
@@ -936,19 +991,10 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
   })
 
   const moved = bills.filter(bill => bill.row.dataset.stage !== stages[0]).length
-  byId('hero-count').textContent = `${billCount(bills.length)} filed for 2027–28. ${moved ? `${moved} ${moved === 1 ? 'has' : 'have'}` : 'None has'} left committee.`
+  byId('hero-count').textContent = `${bills.length} AI-related bills filed for 2027–28. ${moved ? `${moved} ${moved === 1 ? 'has' : 'have'}` : 'None has'} left committee.`
 
   prompt()
-  renderPause()
-  if (location.search || location.hash || calm.matches) show('wall', { quick: true })
-  else {
-    const { targets } = wall(stage.clientWidth)
-    marks.forEach((mark, index) => {
-      Object.assign(mark, targets[index], { x: stage.clientWidth / 2 + (index % 5 - 2) * 3, y: 130 - (index % 7) * 2 })
-      place(mark)
-    })
-    show('wall')
-  }
+  show('wall', { quick: calm.matches })
   next()
   return { sync }
 }

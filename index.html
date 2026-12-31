@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>South Carolina AI Bill Tracker</title>
-<meta name="description" content="48 bills on AI, data centers and surveillance tech are filed for the 2027–28 session. None has made it out of committee yet.">
+<meta name="description" content="39 AI-related bills are filed for the 2027–28 session, from chatbots and deepfakes to data centers. None has made it out of committee yet.">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="South Carolina AI Bill Tracker">
 <meta property="og:title" content="What is South Carolina doing about AI?">
-<meta property="og:description" content="Every South Carolina bill on AI, data centers and license plate readers, explained in plain English.">
+<meta property="og:description" content="South Carolina’s AI-related bills, from chatbots and deepfakes to data centers, explained in plain English.">
 <meta property="og:url" content="https://nathanpljohnson.github.io/sc-ai-bill-tracker/">
 <meta property="og:image" content="https://nathanpljohnson.github.io/sc-ai-bill-tracker/assets/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=audit-1">
+<link rel="stylesheet" href="style.css?v=topics-3">
 <noscript><style>#hero, .site-nav a[href="#referrals-title"] { display: none; }</style></noscript>
 </head>
 <body class="atlas-home">
@@ -35,11 +35,10 @@
       <div class="ask-actions">
         <button type="submit" id="ask-answer" class="ask-answer"></button>
         <button type="button" id="ask-own" class="ask-own">Ask about something else</button>
-        <button type="button" id="ask-pause" class="ask-pause"></button>
       </div>
     </form>
     <div class="segments" id="hero-views" role="group" aria-label="Arrange the bills">
-      <button type="button" data-view="wall">All bills</button>
+      <button type="button" data-view="wall">Bills</button>
       <button type="button" data-view="connections">Connections</button>
       <button type="button" data-view="groups">Groups</button>
       <button type="button" data-view="chamber">Chamber</button>
@@ -54,7 +53,7 @@
   <div class="hero-body">
     <div class="hero-stage" id="hero-stage">
       <svg class="hero-drawing" id="hero-drawing" aria-hidden="true"></svg>
-      <div class="hero-tiles" id="hero-tiles" role="group" aria-label="All bills. Use the arrow keys to move between them."></div>
+      <div class="hero-tiles" id="hero-tiles" role="group" aria-label="Bills. Use the arrow keys to move between them."></div>
       <div class="hero-labels" id="hero-labels"></div>
       <div class="hero-card" id="hero-card" hidden></div>
     </div>
@@ -78,10 +77,10 @@
   <li><a href="#topic-5">Schools</a></li>
   <li><a href="#topic-6">Deepfakes &amp; identity</a></li>
   <li><a href="#topic-7">Government use &amp; rights</a></li>
-  <li><a href="#topic-8">Driverless vehicles</a></li>
-  <li><a href="#topic-9">Data centers</a></li>
-  <li><a href="#topic-10">License plate readers</a></li>
-  <li><a href="#topic-11">Other bills that mention AI</a></li>
+  <li><a href="#topic-8">AI &amp; driverless vehicles</a></li>
+  <li><a href="#topic-9">AI &amp; data centers</a></li>
+  <li><a href="#topic-10">AI &amp; license plate readers</a></li>
+  <li><a href="#topic-11">Other bills with an AI clause</a></li>
   </ul>
 </nav>
 <div class="finder" id="bill-finder" hidden>
@@ -406,12 +405,12 @@
 </ul>
 </section>
 <section class="bill-group" aria-labelledby="topic-8">
-  <h3 id="topic-8">Driverless vehicles <span class="group-count">1 bill</span></h3>
+  <h3 id="topic-8">AI &amp; driverless vehicles <span class="group-count">1 bill</span></h3>
 <ul class="bills bill-grid" role="list">
-<li class="bill" data-topic="Autonomous vehicles" data-committee="Senate Transportation" data-chamber="Senate" data-stage="In committee" data-q="allow fully driverless passenger vehicles commercial operators would need dmv authorization, $1 million in insurance, and a plan for emergency responders. robotaxi apps would follow rules similar to ride-hailing services. matthew w. &quot;matt&quot; leber s.207 s207 autonomous vehicle safety &amp; innovation act makes fully driverless passenger vehicles legal, up to 10,000 pounds and 8 passengers. commercial operators need authorization from the dmv, $1m in insurance and a plan for emergency responders. robotaxi apps are regulated like uber and lyft. cities and counties can&#x27;t require their own permits. commercial services can&#x27;t knowingly carry a child under 12 without someone 18 or older. tickets go to the operator or owner as civil fines, with no license points. vehicles that haul freight are not covered. recordings of passengers can&#x27;t be used for unrelated ai training without separate consent. it takes effect 1 year after signing, though agencies can start writing rules right away. leber transportation autonomous vehicles senator leber senate transportation referred to committee">
+<li class="bill" data-topic="Autonomous vehicles" data-committee="Senate Transportation" data-chamber="Senate" data-stage="In committee" data-q="allow fully driverless passenger vehicles commercial operators would need dmv authorization, $1 million in insurance, and a plan for emergency responders. recordings of riders could not train unrelated ai without their consent. matthew w. &quot;matt&quot; leber s.207 s207 autonomous vehicle safety &amp; innovation act makes fully driverless passenger vehicles legal, up to 10,000 pounds and 8 passengers. commercial operators need authorization from the dmv, $1m in insurance and a plan for emergency responders. robotaxi apps are regulated like uber and lyft. cities and counties can&#x27;t require their own permits. commercial services can&#x27;t knowingly carry a child under 12 without someone 18 or older. tickets go to the operator or owner as civil fines, with no license points. vehicles that haul freight are not covered. recordings of passengers can&#x27;t be used for unrelated ai training without separate consent. it takes effect 1 year after signing, though agencies can start writing rules right away. leber transportation autonomous vehicles senator leber senate transportation referred to committee">
       <div class="bill-intro">
         <h4><a href="bills/S207.html"><span class="num">S.207</span> Allow fully driverless passenger vehicles</a></h4>
-        <p class="bill-preview">Commercial operators would need DMV authorization, $1 million in insurance, and a plan for emergency responders. Robotaxi apps would follow rules similar to ride-hailing services.</p>
+        <p class="bill-preview">Commercial operators would need DMV authorization, $1 million in insurance, and a plan for emergency responders. Recordings of riders could not train unrelated AI without their consent.</p>
       </div>
       <dl class="bill-facts">
         <div><dt>Introduced by</dt><dd>Senator Matthew W. "Matt" Leber</dd></div>
@@ -422,7 +421,7 @@
 </ul>
 </section>
 <section class="bill-group" aria-labelledby="topic-9">
-  <h3 id="topic-9">Data centers <span class="group-count">12 bills</span></h3>
+  <h3 id="topic-9">AI &amp; data centers <span class="group-count">12 bills</span></h3>
 <section class="bill-subgroup" aria-labelledby="data-centers-1"><h4 id="data-centers-1">Pauses on new approvals</h4>
 <ul class="bills bill-grid" role="list">
 <li class="bill" data-topic="Data centers" data-committee="House Ways and Means" data-chamber="House" data-stage="In committee" data-q="pause approvals for new data centers until 2029 state and local governments could not give final approval to permits or incentives for new data centers before january 1, 2029. steven wayne long h.3316 h3316 data center moratorium to 2029 until jan 1, 2029, neither the state nor local governments could give final approval to permits or incentives for new data centers. it applies to data centers of 1 megawatt (mw) or more. it covers every kind of final approval, including building permits and site plans. reviews and hearings can continue. projects already in the works get no exception. long ways and means data centers rep. long house ways and means referred to committee">
@@ -566,22 +565,11 @@
 </ul></section>
 </section>
 <section class="bill-group" aria-labelledby="topic-10">
-  <h3 id="topic-10">License plate readers <span class="group-count">7 bills</span></h3>
+  <h3 id="topic-10">AI &amp; license plate readers <span class="group-count">1 bill</span></h3>
 <ul class="bills bill-grid" role="list">
-<li class="bill" data-topic="License plate readers" data-committee="House Judiciary" data-chamber="House" data-stage="In committee" data-q="limit police plate-reader searches and data retention police could use readers for listed purposes such as stolen vehicles and missing people. unmatched data would be deleted within 72 hours, and searches of stored data would generally require a warrant. adam l. duncan h.3680 h3680 license plate reader rules police may use license plate readers only for listed purposes, such as finding stolen cars, wanted or missing people, and vehicles tied to specific crimes. data that matches nothing must be deleted within 72 hours, and searching stored data takes a warrant except in emergencies. agencies must register their readers with the state law enforcement division (sled), be audited and report each year. a match alone doesn&#x27;t justify a stop. when reasonably practicable, officers must first check the plate by eye and confirm the match in a database. cameras can&#x27;t be set up to capture the people inside, and facial recognition would need a separate act of the legislature. contract terms that let vendors resell the data are void. the deletion rule gives two different times: &quot;seventy-two hours&quot; in one line and &quot;the three-minute period&quot; in the next. private plate readers for business, parking, tolls, access control or security stay legal, as long as they aren&#x27;t run for police and the data isn&#x27;t given to government to get around the bill. duncan judiciary license plate readers rep. duncan house judiciary referred to committee">
+<li class="bill" data-topic="License plate readers" data-committee="House Judiciary" data-chamber="House" data-stage="In committee" data-q="ban government use of license plate readers, including ai systems government agencies could not use their own readers, except to collect tolls, or access private networks and data. existing government systems would have to shut down and destroy their data within 90 days. john gregory &quot;jay&quot; kilmartin h.3739 h3739 protection from mass surveillance act bans government use of license plate readers, including ai-based ones, and bars government from using private plate reader networks or their data. existing systems must be shut off and all their data destroyed within 90 days. toll collection is the one exception. it has no exception for stolen cars or amber alerts. plate reader data collected in violation of the bill can&#x27;t be used in court. neither can evidence that came from it, unless the government proves it had an independent lawful source. people can sue for actual damages or at least $5,000 per violation, and the government gives up its usual immunity from these lawsuits. toll systems are allowed only if they can&#x27;t join a plate reader network, keep data no longer than needed for payment, and share it with investigators only under a warrant. kilmartin judiciary license plate readers rep. kilmartin house judiciary referred to committee">
       <div class="bill-intro">
-        <h4><a href="bills/H3680.html"><span class="num">H.3680</span> Limit police plate-reader searches and data retention</a></h4>
-        <p class="bill-preview">Police could use readers for listed purposes such as stolen vehicles and missing people. Unmatched data would be deleted within 72 hours, and searches of stored data would generally require a warrant.</p>
-      </div>
-      <dl class="bill-facts">
-        <div><dt>Introduced by</dt><dd>Rep. Adam L. Duncan</dd></div>
-        <div><dt>Current committee</dt><dd>House Judiciary</dd></div>
-        <div><dt>Latest action</dt><dd>Referred to committee <time datetime="2026-12-17">Dec 17, 2026</time></dd></div>
-      </dl>
-    </li>
-<li class="bill" data-topic="License plate readers" data-committee="House Judiciary" data-chamber="House" data-stage="In committee" data-q="ban government use of license plate readers government agencies could not use their own readers, except to collect tolls, or access private networks and data. existing government systems would have to shut down and destroy their data within 90 days. john gregory &quot;jay&quot; kilmartin h.3739 h3739 protection from mass surveillance act bans government use of license plate readers, including ai-based ones, and bars government from using private plate reader networks or their data. existing systems must be shut off and all their data destroyed within 90 days. toll collection is the one exception. it has no exception for stolen cars or amber alerts. plate reader data collected in violation of the bill can&#x27;t be used in court. neither can evidence that came from it, unless the government proves it had an independent lawful source. people can sue for actual damages or at least $5,000 per violation, and the government gives up its usual immunity from these lawsuits. toll systems are allowed only if they can&#x27;t join a plate reader network, keep data no longer than needed for payment, and share it with investigators only under a warrant. kilmartin judiciary license plate readers rep. kilmartin house judiciary referred to committee">
-      <div class="bill-intro">
-        <h4><a href="bills/H3739.html"><span class="num">H.3739</span> Ban government use of license plate readers</a></h4>
+        <h4><a href="bills/H3739.html"><span class="num">H.3739</span> Ban government use of license plate readers, including AI systems</a></h4>
         <p class="bill-preview">Government agencies could not use their own readers, except to collect tolls, or access private networks and data. Existing government systems would have to shut down and destroy their data within 90 days.</p>
       </div>
       <dl class="bill-facts">
@@ -590,70 +578,15 @@
         <div><dt>Latest action</dt><dd>Referred to committee <time datetime="2026-12-17">Dec 17, 2026</time></dd></div>
       </dl>
     </li>
-<li class="bill" data-topic="License plate readers" data-committee="House Judiciary" data-chamber="House" data-stage="In committee" data-q="allow police plate readers under written policies police could use readers for legitimate law enforcement purposes under a written policy. data could be kept for up to 30 days, or longer for active cases. chris wooten h.3767 h3767 license plate reader rules &amp; training police could use license plate readers for &quot;any legitimate law enforcement or criminal justice purpose&quot; as long as they have a written policy. data can be kept for up to 30 days, or longer if it is tied to an active case. private use is allowed for parking, secured areas and deterring crime. misusing criminal justice data becomes a new crime. private plate readers are allowed for deterring crime &quot;in coordination with law enforcement.&quot; that could include camera networks run by neighborhoods and stores. the four safeguards for vendors are joined by &quot;or,&quot; so as written a vendor has to meet only one. the department of transportation must set up permits for government cameras along state highways other than interstates. misusing data carries up to 2 years in prison, or 5 in cases such as doing it for profit or to stalk someone. both are misdemeanors. wooten judiciary license plate readers rep. wooten house judiciary referred to committee">
-      <div class="bill-intro">
-        <h4><a href="bills/H3767.html"><span class="num">H.3767</span> Allow police plate readers under written policies</a></h4>
-        <p class="bill-preview">Police could use readers for legitimate law enforcement purposes under a written policy. Data could be kept for up to 30 days, or longer for active cases.</p>
-      </div>
-      <dl class="bill-facts">
-        <div><dt>Introduced by</dt><dd>Rep. Chris Wooten</dd></div>
-        <div><dt>Current committee</dt><dd>House Judiciary</dd></div>
-        <div><dt>Latest action</dt><dd>Referred to committee <time datetime="2026-12-17">Dec 17, 2026</time></dd></div>
-      </dl>
-    </li>
-<li class="bill" data-topic="License plate readers" data-committee="House Judiciary" data-chamber="House" data-stage="In committee" data-q="require monthly audits of police plate readers agencies would have to audit every plate-reader search every 30 days and report to the state. unmatched data would be deleted within 30 days, and tracing someone’s past movements would generally take a warrant. shannon n. deloach h.3525 h3525 plate reader accountability &amp; privacy act police agencies that use license plate readers must audit every search at least once every 30 days and send the results to the state law enforcement division (sled). data not tied to an investigation or alert must be deleted within 30 days. searching old data to retrace a person&#x27;s movements takes a warrant, with the usual exceptions. alerts for stolen vehicles and missing persons don&#x27;t need a warrant. each camera needs a written public safety assessment before it goes up. agencies would have 180 days to review existing cameras and move or shut off any that don&#x27;t comply. agencies can&#x27;t give nationwide or interstate surveillance networks unrestricted access to their data. unauthorized searches carry up to 1 year in jail. using the data to stalk, threaten or retaliate against someone is a felony with up to 5 years in prison. every agency must publish a free yearly report with its number of cameras, searches and confirmed misuses. deloach judiciary license plate readers rep. deloach house judiciary referred to committee">
-      <div class="bill-intro">
-        <h4><a href="bills/H3525.html"><span class="num">H.3525</span> Require monthly audits of police plate readers</a></h4>
-        <p class="bill-preview">Agencies would have to audit every plate-reader search every 30 days and report to the state. Unmatched data would be deleted within 30 days, and tracing someone’s past movements would generally take a warrant.</p>
-      </div>
-      <dl class="bill-facts">
-        <div><dt>Introduced by</dt><dd>Rep. Shannon N. DeLoach</dd></div>
-        <div><dt>Current committee</dt><dd>House Judiciary</dd></div>
-        <div><dt>Latest action</dt><dd>Referred to committee <time datetime="2026-12-10">Dec 10, 2026</time></dd></div>
-      </dl>
-    </li>
-<li class="bill" data-topic="License plate readers" data-committee="House Judiciary" data-chamber="House" data-stage="In committee" data-q="allow plate readers for listed uses with a 90-day data limit plate readers would be illegal except for police work, parking, secured areas, tolls, traffic, and deterring crime. police could keep data for up to 90 days, or longer for active investigations. joseph s. &quot;joe&quot; white h.3683 h3683 license plate reader rules &amp; road cameras makes license plate readers illegal except for listed uses: police work, parking, secured areas, tolls and traffic, and deterring crime in coordination with law enforcement. police need a public written policy and can keep data for up to 90 days, or longer for an ongoing investigation. before a traffic stop, someone must check by eye that the plate matches the alert. it doesn&#x27;t require a warrant to search stored data. each search needs a documented law enforcement purpose. the penalties conflict. misusing police plate data is a misdemeanor with up to 2 years in prison, but a later line makes any violation of the section a felony with up to 5 years. the ban on selling data covers government agencies. it doesn&#x27;t mention private companies. the department of transportation must set up permits for government cameras along state highways other than interstates. white judiciary license plate readers rep. white house judiciary referred to committee">
-      <div class="bill-intro">
-        <h4><a href="bills/H3683.html"><span class="num">H.3683</span> Allow plate readers for listed uses with a 90-day data limit</a></h4>
-        <p class="bill-preview">Plate readers would be illegal except for police work, parking, secured areas, tolls, traffic, and deterring crime. Police could keep data for up to 90 days, or longer for active investigations.</p>
-      </div>
-      <dl class="bill-facts">
-        <div><dt>Introduced by</dt><dd>Rep. Joseph S. "Joe" White</dd></div>
-        <div><dt>Current committee</dt><dd>House Judiciary</dd></div>
-        <div><dt>Latest action</dt><dd>Referred to committee <time datetime="2026-12-17">Dec 17, 2026</time></dd></div>
-      </dl>
-    </li>
-<li class="bill" data-topic="License plate readers" data-committee="House Judiciary" data-chamber="House" data-stage="In committee" data-q="restrict plate readers to specific uses readers would be allowed for defined uses such as police database checks, parking, secured areas, and commercial vehicle screening. data retention would be limited to 90 days. j. todd rutherford h.3490 h3490 license plate reader limits makes license plate readers illegal except for police database checks, parking, secured areas and commercial-vehicle screening. data can be kept for up to 90 days. violations are misdemeanors with up to 1 year in jail. it covers private individuals and companies too, which could include neighborhood camera networks. parking facilities and gated &quot;secured areas&quot; are allowed. subsection (d) says a system used under this law &quot;must be installed at an entrance ramp at a weigh station facility.&quot; it makes no exception for the police, parking and secured-area uses allowed just above it. rutherford judiciary license plate readers rep. rutherford house judiciary referred to committee">
-      <div class="bill-intro">
-        <h4><a href="bills/H3490.html"><span class="num">H.3490</span> Restrict plate readers to specific uses</a></h4>
-        <p class="bill-preview">Readers would be allowed for defined uses such as police database checks, parking, secured areas, and commercial vehicle screening. Data retention would be limited to 90 days.</p>
-      </div>
-      <dl class="bill-facts">
-        <div><dt>Introduced by</dt><dd>Rep. J. Todd Rutherford</dd></div>
-        <div><dt>Current committee</dt><dd>House Judiciary</dd></div>
-        <div><dt>Latest action</dt><dd>Referred to committee <time datetime="2026-12-10">Dec 10, 2026</time></dd></div>
-      </dl>
-    </li>
-<li class="bill" data-topic="License plate readers" data-committee="House Judiciary" data-chamber="House" data-stage="In committee" data-q="block marlboro county sheriff spending on plate readers the marlboro county sheriff’s office could not spend its 2026 state funds on flock cameras or any other license plate reader system. jason luck h.3138 h3138 no flock cameras (marlboro co.) the marlboro county sheriff&#x27;s office couldn&#x27;t spend the money it was given in a 2026 state law (act 261) on flock license plate cameras or any other plate reader system. the ban covers fiscal year 2026–27 and any later year the same money is carried into. luck judiciary license plate readers rep. luck house judiciary referred to committee">
-      <div class="bill-intro">
-        <h4><a href="bills/H3138.html"><span class="num">H.3138</span> Block Marlboro County sheriff spending on plate readers</a></h4>
-        <p class="bill-preview">The Marlboro County Sheriff’s Office could not spend its 2026 state funds on Flock cameras or any other license plate reader system.</p>
-      </div>
-      <dl class="bill-facts">
-        <div><dt>Introduced by</dt><dd>Rep. Jason Luck</dd></div>
-        <div><dt>Current committee</dt><dd>House Judiciary</dd></div>
-        <div><dt>Latest action</dt><dd>Referred to committee <time datetime="2026-12-10">Dec 10, 2026</time></dd></div>
-      </dl>
-    </li>
 </ul>
 </section>
 <section class="bill-group" aria-labelledby="topic-11">
-  <h3 id="topic-11">Other bills that mention AI <span class="group-count">6 bills</span></h3>
+  <h3 id="topic-11">Other bills with an AI clause <span class="group-count">3 bills</span></h3>
 <ul class="bills bill-grid" role="list">
-<li class="bill" data-topic="Other bills that mention AI" data-committee="Senate Banking and Insurance" data-chamber="Senate" data-stage="In committee" data-q="ban credit scores from setting auto and home insurance prices insurers could not use credit information to price auto or homeowners coverage starting in 2028. home insurers also could not use it to deny, cancel, or refuse to renew coverage. ronnie a. sabb s.108 s108 fair insurance rating act insurers couldn&#x27;t use credit scores or credit information to set auto and homeowners insurance prices and tiers, starting jan 1, 2028. for homeowners, they also couldn&#x27;t use credit to deny, cancel or refuse to renew a policy. where ai comes in: insurers can&#x27;t get around the ban with a &quot;predictive model, or automated decision-making process.&quot; having little or no credit history can&#x27;t count against you either. tiers based on credit end at the first renewal after jan 1, 2028. the auto rules cover pricing only, so they don&#x27;t expressly stop an insurer from denying auto coverage because of credit. sabb banking and insurance other bills that mention ai senator sabb senate banking and insurance referred to committee">
+<li class="bill" data-topic="Other bills that mention AI" data-committee="Senate Banking and Insurance" data-chamber="Senate" data-stage="In committee" data-q="ban credit scores from setting auto and home insurance prices insurers could not use credit information to price auto or homeowners coverage starting in 2028. they could not get around the ban with predictive models or automated decisions. ronnie a. sabb s.108 s108 fair insurance rating act insurers couldn&#x27;t use credit scores or credit information to set auto and homeowners insurance prices and tiers, starting jan 1, 2028. for homeowners, they also couldn&#x27;t use credit to deny, cancel or refuse to renew a policy. where ai comes in: insurers can&#x27;t get around the ban with a &quot;predictive model, or automated decision-making process.&quot; having little or no credit history can&#x27;t count against you either. tiers based on credit end at the first renewal after jan 1, 2028. the auto rules cover pricing only, so they don&#x27;t expressly stop an insurer from denying auto coverage because of credit. sabb banking and insurance other bills that mention ai senator sabb senate banking and insurance referred to committee">
       <div class="bill-intro">
         <h4><a href="bills/S108.html"><span class="num">S.108</span> Ban credit scores from setting auto and home insurance prices</a></h4>
-        <p class="bill-preview">Insurers could not use credit information to price auto or homeowners coverage starting in 2028. Home insurers also could not use it to deny, cancel, or refuse to renew coverage.</p>
+        <p class="bill-preview">Insurers could not use credit information to price auto or homeowners coverage starting in 2028. They could not get around the ban with predictive models or automated decisions.</p>
       </div>
       <dl class="bill-facts">
         <div><dt>Introduced by</dt><dd>Senator Ronnie A. Sabb</dd></div>
@@ -661,10 +594,10 @@
         <div><dt>Latest action</dt><dd>Referred to committee <time datetime="2026-12-15">Dec 15, 2026</time></dd></div>
       </dl>
     </li>
-<li class="bill" data-topic="Other bills that mention AI" data-committee="Senate Labor, Commerce and Industry" data-chamber="Senate" data-stage="In committee" data-q="require social media platforms to screen advertisers platforms would have to assess every advertiser for risk. finance, gambling, and government-service advertisers would also need identity and license checks. matthew w. &quot;matt&quot; leber s.206 s206 platform trust &amp; fraud social media platforms must check every advertiser for risk. advertisers in finance, gambling and government services also need a license check and an identity check that meets federal (nist) standards. platforms must certify that at least 95% of the ad views they deliver in the state come from &quot;certified advertisers.&quot; where ai comes in: platforms must run systems designed to catch forgeries and deepfakes when they verify advertisers. only the attorney general can enforce it, and platforms get 90 days to fix problems. a &quot;systemic failure&quot; costs $2,500 per account. &quot;certified advertiser&quot; is never defined, though the 95% rule depends on it. every ad must link to the advertiser&#x27;s identity and country. leber labor, commerce and industry other bills that mention ai senator leber senate labor, commerce and industry referred to committee">
+<li class="bill" data-topic="Other bills that mention AI" data-committee="Senate Labor, Commerce and Industry" data-chamber="Senate" data-stage="In committee" data-q="require social media platforms to screen advertisers platforms would have to assess every advertiser for risk. their systems would have to be designed to catch forgeries and deepfakes. matthew w. &quot;matt&quot; leber s.206 s206 platform trust &amp; fraud social media platforms must check every advertiser for risk. advertisers in finance, gambling and government services also need a license check and an identity check that meets federal (nist) standards. platforms must certify that at least 95% of the ad views they deliver in the state come from &quot;certified advertisers.&quot; where ai comes in: platforms must run systems designed to catch forgeries and deepfakes when they verify advertisers. only the attorney general can enforce it, and platforms get 90 days to fix problems. a &quot;systemic failure&quot; costs $2,500 per account. &quot;certified advertiser&quot; is never defined, though the 95% rule depends on it. every ad must link to the advertiser&#x27;s identity and country. leber labor, commerce and industry other bills that mention ai senator leber senate labor, commerce and industry referred to committee">
       <div class="bill-intro">
         <h4><a href="bills/S206.html"><span class="num">S.206</span> Require social media platforms to screen advertisers</a></h4>
-        <p class="bill-preview">Platforms would have to assess every advertiser for risk. Finance, gambling, and government-service advertisers would also need identity and license checks.</p>
+        <p class="bill-preview">Platforms would have to assess every advertiser for risk. Their systems would have to be designed to catch forgeries and deepfakes.</p>
       </div>
       <dl class="bill-facts">
         <div><dt>Introduced by</dt><dd>Senator Matthew W. "Matt" Leber</dd></div>
@@ -672,35 +605,6 @@
         <div><dt>Latest action</dt><dd>Referred to committee <time datetime="2026-12-15">Dec 15, 2026</time></dd></div>
       </dl>
     </li>
-<li class="companion-set">
-  <p class="companion-label">House and Senate companion bills · Same text</p>
-  <div class="companion-proposal">
-    <h4>Limit how large online services profile children</h4>
-    <p class="bill-preview">Services likely to be used by minors would have to assess how they handle children’s data. They generally could not profile kids by default or use designs that undermine kids’ choices to collect more data.</p>
-  </div>
-  <ul class="bill-grid" role="list">
-<li class="bill" data-topic="Other bills that mention AI" data-committee="House Judiciary" data-chamber="House" data-stage="In committee" data-q="limit how large online services profile children services likely to be used by minors would have to assess how they handle children’s data. they generally could not profile kids by default or use designs that undermine kids’ choices to collect more data. brandon e. guffey h.3640 h3640 age-appropriate design code act larger online services likely to be used by anyone under 18 must study how they handle young people&#x27;s data. with limited exceptions, they can&#x27;t profile kids by default. they also can&#x27;t use designs that undermine kids&#x27; choices (&quot;dark patterns&quot;) to collect extra data or weaken their privacy. it is modeled on a california law. south carolina already has a similar law: h.3431 (act 96) was signed feb 5, 2026, and the tech industry group netchoice is challenging it in federal court. this bill doesn&#x27;t mention it. every for-profit company that handles kids&#x27; data must act in the &quot;best interests of children.&quot; the other rules apply to companies with over $25m in revenue, data on 50,000 consumers, or half their revenue from selling data. companies must give their studies to the attorney general within 5 business days of a request. fines are up to $2,500 (negligent) or $7,500 (intentional) for each child affected. companies that did their studies get 90 days to fix problems first. parts of california&#x27;s law are blocked in federal court. in march 2026, the ninth circuit appeals court kept the block on its data-use and dark-pattern rules but lifted it on others (netchoice v. bonta). guffey judiciary other bills that mention ai rep. guffey house judiciary referred to committee">
-      <div class="bill-intro">
-        <h5><a href="bills/H3640.html">House version · H.3640</a></h5>
-      </div>
-      <dl class="bill-facts">
-        <div><dt>Introduced by</dt><dd>Rep. Brandon E. Guffey</dd></div>
-        <div><dt>Current committee</dt><dd>House Judiciary</dd></div>
-        <div><dt>Latest action</dt><dd>Referred to committee <time datetime="2026-12-10">Dec 10, 2026</time></dd></div>
-      </dl>
-    </li>
-<li class="bill" data-topic="Other bills that mention AI" data-committee="Senate Labor, Commerce and Industry" data-chamber="Senate" data-stage="In committee" data-q="limit how large online services profile children services likely to be used by minors would have to assess how they handle children’s data. they generally could not profile kids by default or use designs that undermine kids’ choices to collect more data. matthew w. &quot;matt&quot; leber s.204 s204 age-appropriate design code act the senate version of h.3640, with the same text apart from section numbers. see h.3640. leber labor, commerce and industry other bills that mention ai senator leber senate labor, commerce and industry referred to committee">
-      <div class="bill-intro">
-        <h5><a href="bills/S204.html">Senate version · S.204</a></h5>
-      </div>
-      <dl class="bill-facts">
-        <div><dt>Introduced by</dt><dd>Senator Matthew W. "Matt" Leber</dd></div>
-        <div><dt>Current committee</dt><dd>Senate Labor, Commerce and Industry</dd></div>
-        <div><dt>Latest action</dt><dd>Referred to committee <time datetime="2026-12-15">Dec 15, 2026</time></dd></div>
-      </dl>
-    </li>
-  </ul>
-</li>
 <li class="bill" data-topic="Other bills that mention AI" data-committee="House Judiciary" data-chamber="House" data-stage="In committee" data-q="create expert advisory councils for the legislature six councils would advise lawmakers, including one covering agriculture, commerce, technology, and ai. jumelle t brooks h.3645 h3645 legislative advisory councils creates six expert councils to advise the legislature, including one that covers agriculture, commerce, technology and ai. a committee chair can ask for a written study of a bill&#x27;s effects, due within 21 days. members need an advanced degree, a professional license or 7 years&#x27; experience, and can&#x27;t have a direct financial conflict of interest. j. t. brooks judiciary other bills that mention ai rep. j.t. brooks house judiciary referred to committee">
       <div class="bill-intro">
         <h4><a href="bills/H3645.html"><span class="num">H.3645</span> Create expert advisory councils for the legislature</a></h4>
@@ -712,30 +616,19 @@
         <div><dt>Latest action</dt><dd>Referred to committee <time datetime="2026-12-10">Dec 10, 2026</time></dd></div>
       </dl>
     </li>
-<li class="bill" data-topic="Other bills that mention AI" data-committee="House Judiciary" data-chamber="House" data-stage="In committee" data-q="change the legal test for material harmful to minors libraries and museums would lose their existing legal defense. schools and some other institutions would keep it only for sex education or human biology classes that parents approve. april cromer h.3177 h3177 protection of minors from pornography and obscenities act rewrites the legal test for material that is &quot;harmful to minors.&quot; museums and libraries would lose the legal defense they have now. schools, churches, clinics and government agencies would keep it only for sex-ed or human biology classes that a parent approved in writing. it changes how a work&#x27;s value is judged. &quot;taken as a whole&quot; becomes &quot;any portion,&quot; and &quot;literary, artistic, political&quot; value is removed, leaving only &quot;scientific value.&quot; an exemption for material &quot;consisting entirely of written words&quot; is removed, so books can qualify. it adds &quot;profane language&quot; to the test. school and classroom libraries are also left out of the defense that schools keep. where ai comes in: the law already covers computer-generated images, and this bill keeps that. cromer judiciary other bills that mention ai rep. cromer house judiciary referred to committee">
-      <div class="bill-intro">
-        <h4><a href="bills/H3177.html"><span class="num">H.3177</span> Change the legal test for material harmful to minors</a></h4>
-        <p class="bill-preview">Libraries and museums would lose their existing legal defense. Schools and some other institutions would keep it only for sex education or human biology classes that parents approve.</p>
-      </div>
-      <dl class="bill-facts">
-        <div><dt>Introduced by</dt><dd>Rep. April Cromer</dd></div>
-        <div><dt>Current committee</dt><dd>House Judiciary</dd></div>
-        <div><dt>Latest action</dt><dd>Referred to committee <time datetime="2026-12-10">Dec 10, 2026</time></dd></div>
-      </dl>
-    </li>
 </ul>
 </section>
 </div>
 </section>
 <section class="atlas-status" aria-labelledby="session-progress"><h2 id="session-progress">Session progress</h2>
-<ol class="rail"><li><span class="stage">In committee</span><span class="n">48</span><span class="marks" aria-hidden="true"><a tabindex="-1" class="core" href="bills/S196.html" title="S.196 AI Consumer Protections Act"></a><a tabindex="-1" class="core" href="bills/H3608.html" title="H.3608 AI Accountability Program"></a><a tabindex="-1" class="core" href="bills/H3625.html" title="H.3625 Right to Compute Act"></a><a tabindex="-1" class="core" href="bills/S199.html" title="S.199 Right to Compute Act"></a><a tabindex="-1" class="core" href="bills/S66.html" title="S.66 Conversational AI Safety Act"></a><a tabindex="-1" class="core" href="bills/H3569.html" title="H.3569 Protecting Children from Chatbots Act"></a><a tabindex="-1" class="core" href="bills/H3571.html" title="H.3571 Chatbot Protection Act"></a><a tabindex="-1" class="core" href="bills/S203.html" title="S.203 Chatbot Protection Act"></a><a tabindex="-1" class="core" href="bills/S188.html" title="S.188 AI in Healthcare Regulatory Act"></a><a tabindex="-1" class="core" href="bills/S169.html" title="S.169 AI &amp; Therapy"></a><a tabindex="-1" class="core" href="bills/S190.html" title="S.190 AI in Insurance Denials"></a><a tabindex="-1" class="core" href="bills/S194.html" title="S.194 AI in Prior Authorization"></a><a tabindex="-1" class="core" href="bills/S107.html" title="S.107 Physician Review of AI Decisions"></a><a tabindex="-1" class="core" href="bills/S197.html" title="S.197 SMART Act (AI in Schools)"></a><a tabindex="-1" class="core" href="bills/H3593.html" title="H.3593 AI in Public Schools"></a><a tabindex="-1" class="core" href="bills/H3743.html" title="H.3743 Devices &amp; Gen-AI in K-2"></a><a tabindex="-1" class="core" href="bills/S200.html" title="S.200 Election Deepfakes"></a><a tabindex="-1" class="core" href="bills/H3133.html" title="H.3133 AI Voyeurism Images"></a><a tabindex="-1" class="core" href="bills/H3134.html" title="H.3134 &quot;Nudify&quot; Tool Liability"></a><a tabindex="-1" class="core" href="bills/H3636.html" title="H.3636 Likeness Property Right"></a><a tabindex="-1" class="core" href="bills/H3654.html" title="H.3654 SC Digital Bill of Rights"></a><a tabindex="-1" class="core" href="bills/H3140.html" title="H.3140 No AI Personhood"></a><a tabindex="-1" class="core" href="bills/S207.html" title="S.207 Autonomous Vehicle Safety &amp; Innovation Act"></a><a tabindex="-1" class="adjacent" href="bills/H3107.html" title="H.3107 No Data Center Incentives"></a><a tabindex="-1" class="adjacent" href="bills/H3252.html" title="H.3252 Data Center Community Protection Act"></a><a tabindex="-1" class="adjacent" href="bills/H3253.html" title="H.3253 Data Center Development Act"></a><a tabindex="-1" class="adjacent" href="bills/H3254.html" title="H.3254 Responsible Data Center Development Act"></a><a tabindex="-1" class="adjacent" href="bills/H3255.html" title="H.3255 Data Center Accountability &amp; Ratepayer Protection Act"></a><a tabindex="-1" class="adjacent" href="bills/H3282.html" title="H.3282 Ratepayer Protection &amp; Large Load Act"></a><a tabindex="-1" class="adjacent" href="bills/H3316.html" title="H.3316 Data Center Moratorium to 2029"></a><a tabindex="-1" class="adjacent" href="bills/H3688.html" title="H.3688 Large Data Center Pause"></a><a tabindex="-1" class="adjacent" href="bills/H3693.html" title="H.3693 Data Center Accountability Act"></a><a tabindex="-1" class="adjacent" href="bills/H3742.html" title="H.3742 Data Center Certification"></a><a tabindex="-1" class="adjacent" href="bills/S61.html" title="S.61 Data Center Accountability &amp; Development Act"></a><a tabindex="-1" class="adjacent" href="bills/S110.html" title="S.110 Data Center Biomass Mandate"></a><a tabindex="-1" class="adjacent" href="bills/H3680.html" title="H.3680 License Plate Reader Rules"></a><a tabindex="-1" class="adjacent" href="bills/H3739.html" title="H.3739 Protection from Mass Surveillance Act"></a><a tabindex="-1" class="adjacent" href="bills/H3767.html" title="H.3767 License Plate Reader Rules &amp; Training"></a><a tabindex="-1" class="adjacent" href="bills/H3525.html" title="H.3525 Plate Reader Accountability &amp; Privacy Act"></a><a tabindex="-1" class="adjacent" href="bills/H3683.html" title="H.3683 License Plate Reader Rules &amp; Road Cameras"></a><a tabindex="-1" class="adjacent" href="bills/H3490.html" title="H.3490 License Plate Reader Limits"></a><a tabindex="-1" class="adjacent" href="bills/H3138.html" title="H.3138 No Flock Cameras (Marlboro Co.)"></a><a tabindex="-1" class="minor" href="bills/S108.html" title="S.108 Fair Insurance Rating Act"></a><a tabindex="-1" class="minor" href="bills/S206.html" title="S.206 Platform Trust &amp; Fraud"></a><a tabindex="-1" class="minor" href="bills/H3640.html" title="H.3640 Age-Appropriate Design Code Act"></a><a tabindex="-1" class="minor" href="bills/S204.html" title="S.204 Age-Appropriate Design Code Act"></a><a tabindex="-1" class="minor" href="bills/H3645.html" title="H.3645 Legislative Advisory Councils"></a><a tabindex="-1" class="minor" href="bills/H3177.html" title="H.3177 Protection of Minors from Pornography and Obscenities Act"></a></span></li><li><span class="stage">Cleared committee</span><span class="n">0</span><span class="marks" aria-hidden="true"></span></li><li><span class="stage">Passed one chamber</span><span class="n">0</span><span class="marks" aria-hidden="true"></span></li><li><span class="stage">Passed both chambers</span><span class="n">0</span><span class="marks" aria-hidden="true"></span></li><li><span class="stage">Became law</span><span class="n">0</span><span class="marks" aria-hidden="true"></span></li></ol>
-<p class="legend"><span><i class="core"></i>Mainly about AI</span><span><i class="adjacent"></i>Data centers, plate readers, self-driving cars</span><span><i class="minor"></i>Other topic with an AI provision</span></p>
+<ol class="rail"><li><span class="stage">In committee</span><span class="n">39</span><span class="marks" aria-hidden="true"><a tabindex="-1" class="core" href="bills/S196.html" title="S.196 AI Consumer Protections Act"></a><a tabindex="-1" class="core" href="bills/H3608.html" title="H.3608 AI Accountability Program"></a><a tabindex="-1" class="core" href="bills/H3625.html" title="H.3625 Right to Compute Act"></a><a tabindex="-1" class="core" href="bills/S199.html" title="S.199 Right to Compute Act"></a><a tabindex="-1" class="core" href="bills/S66.html" title="S.66 Conversational AI Safety Act"></a><a tabindex="-1" class="core" href="bills/H3569.html" title="H.3569 Protecting Children from Chatbots Act"></a><a tabindex="-1" class="core" href="bills/H3571.html" title="H.3571 Chatbot Protection Act"></a><a tabindex="-1" class="core" href="bills/S203.html" title="S.203 Chatbot Protection Act"></a><a tabindex="-1" class="core" href="bills/S188.html" title="S.188 AI in Healthcare Regulatory Act"></a><a tabindex="-1" class="core" href="bills/S169.html" title="S.169 AI &amp; Therapy"></a><a tabindex="-1" class="core" href="bills/S190.html" title="S.190 AI in Insurance Denials"></a><a tabindex="-1" class="core" href="bills/S194.html" title="S.194 AI in Prior Authorization"></a><a tabindex="-1" class="core" href="bills/S107.html" title="S.107 Physician Review of AI Decisions"></a><a tabindex="-1" class="core" href="bills/S197.html" title="S.197 SMART Act (AI in Schools)"></a><a tabindex="-1" class="core" href="bills/H3593.html" title="H.3593 AI in Public Schools"></a><a tabindex="-1" class="core" href="bills/H3743.html" title="H.3743 Devices &amp; Gen-AI in K-2"></a><a tabindex="-1" class="core" href="bills/S200.html" title="S.200 Election Deepfakes"></a><a tabindex="-1" class="core" href="bills/H3133.html" title="H.3133 AI Voyeurism Images"></a><a tabindex="-1" class="core" href="bills/H3134.html" title="H.3134 &quot;Nudify&quot; Tool Liability"></a><a tabindex="-1" class="core" href="bills/H3636.html" title="H.3636 Likeness Property Right"></a><a tabindex="-1" class="core" href="bills/H3654.html" title="H.3654 SC Digital Bill of Rights"></a><a tabindex="-1" class="core" href="bills/H3140.html" title="H.3140 No AI Personhood"></a><a tabindex="-1" class="core" href="bills/S207.html" title="S.207 Autonomous Vehicle Safety &amp; Innovation Act"></a><a tabindex="-1" class="adjacent" href="bills/H3107.html" title="H.3107 No Data Center Incentives"></a><a tabindex="-1" class="adjacent" href="bills/H3252.html" title="H.3252 Data Center Community Protection Act"></a><a tabindex="-1" class="adjacent" href="bills/H3253.html" title="H.3253 Data Center Development Act"></a><a tabindex="-1" class="adjacent" href="bills/H3254.html" title="H.3254 Responsible Data Center Development Act"></a><a tabindex="-1" class="adjacent" href="bills/H3255.html" title="H.3255 Data Center Accountability &amp; Ratepayer Protection Act"></a><a tabindex="-1" class="adjacent" href="bills/H3282.html" title="H.3282 Ratepayer Protection &amp; Large Load Act"></a><a tabindex="-1" class="adjacent" href="bills/H3316.html" title="H.3316 Data Center Moratorium to 2029"></a><a tabindex="-1" class="adjacent" href="bills/H3688.html" title="H.3688 Large Data Center Pause"></a><a tabindex="-1" class="adjacent" href="bills/H3693.html" title="H.3693 Data Center Accountability Act"></a><a tabindex="-1" class="adjacent" href="bills/H3742.html" title="H.3742 Data Center Certification"></a><a tabindex="-1" class="adjacent" href="bills/S61.html" title="S.61 Data Center Accountability &amp; Development Act"></a><a tabindex="-1" class="adjacent" href="bills/S110.html" title="S.110 Data Center Biomass Mandate"></a><a tabindex="-1" class="adjacent" href="bills/H3739.html" title="H.3739 Protection from Mass Surveillance Act"></a><a tabindex="-1" class="minor" href="bills/S108.html" title="S.108 Fair Insurance Rating Act"></a><a tabindex="-1" class="minor" href="bills/S206.html" title="S.206 Platform Trust &amp; Fraud"></a><a tabindex="-1" class="minor" href="bills/H3645.html" title="H.3645 Legislative Advisory Councils"></a></span></li><li><span class="stage">Cleared committee</span><span class="n">0</span><span class="marks" aria-hidden="true"></span></li><li><span class="stage">Passed one chamber</span><span class="n">0</span><span class="marks" aria-hidden="true"></span></li><li><span class="stage">Passed both chambers</span><span class="n">0</span><span class="marks" aria-hidden="true"></span></li><li><span class="stage">Became law</span><span class="n">0</span><span class="marks" aria-hidden="true"></span></li></ol>
+<p class="legend"><span><i class="core"></i>Mainly about AI</span><span><i class="adjacent"></i>What AI runs on or powers: data centers, plate readers</span><span><i class="minor"></i>Other topic with an AI provision</span></p>
 </section>
-<section class="news"><h2 id="this-week">This week</h2><div><p>Added to the tracker: <a href="bills/H3525.html"><b>H.3525</b> Plate Reader Accountability &amp; Privacy Act</a>, filed December 10, and <a href="bills/H3683.html"><b>H.3683</b> License Plate Reader Rules &amp; Road Cameras</a>, filed December 17.</p><p>No bill has moved. The newest filings are from December 17, 2026:</p><ul><li><a href="bills/H3743.html"><b>H.3743</b> Devices &amp; Gen-AI in K-2</a></li><li><a href="bills/H3688.html"><b>H.3688</b> Large Data Center Pause</a></li><li><a href="bills/H3693.html"><b>H.3693</b> Data Center Accountability Act</a></li><li><a href="bills/H3742.html"><b>H.3742</b> Data Center Certification</a></li><li><a href="bills/H3680.html"><b>H.3680</b> License Plate Reader Rules</a></li><li><a href="bills/H3683.html"><b>H.3683</b> License Plate Reader Rules &amp; Road Cameras</a></li><li><a href="bills/H3739.html"><b>H.3739</b> Protection from Mass Surveillance Act</a></li><li><a href="bills/H3767.html"><b>H.3767</b> License Plate Reader Rules &amp; Training</a></li></ul><p class="quiet">Last checked December 31, 2026. Updated weekly.</p></div></section>
+<section class="news"><h2 id="this-week">This week</h2><div><p>No bill has moved. The newest filings are from December 17, 2026:</p><ul><li><a href="bills/H3743.html"><b>H.3743</b> Devices &amp; Gen-AI in K-2</a></li><li><a href="bills/H3688.html"><b>H.3688</b> Large Data Center Pause</a></li><li><a href="bills/H3693.html"><b>H.3693</b> Data Center Accountability Act</a></li><li><a href="bills/H3742.html"><b>H.3742</b> Data Center Certification</a></li><li><a href="bills/H3739.html"><b>H.3739</b> Protection from Mass Surveillance Act</a></li></ul><p class="quiet">Last checked December 31, 2026. Updated weekly.</p></div></section>
 </main><footer><div class="wrap">
 <p>Summaries are a plain-English reading of each bill's text, not legal advice. Check the bill itself before relying on any point.</p>
 <p>Bill text and status come from the <a href="https://www.scstatehouse.gov">South Carolina General Assembly</a>. Sponsor names follow the official <a href="https://www.scstatehouse.gov/member?chamber=H">House</a> and <a href="https://www.scstatehouse.gov/member?chamber=S">Senate</a> member directories. This is an independent project, not a site of the General Assembly.</p>
 </div></footer>
-<script type="module" src="app.js?v=audit-1"></script>
+<script type="module" src="app.js?v=topics-3"></script>
 </body>
 </html>
