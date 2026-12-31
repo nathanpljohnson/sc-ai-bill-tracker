@@ -8,6 +8,14 @@ const groups = [...document.querySelectorAll('.bill-group')].map(section => ({
   count: section.querySelector('.group-count'),
   clusters: section.querySelectorAll('.bill-subgroup, .companion-set')
 }))
+const spectrum = document.querySelector('.atlas-spectrum')
+const largestTopic = Math.max(...groups.map(group => group.rows.length))
+spectrum.replaceChildren(...groups.map(({ section, rows }) => {
+  const bar = document.createElement('span')
+  bar.style.setProperty('--share', rows.length / largestTopic)
+  bar.title = section.querySelector('h3').textContent.trim()
+  return bar
+}))
 const count = document.getElementById('count')
 const clear = document.getElementById('clear')
 createReferralChart(groups)
