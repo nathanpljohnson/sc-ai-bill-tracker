@@ -274,7 +274,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     rest()
   })
 
-  function addLabel({ text, x, y, width, className = '', indexes, onSelect }) {
+  function addLabel({ text, x, y, width, className = '', indexes, count = indexes?.length, onSelect }) {
     const node = element(onSelect ? 'button' : 'div', `hero-label ${className}`)
     if (onSelect) {
       node.type = 'button'
@@ -286,7 +286,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     node.append(element('span', '', text))
     if (indexes) {
       labelled.push({ node, indexes })
-      node.setAttribute('aria-label', `${text}, ${billCount(indexes.length)}`)
+      node.setAttribute('aria-label', `${text}, ${billCount(count)}`)
       const tints = new Set(indexes.map(index => color(topicOf(bills[index]))))
       const on = event => {
         if (event.pointerType !== 'touch') light(indexes, tints.size === 1 ? [...tints][0] : blue)
@@ -409,12 +409,12 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     topic: { groups: () => new Map([...byTopic].map(([value, list]) => [bills[list[0]].topicName, list])), label: 216, pick: (_, list) => select('topic', topicOf(bills[list[0]])) },
     committee: { groups: () => groupBy(bills, committeeOf), label: 290, pick: name => select('committee', name) },
     chamber: { groups: () => groupBy(bills, bill => bill.row.dataset.chamber), label: 90, pick: name => select('chamber', name) },
-    sponsor: { groups: () => groupBy(bills, bill => bill.sponsorText), label: 130, short: shortSponsor, pick: name => askAll(sponsorNames(name)[0]) }
+    sponsor: { groups: () => groupBy(bills, bill => bill.sponsorText), label: 130, short: shortSponsor, total: name => search(sponsorNames(name).join(' ')).length, pick: name => askAll(sponsorNames(name).join(' ')) }
   }
 
   function groups(width) {
     const small = narrow()
-    const { groups: make, label, short = text => text, pick } = groupings[chosen.groups]
+    const { groups: make, label, short = text => text, total = (_, indexes) => indexes.length, pick } = groupings[chosen.groups]
     const entries = [...make()].sort((a, b) => b[1].length - a[1].length)
     const columns = !small && entries.length > 14 ? 2 : 1
     const gutter = 56
@@ -435,10 +435,11 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
         const row = Math.max(small ? 42 : 0, lines * (h + gap) - gap + (small ? 18 : 16))
         const top = y + (row - lines * (h + gap) + gap) / 2
         addLabel({
-          text: short(name), x: left, y: y + row / 2, width: labelWidth - 14, indexes, onSelect: () => pick(name, indexes)
+          text: short(name), x: left, y: y + row / 2, width: labelWidth - 14, indexes, count: total(name, indexes), onSelect: () => pick(name, indexes)
         })
         const end = left + labelWidth + Math.min(per, indexes.length) * (w + gap)
-        addLabel({ text: indexes.length, x: end + 6, y: y + row / 2, width: 30, className: 'is-count' })
+        const shared = total(name, indexes) - indexes.length
+        addLabel({ text: shared ? `${indexes.length} + ${shared} shared` : indexes.length, x: end + 6, y: y + row / 2, width: shared ? 90 : 30, className: 'is-count' })
         indexes.forEach((index, order) => {
           targets[index] = {
             x: left + labelWidth + (order % per) * (w + gap) + w / 2, y: top + Math.floor(order / per) * (h + gap) + h / 2, w, h
@@ -612,12 +613,20 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
       const found = at(event)
       if (found.length) choose(found)
     })
+    if (selected.length) zoom()
     aim()
     return { targets: atHome(member => project(...member.at), { w: 16, h: 16 }), height, mode: 'home' }
   }
 
   function project(x, y) {
     return [map.left + x * map.fit * map.k + map.x, y * map.fit * map.k + map.y]
+  }
+
+  function zoom() {
+    const area = selected[0].shape.getBBox()
+    map.k = Math.max(1, Math.min(8, .5 * Math.min(map.width / (area.width * map.fit), map.height / (area.height * map.fit))))
+    map.x = map.width / 2 - map.left - (area.x + area.width / 2) * map.fit * map.k
+    map.y = map.height / 2 - (area.y + area.height / 2) * map.fit * map.k
   }
 
   function aim() {
@@ -629,7 +638,6 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
       const flip = cx + 90 > map.width
       addLabel({ text: name, x: flip ? cx - 98 : cx + 8, y: cy, width: 90, className: flip ? 'is-city is-end' : 'is-city' })
     }
-    wholeState.hidden = map.k === 1
   }
 
   const layouts = { wall, connections, groups, chamber, districts, progress }
@@ -705,7 +713,6 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     slide(views)
     renderOptions()
     panel.hidden = !seated
-    wholeState.hidden = true
     const focusedLabel = labels.contains(document.activeElement)
     hideCard()
     threads = []
@@ -760,10 +767,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     selected = members
     hideCard()
     if (view === 'districts') {
-      const area = members[0].shape.getBBox()
-      map.k = Math.max(1, Math.min(8, .5 * Math.min(map.width / (area.width * map.fit), map.height / (area.height * map.fit))))
-      map.x = map.width / 2 - map.left - (area.x + area.width / 2) * map.fit * map.k
-      map.y = map.height / 2 - (area.y + area.height / 2) * map.fit * map.k
+      zoom()
       aim()
     }
     renderPeople()
@@ -783,6 +787,8 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
   }
 
   function renderPeople() {
+    wholeState.hidden = !selected.length
+    wholeState.textContent = view === 'districts' ? 'Show the whole state' : `Show the whole ${chambers[chosen.chamber]}`
     picker.value = selected.length === 1 ? `${selected[0].c}${selected[0].d}` : ''
     for (const { node, member } of places) node.classList.toggle('is-selected', selected.includes(member))
     if (view === 'districts') {
@@ -831,8 +837,10 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
   })
   wholeState.addEventListener('click', () => {
     selected = []
-    Object.assign(map, { k: 1, x: 0, y: 0 })
-    aim()
+    if (view === 'districts') {
+      Object.assign(map, { k: 1, x: 0, y: 0 })
+      aim()
+    }
     renderPeople()
     rest()
     picker.focus()
@@ -842,7 +850,7 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
 
   let turn = 0
   let playing = !calm.matches
-  let held = false
+  let overStage = false
   let timer
 
   function fitQuestion() {
@@ -870,13 +878,15 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     ready(byTopic.get(topic), color)
   }
 
+  const held = () => overStage || [answer, question].includes(document.activeElement) || answer.matches(':hover, :active')
+
   function next() {
     clearTimeout(timer)
     if (!playing) return
     timer = setTimeout(async () => {
-      if (!held && !document.hidden && !question.value && document.activeElement !== question && hero.getBoundingClientRect().bottom > 0) {
+      if (!held() && !document.hidden && !question.value && hero.getBoundingClientRect().bottom > 0) {
         await question.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-.18em)' }], { duration: 220, easing: 'ease-in' }).finished
-        if (question.value || !playing) return next()
+        if (question.value || !playing || held()) return next()
         turn = (turn + 1) % prompts.length
         prompt()
         question.animate([{ opacity: 0, transform: 'translateY(.22em)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' })
@@ -913,8 +923,8 @@ export function createHero({ bills, search, setQuery, askAll, select }) {
     if (question.value.trim()) askAll(question.value.trim())
     else select('topic', prompts[turn].topic)
   })
-  stage.addEventListener('pointerenter', event => { held = event.pointerType !== 'touch' })
-  stage.addEventListener('pointerleave', () => { held = false })
+  stage.addEventListener('pointerenter', event => { overStage = event.pointerType !== 'touch' })
+  stage.addEventListener('pointerleave', () => { overStage = false })
   for (const tab of tabs) tab.addEventListener('click', () => show(tab.dataset.view))
 
   let lastWidth = innerWidth

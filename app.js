@@ -1,4 +1,4 @@
-import { createHero } from './hero.js?v=quiet-5'
+import { createHero } from './hero.js?v=audit-1'
 
 const form = document.getElementById('bill-search')
 const finder = document.getElementById('bill-finder')
@@ -25,8 +25,20 @@ function billCount(count) {
 
 function normalize(text) {
   return text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
-    .replace(/\b([hs])[.\s]+(?=\d)/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim()
+    .replace(/\b([hs])[.\s]*(?:b[.\s]*)?(?=\d)/g, '$1').replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\bself driving( (car|vehicle)s?)?\b/g, 'driverless').replace(/\bhealthcare\b/g, 'health care').trim()
 }
+
+const synonyms = [
+  ['kid', 'child', 'minor', 'teen'],
+  ['doctor', 'physician', 'clinician'],
+  ['hiring', 'hire', 'job', 'employ'],
+  ['chatgpt', 'openai', 'chatbot'],
+  ['driverless', 'autonomous', 'tesla', 'waymo'],
+  ['moratorium', 'pause'],
+  ['student', 'school'],
+  ['electric', 'energy', 'power']
+]
 
 const bills = groups.flatMap(({ section, rows }) => {
   const heading = section.querySelector('h3')
@@ -243,11 +255,12 @@ function searchBills(text) {
   const words = searchWords(normalize(text))
   return bills.filter(bill => words.every(word => {
     const stem = word.length > 4 ? word.replace(/s$/, '') : word
-    return bill.search.some(token => token.startsWith(stem)) || bill.numberKey.includes(word)
+    const stems = [stem, ...synonyms.filter(group => group.some(term => word.startsWith(term))).flat()]
+    return bill.search.some(token => stems.some(stem => token.startsWith(stem))) || bill.numberKey.includes(word)
   }))
 }
 
-function apply(hash = location.hash) {
+function apply(hash = location.hash, push = true) {
   const formData = new FormData(form)
   const selections = Object.fromEntries(facets.map(({ key }) => [key, new Set(formData.getAll(key))]))
   const phrase = normalize(query.value)
@@ -289,7 +302,9 @@ function apply(hash = location.hash) {
       : selections.topic.size > 1 ? 'topic' : selections.committee.size > 1 ? 'committee' : ''
   renderResults(matches, groupBy)
   hero?.sync(query.value)
-  history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + hash)
+  const url = location.pathname + (params.size ? '?' + params : '') + hash
+  if (push && url !== location.pathname + location.search + location.hash) history.pushState(null, '', url)
+  else history.replaceState(null, '', url)
 }
 
 function readLocation() {
@@ -312,11 +327,15 @@ function readLocation() {
     for (const { value, input } of options) input.checked = values.has(value)
   }
   const hash = linkedTopic || anchor === 'referral-results' ? '#bills' : location.hash
-  apply(hash)
+  apply(hash, false)
   if (linkedTopic || anchor === 'referral-results') focusResults()
 }
 
-query.addEventListener('input', () => apply())
+function applyTyping() {
+  apply(location.hash, !new URLSearchParams(location.search).has('q'))
+}
+
+query.addEventListener('input', applyTyping)
 finder.addEventListener('change', event => {
   if (event.target.matches('select, input[type="checkbox"]')) apply()
 })
@@ -356,7 +375,7 @@ hero = createHero({
   search: searchBills,
   setQuery(text) {
     query.value = text
-    apply()
+    applyTyping()
   },
   askAll(text) {
     for (const { options } of facets) for (const { input } of options) input.checked = false
