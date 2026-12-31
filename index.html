@@ -5,34 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>South Carolina AI Bill Tracker</title>
 <meta name="description" content="46 bills on AI, data centers and surveillance tech are filed for the 2027–28 session. None has made it out of committee yet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=bill-diagram-3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500..800&amp;display=swap">
+<link rel="stylesheet" href="style.css?v=palmetto-7">
 </head>
 <body class="atlas-home">
-<header class="atlas-header">
-  <div class="atlas-topbar wrap">
-    <a class="atlas-wordmark" href="./">SC Bill Tracker</a>
-    <nav class="atlas-nav" aria-label="Tracker sections"><a href="#bills">Find bills</a><a href="#referrals-title">Committees</a><a href="#this-week">This week</a></nav>
+<header class="hero" id="hero" data-view="palmetto">
+  <div class="hero-top">
+    <div class="hero-bar">
+      <a class="hero-wordmark" href="./">South Carolina AI Bill Tracker</a>
+      <nav class="hero-nav" aria-label="Tracker sections"><a href="#bills">Find bills</a><a href="#referrals-title">Committees</a><a href="#this-week">This week</a></nav>
+    </div>
+    <form class="ask" id="ask" role="search" aria-label="Ask about a topic">
+      <h1><label for="ask-input">What is South Carolina doing about</label>
+        <span class="ask-field"><input id="ask-input" type="text" autocomplete="off" enterkeyhint="search" placeholder="deepfakes"><span aria-hidden="true">?</span></span></h1>
+      <button type="submit" id="ask-answer" class="ask-answer" aria-live="polite" hidden></button>
+    </form>
+    <p class="hero-fact"><strong>46</strong> bills filed for 2027–28. None has left committee. <a href="#this-week">See what changed this week</a></p>
+    <div class="hero-views" id="hero-views" role="group" aria-label="Arrange the bills">
+      <button type="button" data-view="palmetto">Palmetto</button>
+      <button type="button" data-view="connections">Connections</button>
+      <button type="button" data-view="topic">Topic</button>
+      <button type="button" data-view="committee">Committee</button>
+      <button type="button" data-view="chamber">House or Senate</button>
+      <button type="button" data-view="sponsor">Sponsor</button>
+      <button type="button" data-view="seats">Desks</button>
+      <button type="button" data-view="districts">Districts</button>
+      <button type="button" data-view="road">Road to law</button>
+    </div>
+    <p class="hero-caption" id="hero-caption" aria-live="polite"></p>
   </div>
-  <div class="wrap">
-    <div class="atlas-hero">
-      <div class="atlas-hero-copy">
-        <p class="atlas-session">South Carolina · 2027–28 session</p>
-        <h1>AI Bill Tracker</h1>
-        <p class="lead">Follow South Carolina legislation on AI, data centers, and surveillance technology.</p>
-        <div class="atlas-hero-actions"><a class="atlas-update-link" href="#this-week">See what changed this week</a></div>
+  <div class="hero-body">
+    <div class="hero-stage" id="hero-stage">
+      <div class="hero-scene" id="hero-scene" aria-hidden="true">
+        <svg class="hero-moon" viewBox="0 0 100 100"><path d="M58 8A42 42 0 1 1 8 58A36 36 0 1 0 58 8Z"/></svg>
+        <img class="hero-house" src="assets/statehouse.svg" alt="">
       </div>
-      <div class="atlas-snapshot">
-        <p><strong>46</strong> bills filed <span>All in committee</span></p>
-        <div class="atlas-spectrum-wrap" hidden>
-          <div class="atlas-spectrum" role="group" aria-labelledby="spectrum-title"></div>
-          <div class="atlas-spectrum-caption">
-            <span id="spectrum-title">Bills by topic</span>
-            <span>Select a bar to open its bills</span>
-          </div>
-          <div id="spectrum-tooltip" class="spectrum-tooltip" aria-hidden="true" hidden></div>
-        </div>
+      <svg class="hero-drawing" id="hero-drawing" aria-hidden="true"></svg>
+      <div class="hero-lights" id="hero-lights" role="group" aria-label="All bills. Use the arrow keys to move between them."></div>
+      <div class="hero-labels" id="hero-labels"></div>
+      <div class="hero-card" id="hero-card" hidden></div>
+    </div>
+    <div class="hero-panel" id="hero-panel" hidden>
+      <div class="hero-pick">
+        <label for="hero-picker">Find a legislator</label>
+        <select id="hero-picker"><option value="">Choose a name</option></select>
+        <button type="button" id="hero-whole-state" hidden>Show the whole state</button>
       </div>
+      <div id="hero-legislators" aria-live="polite"></div>
     </div>
   </div>
 </header>
@@ -69,16 +90,6 @@
     <div class="finder-facets" id="finder-facets"></div>
     <ul class="finder-chips" id="finder-chips" role="list" aria-label="Active filters" hidden></ul>
   </div>
-  <details class="referral-diagram" id="referral-diagram">
-    <summary>Committee referral diagram</summary>
-    <div class="referral-diagram-body">
-      <p id="diagram-help">Follow the ribbons from topics to committees across all tracked bills. Select a label to add it to your filters.</p>
-      <p id="diagram-overview"></p>
-      <div class="chart-frame">
-        <svg id="referral-chart" role="group" aria-label="Topics and committee referrals" aria-describedby="diagram-help"></svg>
-      </div>
-    </div>
-  </details>
   <div class="finder-results-bar">
     <h3 id="bill-results" tabindex="-1" aria-live="polite" aria-atomic="true"></h3>
     <div class="finder-sort"><label for="finder-sort-order">Sort</label>
@@ -693,6 +704,6 @@
 <p>Summaries are a plain-English reading of each bill's text, not legal advice. Check the bill itself before relying on any point.</p>
 <p>Bill text and status come from the <a href="https://www.scstatehouse.gov">South Carolina General Assembly</a>. Sponsor names follow the official <a href="https://www.scstatehouse.gov/member?chamber=H">House</a> and <a href="https://www.scstatehouse.gov/member?chamber=S">Senate</a> member directories. This is an independent project, not a site of the General Assembly.</p>
 </div></footer>
-<script type="module" src="app.js?v=bill-diagram-3"></script>
+<script type="module" src="app.js?v=palmetto-7"></script>
 </body>
 </html>

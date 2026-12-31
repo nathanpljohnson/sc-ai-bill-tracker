@@ -1,4 +1,4 @@
-import { createReferralDiagram } from './referrals.js?v=bill-diagram-3'
+import { createHero } from './hero.js?v=palmetto-7'
 
 const form = document.getElementById('bill-search')
 const finder = document.getElementById('bill-finder')
@@ -17,6 +17,7 @@ const groups = [...source.querySelectorAll('.bill-group')].map(section => ({
   rows: [...section.querySelectorAll('.bill')]
 }))
 const topicNames = new Map()
+let hero
 
 function billCount(count) {
   return `${count} ${count === 1 ? 'bill' : 'bills'}`
@@ -127,79 +128,6 @@ facetGrid.addEventListener('keydown', event => {
   open.summary.focus()
 })
 
-const spectrum = document.querySelector('.atlas-spectrum')
-const spectrumWrap = spectrum.closest('.atlas-spectrum-wrap')
-const tooltip = document.getElementById('spectrum-tooltip')
-const largestTopic = Math.max(...groups.map(group => group.rows.length))
-let hoveredBar
-let focusedBar
-
-function showSpectrumReadout() {
-  const active = hoveredBar || focusedBar
-  for (const bar of spectrum.children) bar.classList.toggle('is-previewed', bar === active)
-  if (!active) {
-    tooltip.hidden = true
-    return
-  }
-  tooltip.textContent = active.getAttribute('aria-label')
-  tooltip.hidden = false
-  const frame = spectrumWrap.getBoundingClientRect()
-  const mark = active.firstElementChild.getBoundingClientRect()
-  const half = tooltip.offsetWidth / 2
-  const center = mark.left + mark.width / 2 - frame.left
-  const left = Math.max(half, Math.min(frame.width - half, center))
-  tooltip.style.left = `${left}px`
-  tooltip.style.top = `${mark.top - frame.top}px`
-  tooltip.style.setProperty('--tip-offset', `${center - left}px`)
-}
-
-spectrum.replaceChildren(...groups.map(({ section, rows }) => {
-  const heading = section.querySelector('h3')
-  const bar = document.createElement('a')
-  const mark = document.createElement('span')
-  bar.href = location.pathname + '?' + new URLSearchParams({ topic: rows[0].dataset.topic }) + '#bills'
-  bar.dataset.topic = heading.id
-  bar.setAttribute('aria-label', `${heading.firstChild.textContent.trim()} · ${billCount(rows.length)}`)
-  bar.style.setProperty('--share', rows.length / largestTopic)
-  bar.append(mark)
-  bar.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'touch') return
-    hoveredBar = bar
-    showSpectrumReadout()
-  })
-  bar.addEventListener('pointerleave', () => {
-    if (hoveredBar !== bar) return
-    hoveredBar = undefined
-    showSpectrumReadout()
-  })
-  bar.addEventListener('focus', () => {
-    focusedBar = bar
-    showSpectrumReadout()
-  })
-  bar.addEventListener('blur', () => {
-    focusedBar = undefined
-    showSpectrumReadout()
-  })
-  bar.addEventListener('click', event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    event.preventDefault()
-    facets[0].options.find(option => option.value === rows[0].dataset.topic).input.checked = true
-    apply('#bills')
-    focusResults()
-  })
-  return bar
-}))
-spectrumWrap.hidden = !groups.length
-spectrum.addEventListener('scroll', showSpectrumReadout, { passive: true })
-window.addEventListener('resize', showSpectrumReadout)
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !tooltip.hidden) {
-    hoveredBar = focusedBar = undefined
-    showSpectrumReadout()
-  }
-})
-
-
 function makeResult(bill) {
   const item = document.createElement('li')
   item.className = 'finder-bill'
@@ -304,18 +232,27 @@ function matchesFacets(bill, selections, except) {
   return facets.every(({ key }) => key === except || !selections[key].size || selections[key].has(bill.row.dataset[key]))
 }
 
+function searchWords(phrase) {
+  const terms = phrase.split(' ').filter(Boolean)
+  const stopWords = new Set(['a', 'an', 'the', 'of', 'on', 'in', 'for', 'about', 'and', 'bill', 'bills'])
+  const keywords = terms.filter(word => !stopWords.has(word))
+  return keywords.length ? keywords : terms
+}
+
+function searchBills(text) {
+  const words = searchWords(normalize(text))
+  return bills.filter(bill => words.every(word => {
+    const stem = word.length > 4 ? word.replace(/s$/, '') : word
+    return bill.search.some(token => token.startsWith(stem)) || bill.numberKey.includes(word)
+  }))
+}
+
 function apply(hash = location.hash) {
   const formData = new FormData(form)
   const selections = Object.fromEntries(facets.map(({ key }) => [key, new Set(formData.getAll(key))]))
   const phrase = normalize(query.value)
-  const terms = phrase.split(' ').filter(Boolean)
-  const stopWords = new Set(['a', 'an', 'the', 'of', 'on', 'in', 'for', 'about', 'and', 'bill', 'bills'])
-  const keywords = terms.filter(word => !stopWords.has(word))
-  const words = keywords.length ? keywords : terms
-  const searchMatches = bills.filter(bill => words.every(word => {
-    const stem = word.length > 4 ? word.replace(/s$/, '') : word
-    return bill.search.some(token => token.startsWith(stem)) || bill.numberKey.includes(word)
-  }))
+  const words = searchWords(phrase)
+  const searchMatches = searchBills(query.value)
   const matches = searchMatches.filter(bill => matchesFacets(bill, selections))
 
   function rank(bill) {
@@ -351,6 +288,7 @@ function apply(hash = location.hash) {
     : selections.topic.size === 1 && selections.committee.size !== 1 ? 'committee'
       : selections.topic.size > 1 ? 'topic' : selections.committee.size > 1 ? 'committee' : ''
   renderResults(matches, groupBy)
+  hero?.sync(query.value)
   history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + hash)
 }
 
@@ -406,27 +344,30 @@ document.querySelector('a[href="#referrals-title"]').addEventListener('click', e
   committee.summary.focus({ preventScroll: true })
   form.closest('.finder-controls').scrollIntoView({ block: 'start' })
 })
-const diagram = document.getElementById('referral-diagram')
-let diagramWidth
-function drawDiagram() {
-  if (!diagram.open) return
-  diagramWidth = innerWidth
-  createReferralDiagram(groups, (key, value) => {
-    const facet = facets.find(facet => facet.key === key)
-    const option = facet.options.find(option => option.value === value)
-    if (!option) return
-    option.input.checked = true
-    diagram.open = false
-    apply('#bills')
-    resultHeading.focus({ preventScroll: true })
-    form.closest('.finder-controls').scrollIntoView({ block: 'start' })
-  })
-}
-diagram.addEventListener('toggle', drawDiagram)
-window.addEventListener('resize', () => {
-  if (innerWidth !== diagramWidth) drawDiagram()
-})
 window.addEventListener('popstate', readLocation)
 finder.hidden = form.hidden = false
 source.hidden = topicIndex.hidden = true
+function showFinder() {
+  resultHeading.focus({ preventScroll: true })
+  form.closest('.finder-controls').scrollIntoView({ block: 'start' })
+}
+hero = createHero({
+  bills,
+  search: searchBills,
+  setQuery(text) {
+    query.value = text
+    apply()
+  },
+  askAll(text) {
+    for (const { options } of facets) for (const { input } of options) input.checked = false
+    query.value = text
+    apply('#bills')
+    showFinder()
+  },
+  select(key, value) {
+    facets.find(facet => facet.key === key).options.find(option => option.value === value).input.checked = true
+    apply('#bills')
+    showFinder()
+  }
+})
 readLocation()
