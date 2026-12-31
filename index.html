@@ -6,7 +6,7 @@
 <title>South Carolina AI Bill Tracker</title>
 <meta name="description" content="46 bills on AI, data centers and surveillance tech are filed for the 2027–28 session. None has made it out of committee yet.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=bill-finder-1">
+<link rel="stylesheet" href="style.css?v=bill-facets-1">
 </head>
 <body class="atlas-home">
 <header class="atlas-header">
@@ -61,28 +61,23 @@
   </ul>
 </nav>
 <div class="finder" id="bill-finder" hidden>
-  <div id="referrals-title" class="finder-controls">
-    <div class="finder-modes" role="group" aria-label="Browse bills">
-      <button type="button" data-mode="all" aria-pressed="true">All bills</button>
-      <button type="button" data-mode="topic" aria-pressed="false">By topic</button>
-      <button type="button" data-mode="committee" aria-pressed="false">By committee</button>
-      <button type="button" data-mode="recent" aria-pressed="false">Recently updated</button>
+  <div id="referrals-title" class="finder-controls" aria-labelledby="finder-filter-title">
+    <div class="finder-filter-heading">
+      <h3 id="finder-filter-title">Filter bills</h3>
+      <button type="button" id="clear" hidden>Clear all</button>
     </div>
-    <div class="finder-scopes">
-      <label id="finder-topic" hidden>Topic<select name="topic" form="bill-search"><option value="">All topics</option></select></label>
-      <label id="finder-committee" hidden>Committee<select name="committee" form="bill-search"><option value="">All committees</option></select></label>
-      <details class="finder-filters">
-        <summary>More filters</summary>
-        <div class="finder-filter-fields">
-          <label>Chamber<select name="chamber" form="bill-search"><option value="">Both chambers</option><option>House</option><option>Senate</option></select></label>
-          <label>Status<select name="stage" form="bill-search"><option value="">Any status</option><option>In committee</option><option>Cleared committee</option><option>Passed one chamber</option><option>Passed both chambers</option><option>Became law</option></select></label>
-        </div>
-      </details>
-    </div>
+    <div class="finder-facets" id="finder-facets"></div>
+    <ul class="finder-chips" id="finder-chips" role="list" aria-label="Active filters" hidden></ul>
   </div>
   <div class="finder-results-bar">
     <h3 id="bill-results" tabindex="-1" aria-live="polite" aria-atomic="true"></h3>
-    <button type="button" id="clear" hidden>Clear search and filters</button>
+    <div class="finder-sort"><label for="finder-sort-order">Sort</label>
+      <select id="finder-sort-order" name="sort" form="bill-search">
+        <option value="">Best match</option>
+        <option value="latest">Latest action</option>
+        <option value="number">Bill number</option>
+      </select>
+    </div>
   </div>
   <p id="finder-empty" class="finder-empty" hidden>Try a bill number, sponsor name, or broader topic. You can also clear the filters to see all bills.</p>
   <div id="finder-results"></div>
@@ -688,6 +683,6 @@
 <p>Summaries are a plain-English reading of each bill's text, not legal advice. Check the bill itself before relying on any point.</p>
 <p>Bill text and status come from the <a href="https://www.scstatehouse.gov">South Carolina General Assembly</a>. Sponsor names follow the official <a href="https://www.scstatehouse.gov/member?chamber=H">House</a> and <a href="https://www.scstatehouse.gov/member?chamber=S">Senate</a> member directories. This is an independent project, not a site of the General Assembly.</p>
 </div></footer>
-<script type="module" src="app.js?v=bill-finder-1"></script>
+<script type="module" src="app.js?v=bill-facets-1"></script>
 </body>
 </html>

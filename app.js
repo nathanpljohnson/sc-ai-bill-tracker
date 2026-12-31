@@ -3,22 +3,18 @@ const finder = document.getElementById('bill-finder')
 const source = document.getElementById('bill-source')
 const topicIndex = document.querySelector('.topic-index')
 const query = document.getElementById('bill-query')
-const topicSelect = form.elements.topic
-const committeeSelect = form.elements.committee
-const topicField = document.getElementById('finder-topic')
-const committeeField = document.getElementById('finder-committee')
 const resultHeading = document.getElementById('bill-results')
 const resultList = document.getElementById('finder-results')
 const empty = document.getElementById('finder-empty')
 const clear = document.getElementById('clear')
-const modeButtons = [...finder.querySelectorAll('[data-mode]')]
-const recentLimit = 10
+const facetGrid = document.getElementById('finder-facets')
+const chips = document.getElementById('finder-chips')
+const sort = form.elements.sort
 const groups = [...source.querySelectorAll('.bill-group')].map(section => ({
   section,
   rows: [...section.querySelectorAll('.bill')]
 }))
 const topicNames = new Map()
-let mode = 'all'
 
 function billCount(count) {
   return `${count} ${count === 1 ? 'bill' : 'bills'}`
@@ -50,10 +46,84 @@ const bills = groups.flatMap(({ section, rows }) => {
     }
   })
 })
-for (const [value, name] of topicNames) topicSelect.add(new Option(name, value))
-for (const committee of [...new Set(bills.map(bill => bill.row.dataset.committee).filter(Boolean))].sort()) {
-  committeeSelect.add(new Option(committee, committee))
+const committees = [...new Set(bills.map(bill => bill.row.dataset.committee).filter(Boolean))].sort()
+const facets = [
+  { key: 'topic', label: 'Topic', any: 'All topics', values: [...topicNames] },
+  { key: 'committee', label: 'Committee', any: 'All committees', values: committees.map(value => [value, value]) },
+  { key: 'chamber', label: 'Chamber', any: 'Both chambers', values: [['House', 'House'], ['Senate', 'Senate']] },
+  {
+    key: 'stage', label: 'Status', any: 'All statuses',
+    values: ['In committee', 'Cleared committee', 'Passed one chamber', 'Passed both chambers', 'Became law']
+      .map(value => [value, value])
+  }
+]
+
+function buildFacet(facet) {
+  const details = document.createElement('details')
+  details.className = 'finder-facet'
+  details.name = 'bill-facets'
+  const summary = document.createElement('summary')
+  const label = document.createElement('span')
+  label.className = 'finder-facet-label'
+  label.textContent = facet.label
+  const state = document.createElement('span')
+  state.className = 'finder-facet-state'
+  summary.append(label, state)
+
+  const panel = document.createElement('div')
+  panel.className = 'finder-facet-panel'
+  const field = document.createElement('fieldset')
+  const legend = document.createElement('legend')
+  legend.textContent = facet.label
+  legend.className = 'visually-hidden'
+  field.append(legend)
+  const options = facet.values.map(([value, label]) => {
+    const option = document.createElement('label')
+    const input = document.createElement('input')
+    input.type = 'checkbox'
+    input.name = facet.key
+    input.value = value
+    input.setAttribute('form', form.id)
+    const text = document.createElement('span')
+    text.textContent = label
+    const count = document.createElement('span')
+    count.className = 'finder-option-count'
+    count.setAttribute('aria-hidden', 'true')
+    option.append(input, text, count)
+    field.append(option)
+    return { value, label, input, count }
+  })
+  const reset = document.createElement('button')
+  reset.type = 'button'
+  reset.className = 'finder-facet-reset'
+  reset.textContent = `Clear ${facet.label.toLowerCase()}`
+  reset.addEventListener('click', () => {
+    for (const { input } of options) input.checked = false
+    summary.focus()
+    apply()
+  })
+  panel.append(field, reset)
+  details.append(summary, panel)
+  facetGrid.append(details)
+  Object.assign(facet, { details, summary, state, options, reset })
 }
+
+for (const facet of facets) buildFacet(facet)
+
+function closeFacets() {
+  for (const { details } of facets) details.open = false
+}
+
+document.addEventListener('click', event => {
+  if (!facetGrid.contains(event.target) && !event.target.closest('a[href="#referrals-title"]')) closeFacets()
+})
+facetGrid.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return
+  const open = facets.find(({ details }) => details.open)
+  if (!open) return
+  closeFacets()
+  open.summary.focus()
+})
 
 const spectrum = document.querySelector('.atlas-spectrum')
 const spectrumWrap = spectrum.closest('.atlas-spectrum-wrap')
@@ -111,9 +181,7 @@ spectrum.replaceChildren(...groups.map(({ section, rows }) => {
   bar.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    form.reset()
-    topicSelect.value = rows[0].dataset.topic
-    mode = 'topic'
+    facets[0].options.find(option => option.value === rows[0].dataset.topic).input.checked = true
     apply('#bills')
     focusResults()
   })
@@ -206,47 +274,81 @@ function focusResults() {
   resultHeading.scrollIntoView({ block: 'start' })
 }
 
+function renderChips(selections) {
+  chips.replaceChildren(...facets.flatMap(({ key, label, summary, options }) => options
+    .filter(option => selections[key].has(option.value))
+    .map(({ input, label: value }) => {
+      const item = document.createElement('li')
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.setAttribute('aria-label', `Remove ${label.toLowerCase()} filter: ${value}`)
+      button.textContent = value
+      const icon = document.createElement('span')
+      icon.textContent = '×'
+      icon.setAttribute('aria-hidden', 'true')
+      button.append(icon)
+      button.addEventListener('click', () => {
+        input.checked = false
+        apply()
+        summary.focus()
+      })
+      item.append(button)
+      return item
+    })))
+  chips.hidden = !chips.children.length
+}
+
+function matchesFacets(bill, selections, except) {
+  return facets.every(({ key }) => key === except || !selections[key].size || selections[key].has(bill.row.dataset[key]))
+}
+
 function apply(hash = location.hash) {
-  const filters = Object.fromEntries(new FormData(form))
-  const phrase = normalize(filters.q)
+  const formData = new FormData(form)
+  const selections = Object.fromEntries(facets.map(({ key }) => [key, new Set(formData.getAll(key))]))
+  const phrase = normalize(query.value)
   const terms = phrase.split(' ').filter(Boolean)
   const stopWords = new Set(['a', 'an', 'the', 'of', 'on', 'in', 'for', 'about', 'and', 'bill', 'bills'])
   const keywords = terms.filter(word => !stopWords.has(word))
   const words = keywords.length ? keywords : terms
-  const matches = bills.filter(bill => ['topic', 'committee', 'chamber', 'stage'].every(
-    key => !filters[key] || bill.row.dataset[key] === filters[key]
-  ) && words.every(word => {
+  const searchMatches = bills.filter(bill => words.every(word => {
     const stem = word.length > 4 ? word.replace(/s$/, '') : word
     return bill.search.some(token => token.startsWith(stem)) || bill.numberKey.includes(word)
   }))
+  const matches = searchMatches.filter(bill => matchesFacets(bill, selections))
 
   function rank(bill) {
-    if (!phrase || mode === 'recent') return 0
+    if (!phrase || sort.value) return 0
     if (bill.numberKey === phrase || bill.numberKey.slice(1) === phrase) return 12
     if (bill.titleKey.includes(phrase)) return 6
     if (words.every(word => bill.committeeKey.includes(word) || bill.sponsorKey.includes(word))) return 4
     return words.filter(word => bill.titleKey.includes(word)).length
   }
-  matches.sort((a, b) => rank(b) - rank(a) || b.date.localeCompare(a.date) || a.number.localeCompare(b.number, undefined, { numeric: true }))
+  const byNumber = (a, b) => a.number.localeCompare(b.number, undefined, { numeric: true })
+  matches.sort(sort.value === 'number' ? byNumber
+    : (a, b) => rank(b) - rank(a) || b.date.localeCompare(a.date) || byNumber(a, b))
 
-  const visible = mode === 'recent' ? matches.slice(0, recentLimit) : matches
-  const scope = [topicNames.get(filters.topic), filters.committee].filter(Boolean).join(' · ')
-  const label = visible.length < matches.length
-    ? `${visible.length} most recent of ${billCount(matches.length)}` : billCount(matches.length)
-  resultHeading.textContent = matches.length ? [label, scope].filter(Boolean).join(' · ') : 'No matching bills'
+  for (const facet of facets) {
+    const selected = facet.options.filter(option => selections[facet.key].has(option.value))
+    facet.state.textContent = selected.length > 1 ? `${selected.length} selected` : selected[0]?.label || facet.any
+    facet.details.classList.toggle('has-selection', Boolean(selected.length))
+    facet.reset.hidden = !selected.length
+    const counts = new Map()
+    for (const bill of searchMatches.filter(bill => matchesFacets(bill, selections, facet.key))) {
+      const value = bill.row.dataset[facet.key]
+      counts.set(value, (counts.get(value) || 0) + 1)
+    }
+    for (const { value, count } of facet.options) count.textContent = counts.get(value) || 0
+  }
+  renderChips(selections)
+  resultHeading.textContent = matches.length ? billCount(matches.length) : 'No matching bills'
   empty.hidden = Boolean(matches.length)
-  const active = Object.entries(filters).filter(([, value]) => value)
-  clear.hidden = !active.length && mode === 'all'
-  clear.textContent = active.length ? 'Clear search and filters' : 'Show all bills'
-  topicField.hidden = mode !== 'topic' && !filters.topic
-  committeeField.hidden = mode !== 'committee' && !filters.committee
-  for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode))
+  const params = new URLSearchParams([...formData].filter(([, value]) => value))
+  clear.hidden = ![...params.keys()].some(key => key !== 'sort')
 
-  const groupBy = mode === 'topic' ? (filters.topic ? 'committee' : 'topic')
-    : mode === 'committee' ? (filters.committee ? 'topic' : 'committee') : ''
-  renderResults(visible, groupBy)
-  const params = new URLSearchParams(active)
-  if (mode !== 'all') params.set('view', mode)
+  const groupBy = selections.committee.size === 1 && selections.topic.size !== 1 ? 'topic'
+    : selections.topic.size === 1 && selections.committee.size !== 1 ? 'committee'
+      : selections.topic.size > 1 ? 'topic' : selections.committee.size > 1 ? 'committee' : ''
+  renderResults(matches, groupBy)
   history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + hash)
 }
 
@@ -262,14 +364,13 @@ function readLocation() {
     if (linkedCommittee) params.set('committee', linkedCommittee)
   }
   form.reset()
-  for (const [key, value] of params) {
-    const field = form.elements.namedItem(key)
-    if (field && (field === query || [...field.options].some(option => option.value === value))) field.value = value
+  query.value = params.get('q') || ''
+  const order = params.get('sort') || (params.get('view') === 'recent' ? 'latest' : '')
+  if ([...sort.options].some(option => option.value === order)) sort.value = order
+  for (const { key, options } of facets) {
+    const values = new Set(params.getAll(key))
+    for (const { value, input } of options) input.checked = values.has(value)
   }
-  const view = params.get('view')
-  mode = ['topic', 'committee', 'recent'].includes(view) ? view
-    : committeeSelect.value || anchor === 'referrals-title' ? 'committee' : topicSelect.value ? 'topic' : 'all'
-  finder.querySelector('.finder-filters').open = Boolean(form.elements.chamber.value || form.elements.stage.value)
   const hash = linkedTopic || anchor === 'referral-results' ? '#bills' : location.hash
   apply(hash)
   if (linkedTopic || anchor === 'referral-results') focusResults()
@@ -277,33 +378,29 @@ function readLocation() {
 
 query.addEventListener('input', () => apply())
 finder.addEventListener('change', event => {
-  if (event.target.matches('select')) apply()
+  if (event.target.matches('select, input[type="checkbox"]')) apply()
 })
 form.addEventListener('submit', event => {
   event.preventDefault()
   focusResults()
 })
-for (const button of modeButtons) {
-  button.addEventListener('click', () => {
-    mode = button.dataset.mode
-    if (mode !== 'topic') topicSelect.value = ''
-    if (mode !== 'committee') committeeSelect.value = ''
-    apply()
-    if (mode === 'topic') topicSelect.focus()
-    if (mode === 'committee') committeeSelect.focus()
-  })
-}
 clear.addEventListener('click', () => {
+  const order = sort.value
   form.reset()
-  mode = 'all'
+  sort.value = order
+  closeFacets()
   apply()
   resultHeading.focus({ preventScroll: true })
 })
-document.querySelector('a[href="#referrals-title"]').addEventListener('click', () => {
-  mode = 'committee'
-  topicSelect.value = ''
-  apply('#referrals-title')
-  committeeSelect.focus()
+document.querySelector('a[href="#referrals-title"]').addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  closeFacets()
+  const committee = facets.find(({ key }) => key === 'committee')
+  committee.details.open = true
+  history.replaceState(null, '', location.pathname + location.search + '#referrals-title')
+  committee.summary.focus({ preventScroll: true })
+  facetGrid.scrollIntoView({ block: 'start' })
 })
 window.addEventListener('popstate', readLocation)
 finder.hidden = form.hidden = false
