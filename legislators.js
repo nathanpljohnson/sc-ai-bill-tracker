@@ -1,5 +1,5 @@
-import { billCount, billLink, element, findMembers, loadLegislature, memberLink, portrait, readBills, searchBills } from './bills.js?v=opening-1'
-import { createHero } from './hero.js?v=opening-1'
+import { billCount, billLink, element, findMembers, loadLegislature, loadHomeBills, memberLink, portrait, searchBills, toBills } from './bills.js?v=question-3'
+import { createHero } from './hero.js?v=question-3'
 
 const byId = id => document.getElementById(id)
 const params = new URLSearchParams(location.search)
@@ -50,10 +50,10 @@ function showCrowd(members, bills) {
   rest()
   setTimeout(() => wall.classList.add('is-settled'), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1100)
 
-  const toBills = search => { location.href = `./?${new URLSearchParams(search)}#bills` }
-  const start = document.querySelector(`#hero-views [data-view="${CSS.escape(params.get('view') || '')}"]`)?.dataset.view
   byId('explore').hidden = false
-  createHero({ bills, start, search: text => searchBills(bills, text), askAll: q => toBills({ q }), select: (key, value) => toBills({ [key]: value }) })
+  createHero({
+    bills, title: 'Who is writing bills about', views: ['chamber', 'districts'], level: 2, start: params.get('view') === 'districts' ? 'districts' : 'chamber', search: text => searchBills(bills, text), askAll: q => toBills({ q }), select: (key, value) => toBills({ [key]: value })
+  })
   if (location.hash === '#explore') byId('explore').scrollIntoView()
 }
 
@@ -98,10 +98,7 @@ function showProfile(legislature, bills, member) {
 }
 
 try {
-  const response = await fetch('./')
-  if (!response.ok) throw new Error(response.status)
-  const home = new DOMParser().parseFromString(await response.text(), 'text/html')
-  const bills = readBills(home.getElementById('bill-source'))
+  const bills = await loadHomeBills()
   const legislature = await loadLegislature(bills)
   const member = legislature.members.find(({ href }) => href.endsWith(`?m=${params.get('m')}`))
   if (member) showProfile(legislature, bills, member)

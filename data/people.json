@@ -2,6 +2,7 @@
  {
   "id": "parent",
   "label": "a parent",
+  "short": "Parent",
   "lines": [
    {
     "bills": [
@@ -44,6 +45,7 @@
  {
   "id": "student",
   "label": "a student",
+  "short": "Student",
   "lines": [
    {
     "bills": [
@@ -74,6 +76,7 @@
  {
   "id": "teacher",
   "label": "a teacher",
+  "short": "Teacher",
   "lines": [
    {
     "bills": [
@@ -98,6 +101,7 @@
  {
   "id": "patient",
   "label": "a patient",
+  "short": "Patient",
   "lines": [
    {
     "bills": [
@@ -134,6 +138,7 @@
  {
   "id": "clinician",
   "label": "a health care worker",
+  "short": "Health care worker",
   "lines": [
    {
     "bills": [
@@ -165,6 +170,7 @@
  {
   "id": "applicant",
   "label": "applying for a job, home or loan",
+  "short": "Job, home or loan applicant",
   "lines": [
    {
     "bills": [
@@ -189,6 +195,7 @@
  {
   "id": "owner",
   "label": "a business owner",
+  "short": "Business owner",
   "lines": [
    {
     "bills": [
@@ -233,6 +240,7 @@
  {
   "id": "chatbot",
   "label": "a chatbot user",
+  "short": "Chatbot user",
   "lines": [
    {
     "bills": [
@@ -258,6 +266,7 @@
  {
   "id": "driver",
   "label": "a driver",
+  "short": "Driver",
   "lines": [
    {
     "bills": [
@@ -288,6 +297,7 @@
  {
   "id": "neighbor",
   "label": "living near a data center",
+  "short": "Data center neighbor",
   "lines": [
    {
     "bills": [
@@ -360,6 +370,7 @@
  {
   "id": "ratepayer",
   "label": "paying a power bill",
+  "short": "Power bill payer",
   "lines": [
    {
     "bills": [
@@ -414,6 +425,7 @@
  {
   "id": "artist",
   "label": "an artist or performer",
+  "short": "Artist or performer",
   "lines": [
    {
     "bills": [
@@ -432,6 +444,7 @@
  {
   "id": "faked",
   "label": "worried about deepfakes",
+  "short": "Worried about deepfakes",
   "lines": [
    {
     "bills": [
@@ -468,6 +481,7 @@
  {
   "id": "voter",
   "label": "a voter",
+  "short": "Voter",
   "lines": [
    {
     "bills": [
@@ -486,6 +500,7 @@
  {
   "id": "privacy",
   "label": "worried about privacy",
+  "short": "Worried about privacy",
   "lines": [
    {
     "bills": [

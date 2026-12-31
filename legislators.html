@@ -14,13 +14,14 @@
 <meta property="og:url" content="https://nathanpljohnson.github.io/sc-ai-bill-tracker/legislators.html">
 <meta property="og:image" content="https://nathanpljohnson.github.io/sc-ai-bill-tracker/assets/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=opening-1">
+<link rel="stylesheet" href="style.css?v=question-3">
 </head>
 <body class="atlas-home">
 <div class="site-bar">
   <div class="site-bar-inner">
     <a class="site-name" href="./"><span>South Carolina</span> AI Bill Tracker</a>
-    <nav class="site-nav" aria-label="Tracker sections"><a href="./#bills">Bills</a><a href="legislators.html" aria-current="page">Legislators</a><a href="./#this-week">This week</a></nav>
+    <nav class="site-nav" aria-label="Site"><a href="./">Home</a><a href="./#bills">Bills</a><a href="legislators.html" aria-current="page">Legislators</a><a href="committees.html">Committees</a><a href="./#this-week">This week</a></nav>
+    <a class="site-ask" href="affects.html">How does this affect me?</a>
   </div>
 </div>
 <main>
@@ -33,44 +34,7 @@
   <div class="crowd-wall" id="crowd-wall"></div>
 </section>
 <div id="explore" hidden>
-<section class="hero" id="hero" data-view="chamber">
-  <div class="hero-top">
-    <form class="ask" id="ask" role="search" aria-label="Ask about a topic">
-      <h2><label for="ask-input">Who is writing bills about</label>
-        <span class="ask-line"><span class="ask-field"><input id="ask-input" type="text" autocomplete="off" enterkeyhint="search" placeholder="data centers"><span aria-hidden="true">?</span><span id="ask-mirror" class="ask-mirror" aria-hidden="true"></span></span></span></h2>
-      <div class="ask-actions">
-        <button type="submit" id="ask-answer" class="ask-answer"></button>
-        <button type="button" id="ask-own" class="ask-own">Ask about something else</button>
-      </div>
-    </form>
-    <div class="segments" id="hero-views" role="group" aria-label="Arrange the bills">
-      <button type="button" data-view="chamber">Chamber</button>
-      <button type="button" data-view="districts">Districts</button>
-      <button type="button" data-view="connections">Connections</button>
-      <button type="button" data-view="groups">Groups</button>
-      <button type="button" data-view="wall">Bills</button>
-      <button type="button" data-view="progress">Progress</button>
-    </div>
-    <div class="hero-guide">
-      <p class="hero-caption" id="hero-caption" aria-live="polite"></p>
-      <div class="segments is-small" id="hero-options" role="group" aria-label="Choose what to show" hidden></div>
-    </div>
-  </div>
-  <div class="hero-body">
-    <div class="hero-stage" id="hero-stage">
-      <svg class="hero-drawing" id="hero-drawing" aria-hidden="true"></svg>
-      <div class="hero-tiles" id="hero-tiles" role="group" aria-label="Bills. Use the arrow keys to move between them."></div>
-      <div class="hero-labels" id="hero-labels"></div>
-      <div class="hero-card" id="hero-card" hidden></div>
-    </div>
-    <div class="hero-panel" id="hero-panel" hidden>
-      <label for="hero-picker">Find a legislator</label>
-      <select id="hero-picker"><option value="">Choose a name</option></select>
-      <button type="button" id="hero-whole-state" hidden>Show the whole state</button>
-      <div id="hero-people" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
+<section class="hero" id="hero" aria-label="Who is writing the bills"></section>
 </div>
 <div class="profile" id="profile" hidden></div>
 </main>
@@ -78,6 +42,6 @@
 <p>Summaries are a plain-English reading of each bill's text, not legal advice. Check the bill itself before relying on any point.</p>
 <p>Bill text and status come from the <a href="https://www.scstatehouse.gov">South Carolina General Assembly</a>. Sponsor names follow the official <a href="https://www.scstatehouse.gov/member?chamber=H">House</a> and <a href="https://www.scstatehouse.gov/member?chamber=S">Senate</a> member directories. This is an independent project, not a site of the General Assembly.</p>
 </div></footer>
-<script type="module" src="legislators.js?v=opening-1"></script>
+<script type="module" src="legislators.js?v=question-3"></script>
 </body>
 </html>

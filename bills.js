@@ -145,7 +145,16 @@ export function memberLink(member) {
 }
 
 export function billLink(bill) {
-  const link = element('a', { className: 'bill-link', href: bill.href }, `${bill.number} ${bill.title}`)
+  const link = element('a', { className: 'bill-link', href: bill.href }, element('span', {}, bill.number), ` ${bill.title}`)
   link.style.setProperty('--tint', bill.color)
   return link
 }
+
+export async function loadHomeBills() {
+  const response = await fetch('./')
+  if (!response.ok) throw new Error(response.status)
+  const home = new DOMParser().parseFromString(await response.text(), 'text/html')
+  return readBills(home.getElementById('bill-source'))
+}
+
+export const toBills = search => { location.href = `./?${new URLSearchParams(search)}#bills` }

@@ -1,4 +1,5 @@
-import { issues } from './bills.js?v=opening-1'
+import { issues } from './bills.js?v=question-3'
+import { createMenu } from './menu.js?v=question-3'
 
 const svgNamespace = 'http://www.w3.org/2000/svg'
 const stages = ['In committee', 'Cleared committee', 'Passed one chamber', 'Passed both chambers', 'Became law']
@@ -44,9 +45,45 @@ function shortSponsor(text) {
   return surname(first) + (others.length ? ` + ${others.length}` : '')
 }
 
-export function createHero({ bills, search, askAll, select, start = 'chamber' }) {
+const viewNames = { wall: 'Bills', connections: 'Connections', groups: 'Groups', chamber: 'Chamber', districts: 'Districts', progress: 'Progress' }
+
+const markup = (title, views, level) => `
+  <div class="hero-top">
+    <div class="ask" id="ask">
+      <h${level}>${title} <span class="ask-line"><button type="button" class="ask-topic" id="ask-topic"><span id="ask-text"></span></button></span></h${level}>
+      <p class="hero-fact" id="hero-fact"></p>
+      <div class="ask-actions">
+        <button type="button" id="ask-answer" class="ask-answer"></button>
+        <button type="button" id="ask-choose" class="ask-choose">Choose a topic</button>
+      </div>
+    </div>
+    <div class="segments" id="hero-views" role="group" aria-label="Arrange the bills"${views.length > 1 ? '' : ' hidden'}>
+      ${views.map(view => `<button type="button" data-view="${view}">${viewNames[view]}</button>`).join('')}
+    </div>
+    <div class="hero-guide">
+      <p class="hero-caption" id="hero-caption" aria-live="polite"></p>
+      <div class="segments is-small" id="hero-options" role="group" aria-label="Choose what to show" hidden></div>
+    </div>
+  </div>
+  <div class="hero-body">
+    <div class="hero-stage" id="hero-stage">
+      <svg class="hero-drawing" id="hero-drawing" aria-hidden="true"></svg>
+      <div class="hero-tiles" id="hero-tiles" role="group" aria-label="Bills. Use the arrow keys to move between them."></div>
+      <div class="hero-labels" id="hero-labels"></div>
+      <div class="hero-card" id="hero-card" hidden></div>
+    </div>
+    <div class="hero-panel" id="hero-panel" hidden>
+      <label for="hero-picker">Find a legislator</label>
+      <select id="hero-picker"><option value="">Choose a name</option></select>
+      <button type="button" id="hero-whole-state" hidden>Show the whole state</button>
+      <div id="hero-people" aria-live="polite"></div>
+    </div>
+  </div>`
+
+export function createHero({ bills, search, askAll, select, title, views: names, start = names[0], level = 1 }) {
   const byId = id => document.getElementById(id)
   const hero = byId('hero')
+  hero.innerHTML = markup(title, names, level)
   const stage = byId('hero-stage')
   const drawing = byId('hero-drawing')
   const labels = byId('hero-labels')
@@ -59,8 +96,8 @@ export function createHero({ bills, search, askAll, select, start = 'chamber' })
   const picker = byId('hero-picker')
   const wholeState = byId('hero-whole-state')
   const ask = byId('ask')
-  const question = byId('ask-input')
-  const mirror = byId('ask-mirror')
+  const topicButton = byId('ask-topic')
+  const topicText = byId('ask-text')
   const answer = byId('ask-answer')
   const views = byId('hero-views')
   const tabs = [...views.querySelectorAll('button')]
@@ -348,7 +385,7 @@ export function createHero({ bills, search, askAll, select, start = 'chamber' })
     const h = Math.max(inset * 2 + (detailed ? 72 : 22) + Math.max(0, ...titles.map(title => title.offsetHeight)), Math.min(small ? 190 : usual, (usual - gap * (rows - 1)) / rows))
     const height = Math.max(usual, rows * (h + gap) - gap)
     if (wallWidth !== width) [wallWidth, wallHeight] = [width, usual]
-    if (!question.value) wallHeight = Math.max(wallHeight, height)
+    if (!typed) wallHeight = Math.max(wallHeight, height)
     shown.forEach((index, order) => {
       const row = Math.floor(order / columns)
       const inRow = Math.min(columns, count - row * columns)
@@ -363,7 +400,7 @@ export function createHero({ bills, search, askAll, select, start = 'chamber' })
 
   function connections(width) {
     const small = narrow()
-    const height = small ? 620 : Math.max(500, Math.min(600, innerHeight - 260))
+    const height = small ? 740 : Math.max(500, Math.min(600, innerHeight - 260))
     const left = small ? Math.max(96, width * .3) : Math.min(230, width * .22)
     const right = small ? width * .66 : width - Math.min(310, width * .3)
     const topicNodes = [...byTopic].map(([value, indexes]) => ({ name: bills[indexes[0]].topicName, indexes, key: 'topic', value }))
@@ -372,7 +409,7 @@ export function createHero({ bills, search, askAll, select, start = 'chamber' })
       name, indexes, key: 'committee', value: name, rank: indexes.reduce((total, index) => total + rank.get(index), 0) / indexes.length
     })).sort((a, b) => a.rank - b.rank)
     const gap = small ? 12 : 10
-    const least = small ? 30 : 20
+    const least = small ? 46 : width < 900 ? 34 : 20
     const span = (nodes, pitch) => nodes.reduce((total, node) => total + Math.max(least, node.indexes.length * pitch) + gap, -gap)
     let pitch = 12
     while (pitch > 3 && Math.max(span(topicNodes, pitch), span(committeeNodes, pitch)) > height) pitch -= .1
@@ -707,7 +744,7 @@ export function createHero({ bills, search, askAll, select, start = 'chamber' })
 
   const most = key => [...groupBy(bills, key)].sort((a, b) => b[1].length - a[1].length)[0]
   const captions = {
-    wall: () => question.value.trim() ? (asked.length ? 'Select a bill to see what it would do.' : 'Try a bill number, a sponsor or a broader word.') : issues[prompts[turn].topic]?.[2] || '',
+    wall: () => typed ? (asked.length ? 'Select a bill to see what it would do.' : 'Try a bill number, a sponsor or a broader word.') : issues[prompts[turn].topic]?.[2] || '',
     connections: () => 'Each line is one bill, from its topic to the committee that has it.',
     groups: () => ({
       topic: () => { const [name, list] = most(bill => bill.topicName); return `${name} lead with ${billCount(list.length)}.` },
@@ -879,7 +916,7 @@ export function createHero({ bills, search, askAll, select, start = 'chamber' })
         const block = element('section', 'person')
         const name = element('h3')
         const link = element('a', '', titled(member))
-        link.href = `?m=${chambers[member.c].toLowerCase()}-${member.d}`
+        link.href = `legislators.html?m=${chambers[member.c].toLowerCase()}-${member.d}`
         name.append(link)
         const head = element('div', 'person-head')
         const text = element('div')
@@ -930,19 +967,18 @@ export function createHero({ bills, search, askAll, select, start = 'chamber' })
     picker.focus()
   })
 
-  // The question. Until someone types, it moves through the topics these bills cover.
+  // The question. Until someone picks a topic, it moves through the ones these bills cover.
 
   let turn = 0
+  let typed = ''
+  let picked = false
   let overStage = false
   let timer
 
   function fitQuestion() {
-    const field = question.parentElement
-    field.style.fontSize = ''
-    mirror.textContent = question.value || question.placeholder
-    const scale = Math.min(1, (ask.clientWidth - 6) / (mirror.offsetWidth + mirror.offsetHeight * .55))
-    if (scale < 1) field.style.fontSize = `${scale}em`
-    question.style.width = `${mirror.offsetWidth + 2}px`
+    topicButton.style.fontSize = ''
+    const scale = ask.clientWidth / topicButton.offsetWidth
+    if (scale < 1) topicButton.style.fontSize = `${scale * .985}em`
   }
 
   function ready(indexes, tint) {
@@ -961,46 +997,57 @@ export function createHero({ bills, search, askAll, select, start = 'chamber' })
 
   function prompt() {
     const { text, topic, color } = prompts[turn]
-    question.placeholder = text
+    topicText.textContent = `${text}?`
+    topicButton.setAttribute('aria-label', `${text}. Choose a topic`)
+    menu.set(topic)
     fitQuestion()
     ready(byTopic.get(topic), color)
   }
 
-  const held = () => overStage || [answer, question].includes(document.activeElement) || answer.matches(':hover, :active')
+  function pick(topic) {
+    picked = true
+    typed = ''
+    turn = prompts.findIndex(item => item.topic === topic)
+    prompt()
+  }
+
+  function type(text) {
+    picked = true
+    typed = text.trim()
+    if (!typed) return prompt()
+    topicText.textContent = `${typed}?`
+    topicButton.setAttribute('aria-label', `${typed}. Choose a topic`)
+    menu.set()
+    fitQuestion()
+    const found = new Set(search(typed))
+    ready(bills.flatMap((bill, index) => found.has(bill) ? [index] : []), blue)
+  }
+
+  const menu = createMenu({
+    button: topicButton, label: 'Topics', centered: true, onPick: pick, onType: type,
+    items: prompts.map(({ topic, text, color }) => ({ value: topic, text: text[0].toUpperCase() + text.slice(1), color, count: byTopic.get(topic).length }))
+  })
+
+  const held = () => overStage || menu.isOpen() || [answer, topicButton].some(node => node.matches(':hover, :active, :focus-visible'))
     || pinned !== undefined || tiles.contains(document.activeElement)
 
   function next() {
     clearTimeout(timer)
-    if (calm.matches) return
+    if (calm.matches || picked) return
     timer = setTimeout(async () => {
-      if (!held() && !document.hidden && !question.value && hero.getBoundingClientRect().bottom > 0) {
-        await question.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-.18em)' }], { duration: 220, easing: 'ease-in' }).finished
-        if (question.value || held()) return next()
+      if (!held() && !document.hidden && hero.getBoundingClientRect().bottom > 0) {
+        await topicText.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-.18em)' }], { duration: 220, easing: 'ease-in' }).finished
+        if (picked || held()) return next()
         turn = (turn + 1) % prompts.length
         prompt()
-        question.animate([{ opacity: 0, transform: 'translateY(.22em)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' })
+        topicText.animate([{ opacity: 0, transform: 'translateY(.22em)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' })
       }
       next()
     }, 4200)
   }
 
-  function sync(text) {
-    if (!text.trim()) {
-      prompt()
-      return
-    }
-    fitQuestion()
-    const found = new Set(search(text))
-    ready(bills.flatMap((bill, index) => found.has(bill) ? [index] : []), blue)
-  }
-
-  byId('ask-own').addEventListener('click', () => question.select())
-  question.addEventListener('input', () => sync(question.value))
-  ask.addEventListener('submit', event => {
-    event.preventDefault()
-    if (question.value.trim()) askAll(question.value.trim())
-    else select('topic', prompts[turn].topic)
-  })
+  byId('ask-choose').addEventListener('click', menu.open)
+  answer.addEventListener('click', () => typed ? askAll(typed) : select('topic', prompts[turn].topic))
   stage.addEventListener('pointerenter', event => { overStage = event.pointerType !== 'touch' })
   stage.addEventListener('pointerleave', () => { overStage = false })
   for (const tab of tabs) tab.addEventListener('click', () => show(tab.dataset.view))

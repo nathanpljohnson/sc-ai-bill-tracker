@@ -1,5 +1,6 @@
-import { billCount, element, fixSpelling, findMembers, loadLegislature, memberLink, normalize, readBills, searchBills, searchWords } from './bills.js?v=opening-1'
-import { createOpening, createYou } from './home.js?v=opening-1'
+import { billCount, element, fixSpelling, findMembers, loadLegislature, memberLink, normalize, readBills, searchBills, searchWords } from './bills.js?v=question-3'
+import { createHero } from './hero.js?v=question-3'
+import { createCould } from './home.js?v=question-3'
 
 const form = document.getElementById('bill-search')
 const finder = document.getElementById('bill-finder')
@@ -107,7 +108,7 @@ function closeFacets() {
 }
 
 document.addEventListener('click', event => {
-  if (!facetGrid.contains(event.target) && !event.target.closest('a[href="#referrals-title"]')) closeFacets()
+  if (!facetGrid.contains(event.target)) closeFacets()
 })
 facetGrid.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return
@@ -331,16 +332,6 @@ clear.addEventListener('click', () => {
   apply()
   resultHeading.focus({ preventScroll: true })
 })
-document.querySelector('a[href="#referrals-title"]').addEventListener('click', event => {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  event.preventDefault()
-  closeFacets()
-  const committee = facets.find(({ key }) => key === 'committee')
-  committee.details.open = true
-  history.replaceState(null, '', location.pathname + location.search + '#referrals-title')
-  committee.summary.focus({ preventScroll: true })
-  form.closest('.finder-controls').scrollIntoView({ block: 'start' })
-})
 window.addEventListener('popstate', readLocation)
 finder.hidden = form.hidden = false
 source.hidden = topicIndex.hidden = true
@@ -349,5 +340,22 @@ loadLegislature(bills).then(data => {
   members = data.members
   if (query.value) apply(location.hash, false)
 }).catch(() => {})
-createOpening(bills)
-createYou(bills)
+createCould(bills)
+
+function start(change) {
+  for (const { options } of facets) for (const { input } of options) input.checked = false
+  query.value = ''
+  change()
+  apply('#bills')
+  resultHeading.focus({ preventScroll: true })
+  form.closest('.directory').scrollIntoView()
+}
+createHero({
+  bills, title: 'What is South Carolina doing about', views: ['wall', 'connections', 'groups', 'chamber', 'districts', 'progress'],
+  search: text => searchBills(bills, text),
+  askAll: text => start(() => { query.value = text }),
+  select: (key, value) => start(() => { facets.find(facet => facet.key === key).options.find(option => option.value === value).input.checked = true })
+})
+const moved = bills.filter(bill => bill.row.dataset.stage !== 'In committee').length
+document.getElementById('hero-fact').append(`${bills.length} AI-related bills filed for 2027–\u206028. ${moved ? `${moved} ${moved === 1 ? 'has' : 'have'}` : 'None has'} left committee. `,
+  element('a', { href: '#this-week' }, 'See what’s new'))
