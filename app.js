@@ -1,20 +1,58 @@
-import { createBillMap } from './bill-map.js?v=bill-atlas-3'
-import { createReferralChart } from './referrals.js?v=referral-workspace-1'
-
-const form = document.querySelector('.filters')
-const groups = [...document.querySelectorAll('.bill-group')].map(section => ({
-  section,
-  rows: [...section.querySelectorAll('.bill')],
-  count: section.querySelector('.group-count'),
-  clusters: section.querySelectorAll('.bill-subgroup, .companion-set')
-}))
-const count = document.getElementById('count')
+const form = document.getElementById('bill-search')
+const finder = document.getElementById('bill-finder')
+const source = document.getElementById('bill-source')
+const topicIndex = document.querySelector('.topic-index')
+const query = document.getElementById('bill-query')
+const topicSelect = form.elements.topic
+const committeeSelect = form.elements.committee
+const topicField = document.getElementById('finder-topic')
+const committeeField = document.getElementById('finder-committee')
+const resultHeading = document.getElementById('bill-results')
+const resultList = document.getElementById('finder-results')
+const empty = document.getElementById('finder-empty')
 const clear = document.getElementById('clear')
-createReferralChart(groups)
-const billMap = createBillMap(groups)
+const modeButtons = [...finder.querySelectorAll('[data-mode]')]
+const recentLimit = 10
+const groups = [...source.querySelectorAll('.bill-group')].map(section => ({
+  section,
+  rows: [...section.querySelectorAll('.bill')]
+}))
+const topicNames = new Map()
+let mode = 'all'
 
-function billCount(n) {
-  return `${n} ${n === 1 ? 'bill' : 'bills'}`
+function billCount(count) {
+  return `${count} ${count === 1 ? 'bill' : 'bills'}`
+}
+
+function normalize(text) {
+  return text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+    .replace(/\b([hs])[.\s]+(?=\d)/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim()
+}
+
+const bills = groups.flatMap(({ section, rows }) => {
+  const heading = section.querySelector('h3')
+  const topic = rows[0].dataset.topic
+  const topicName = heading.firstChild.textContent.trim()
+  topicNames.set(topic, topicName)
+  return rows.map(row => {
+    const link = row.querySelector('.bill-intro a')
+    const proposal = row.closest('.companion-set')?.querySelector('.companion-proposal')
+    const number = link.querySelector('.num')?.textContent || link.textContent.split('·').at(-1).trim()
+    const title = proposal?.querySelector('h4').textContent || link.lastChild.textContent.trim()
+    const description = (proposal || row).querySelector('.bill-preview')?.textContent || ''
+    const [sponsor, , action] = row.querySelectorAll('.bill-facts dd')
+    const date = action.querySelector('time')?.dateTime || ''
+    return {
+      row, title, description, number, topicName, date, sponsorText: sponsor.textContent,
+      action, href: link.href, search: normalize(`${row.dataset.q} ${topicName}`).split(' '),
+      titleKey: normalize(title), numberKey: normalize(number), committeeKey: normalize(row.dataset.committee),
+      sponsorKey: normalize(sponsor.textContent)
+    }
+  })
+})
+for (const [value, name] of topicNames) topicSelect.add(new Option(name, value))
+for (const committee of [...new Set(bills.map(bill => bill.row.dataset.committee).filter(Boolean))].sort()) {
+  committeeSelect.add(new Option(committee, committee))
 }
 
 const spectrum = document.querySelector('.atlas-spectrum')
@@ -47,7 +85,7 @@ spectrum.replaceChildren(...groups.map(({ section, rows }) => {
   const heading = section.querySelector('h3')
   const bar = document.createElement('a')
   const mark = document.createElement('span')
-  bar.href = location.pathname + '#' + heading.id
+  bar.href = location.pathname + '?' + new URLSearchParams({ topic: rows[0].dataset.topic }) + '#bills'
   bar.dataset.topic = heading.id
   bar.setAttribute('aria-label', `${heading.firstChild.textContent.trim()} · ${billCount(rows.length)}`)
   bar.style.setProperty('--share', rows.length / largestTopic)
@@ -71,9 +109,13 @@ spectrum.replaceChildren(...groups.map(({ section, rows }) => {
     showSpectrumReadout()
   })
   bar.addEventListener('click', event => {
-    if (bar.href !== location.href || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    openLinkedTopic()
+    form.reset()
+    topicSelect.value = rows[0].dataset.topic
+    mode = 'topic'
+    apply('#bills')
+    focusResults()
   })
   return bar
 }))
@@ -87,64 +129,183 @@ document.addEventListener('keydown', event => {
   }
 })
 
+
+function makeResult(bill) {
+  const item = document.createElement('li')
+  item.className = 'finder-bill'
+  const primary = document.createElement('div')
+  primary.className = 'finder-bill-main'
+  const context = document.createElement('p')
+  context.className = 'finder-bill-context'
+  const number = document.createElement('span')
+  number.className = 'finder-bill-number'
+  number.textContent = bill.number
+  const sponsor = document.createElement('span')
+  sponsor.className = 'finder-sponsor'
+  sponsor.textContent = bill.sponsorText
+  context.append(number, document.createTextNode(bill.topicName), sponsor)
+  const title = document.createElement('p')
+  title.className = 'finder-bill-title'
+  const link = document.createElement('a')
+  link.href = bill.href
+  link.textContent = bill.title
+  link.setAttribute('aria-label', `${bill.title} (${bill.number})`)
+  title.append(link)
+  const description = document.createElement('p')
+  description.className = 'finder-bill-description'
+  description.textContent = bill.description
+  primary.append(context, title, description)
+  const facts = document.createElement('dl')
+  facts.className = 'finder-bill-facts'
+  for (const [label, value] of [
+    ['Current committee', bill.row.dataset.committee || 'No committee listed'],
+    ['Latest action', bill.action]
+  ]) {
+    const fact = document.createElement('div')
+    const term = document.createElement('dt')
+    term.textContent = label
+    const definition = document.createElement('dd')
+    if (typeof value === 'string') definition.textContent = value
+    else definition.append(...[...value.childNodes].map(node => node.cloneNode(true)))
+    fact.append(term, definition)
+    facts.append(fact)
+  }
+  item.append(primary, facts)
+  return item
+}
+
+function renderResults(matches, groupBy) {
+  const groups = new Map()
+  for (const bill of matches) {
+    const label = groupBy === 'topic' ? bill.topicName
+      : groupBy === 'committee' ? bill.row.dataset.committee || 'No committee listed' : ''
+    if (!groups.has(label)) groups.set(label, [])
+    groups.get(label).push(bill)
+  }
+  resultList.replaceChildren(...[...groups].map(([label, bills]) => {
+    const group = document.createElement('div')
+    group.className = 'finder-result-group'
+    if (label) {
+      const heading = document.createElement('h4')
+      heading.textContent = label
+      const tally = document.createElement('span')
+      tally.textContent = billCount(bills.length)
+      heading.append(tally)
+      group.append(heading)
+    }
+    const list = document.createElement('ul')
+    list.setAttribute('role', 'list')
+    list.append(...bills.map(makeResult))
+    group.append(list)
+    return group
+  }))
+}
+
+function focusResults() {
+  resultHeading.focus({ preventScroll: true })
+  resultHeading.scrollIntoView({ block: 'start' })
+}
+
 function apply(hash = location.hash) {
   const filters = Object.fromEntries(new FormData(form))
-  const words = filters.q.toLowerCase().split(/\s+/).filter(Boolean)
-  let shown = 0
-  for (const group of groups) {
-    let groupShown = 0
-    for (const row of group.rows) {
-      const matches = ['topic', 'chamber', 'committee', 'stage'].every(
-        key => !filters[key] || row.dataset[key] === filters[key]
-      ) && words.every(word => row.dataset.q.includes(word))
-      row.hidden = !matches
-      groupShown += Number(matches)
-    }
-    for (const cluster of group.clusters) {
-      const visible = cluster.querySelectorAll('.bill:not([hidden])').length
-      cluster.hidden = visible === 0
-      const label = cluster.querySelector('.companion-label')
-      if (label) label.hidden = visible < 2
-    }
-    group.section.hidden = groupShown === 0
-    group.count.textContent = billCount(groupShown)
-    shown += groupShown
+  const phrase = normalize(filters.q)
+  const terms = phrase.split(' ').filter(Boolean)
+  const stopWords = new Set(['a', 'an', 'the', 'of', 'on', 'in', 'for', 'about', 'and', 'bill', 'bills'])
+  const keywords = terms.filter(word => !stopWords.has(word))
+  const words = keywords.length ? keywords : terms
+  const matches = bills.filter(bill => ['topic', 'committee', 'chamber', 'stage'].every(
+    key => !filters[key] || bill.row.dataset[key] === filters[key]
+  ) && words.every(word => {
+    const stem = word.length > 4 ? word.replace(/s$/, '') : word
+    return bill.search.some(token => token.startsWith(stem)) || bill.numberKey.includes(word)
+  }))
+
+  function rank(bill) {
+    if (!phrase || mode === 'recent') return 0
+    if (bill.numberKey === phrase || bill.numberKey.slice(1) === phrase) return 12
+    if (bill.titleKey.includes(phrase)) return 6
+    if (words.every(word => bill.committeeKey.includes(word) || bill.sponsorKey.includes(word))) return 4
+    return words.filter(word => bill.titleKey.includes(word)).length
   }
-  billMap.update()
+  matches.sort((a, b) => rank(b) - rank(a) || b.date.localeCompare(a.date) || a.number.localeCompare(b.number, undefined, { numeric: true }))
+
+  const visible = mode === 'recent' ? matches.slice(0, recentLimit) : matches
+  const scope = [topicNames.get(filters.topic), filters.committee].filter(Boolean).join(' · ')
+  const label = visible.length < matches.length
+    ? `${visible.length} most recent of ${billCount(matches.length)}` : billCount(matches.length)
+  resultHeading.textContent = matches.length ? [label, scope].filter(Boolean).join(' · ') : 'No matching bills'
+  empty.hidden = Boolean(matches.length)
   const active = Object.entries(filters).filter(([, value]) => value)
-  const route = filters.topic && filters.committee
-    ? ` · ${form.elements.topic.selectedOptions[0].text} → ${filters.committee}`
-    : ''
-  count.textContent = shown ? billCount(shown) + route : 'No bills match. Try fewer filters.'
-  clear.hidden = !active.length
+  clear.hidden = !active.length && mode === 'all'
+  clear.textContent = active.length ? 'Clear search and filters' : 'Show all bills'
+  topicField.hidden = mode !== 'topic' && !filters.topic
+  committeeField.hidden = mode !== 'committee' && !filters.committee
+  for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode))
+
+  const groupBy = mode === 'topic' ? (filters.topic ? 'committee' : 'topic')
+    : mode === 'committee' ? (filters.committee ? 'topic' : 'committee') : ''
+  renderResults(visible, groupBy)
   const params = new URLSearchParams(active)
-  const referral = new URLSearchParams(location.search).get('referral')
-  if (referral) params.set('referral', referral)
-  const query = params.size ? '?' + params : ''
-  history.replaceState(null, '', location.pathname + query + hash)
+  if (mode !== 'all') params.set('view', mode)
+  history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + hash)
 }
 
-for (const [key, value] of new URLSearchParams(location.search)) {
-  const field = form.elements.namedItem(key)
-  if (field && (field.type === 'search' || [...field.options].some(option => option.value === value))) {
-    field.value = value
+function readLocation() {
+  const params = new URLSearchParams(location.search)
+  const legacy = new URLSearchParams(params.get('band') || '')
+  const anchor = location.hash.slice(1)
+  const referral = params.get('referral')
+  const linkedTopic = groups.find(({ section }) => [anchor, referral].includes(section.querySelector('h3').id))
+  if (linkedTopic && !params.has('topic')) params.set('topic', linkedTopic.rows[0].dataset.topic)
+  if (!params.has('committee')) {
+    const linkedCommittee = legacy.get('committee') || referral
+    if (linkedCommittee) params.set('committee', linkedCommittee)
   }
+  form.reset()
+  for (const [key, value] of params) {
+    const field = form.elements.namedItem(key)
+    if (field && (field === query || [...field.options].some(option => option.value === value))) field.value = value
+  }
+  const view = params.get('view')
+  mode = ['topic', 'committee', 'recent'].includes(view) ? view
+    : committeeSelect.value || anchor === 'referrals-title' ? 'committee' : topicSelect.value ? 'topic' : 'all'
+  finder.querySelector('.finder-filters').open = Boolean(form.elements.chamber.value || form.elements.stage.value)
+  const hash = linkedTopic || anchor === 'referral-results' ? '#bills' : location.hash
+  apply(hash)
+  if (linkedTopic || anchor === 'referral-results') focusResults()
 }
-form.addEventListener('input', () => apply())
-form.addEventListener('submit', event => event.preventDefault())
+
+query.addEventListener('input', () => apply())
+finder.addEventListener('change', event => {
+  if (event.target.matches('select')) apply()
+})
+form.addEventListener('submit', event => {
+  event.preventDefault()
+  focusResults()
+})
+for (const button of modeButtons) {
+  button.addEventListener('click', () => {
+    mode = button.dataset.mode
+    if (mode !== 'topic') topicSelect.value = ''
+    if (mode !== 'committee') committeeSelect.value = ''
+    apply()
+    if (mode === 'topic') topicSelect.focus()
+    if (mode === 'committee') committeeSelect.focus()
+  })
+}
 clear.addEventListener('click', () => {
   form.reset()
+  mode = 'all'
   apply()
-  form.elements.q.focus()
+  resultHeading.focus({ preventScroll: true })
 })
-apply()
-
-function openLinkedTopic() {
-  if (billMap.openTopic(location.hash.slice(1))) {
-    const heading = document.getElementById('bills')
-    heading.focus({ preventScroll: true })
-    heading.scrollIntoView()
-  }
-}
-window.addEventListener('hashchange', openLinkedTopic)
-openLinkedTopic()
+document.querySelector('a[href="#referrals-title"]').addEventListener('click', () => {
+  mode = 'committee'
+  topicSelect.value = ''
+  apply('#referrals-title')
+  committeeSelect.focus()
+})
+window.addEventListener('popstate', readLocation)
+finder.hidden = form.hidden = false
+source.hidden = topicIndex.hidden = true
+readLocation()

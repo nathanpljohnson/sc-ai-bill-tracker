@@ -6,13 +6,13 @@
 <title>South Carolina AI Bill Tracker</title>
 <meta name="description" content="46 bills on AI, data centers and surveillance tech are filed for the 2027–28 session. None has made it out of committee yet.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=referral-workspace-1">
+<link rel="stylesheet" href="style.css?v=bill-finder-1">
 </head>
 <body class="atlas-home">
 <header class="atlas-header">
   <div class="atlas-topbar wrap">
     <a class="atlas-wordmark" href="./">SC Bill Tracker</a>
-    <nav class="atlas-nav" aria-label="Tracker sections"><a href="#bills">Bill map</a><a href="#referrals-title">Committee referrals</a><a href="#this-week">This week</a></nav>
+    <nav class="atlas-nav" aria-label="Tracker sections"><a href="#bills">Find bills</a><a href="#referrals-title">Committees</a><a href="#this-week">This week</a></nav>
   </div>
   <div class="wrap">
     <div class="atlas-hero">
@@ -20,7 +20,14 @@
         <p class="atlas-session">South Carolina · 2027–28 session</p>
         <h1>AI Bill Tracker</h1>
         <p class="lead">Follow South Carolina legislation on AI, data centers, and surveillance technology.</p>
-        <div class="atlas-hero-actions"><a class="atlas-cta" href="#bills">Explore the bills</a><a class="atlas-update-link" href="#this-week">See what changed</a></div>
+        <form id="bill-search" class="finder-search" role="search" hidden>
+          <label for="bill-query">Find a bill</label>
+          <div class="finder-search-field">
+            <input id="bill-query" type="search" name="q" placeholder="Try insurance denials" autocomplete="off">
+            <button type="submit">Search</button>
+          </div>
+        </form>
+        <div class="atlas-hero-actions"><a class="atlas-update-link" href="#this-week">See what changed this week</a></div>
       </div>
       <div class="atlas-snapshot">
         <p><strong>46</strong> bills filed <span>All in committee</span></p>
@@ -37,7 +44,7 @@
   </div>
 </header>
 <main class="wrap">
-<section class="directory" aria-labelledby="bills"><h2 id="bills" tabindex="-1">Explore bills by topic</h2>
+<section class="directory" aria-labelledby="bills"><h2 id="bills" tabindex="-1">Explore the bills</h2>
 <nav class="topic-index" aria-label="Bill topics">
   <ul role="list">
   <li><a href="#topic-1">Consumer protection</a></li>
@@ -53,40 +60,33 @@
   <li><a href="#topic-11">Other bills that mention AI</a></li>
   </ul>
 </nav>
-<div class="atlas-search">
-<form class="filters" role="search">
-<label class="grow">Search<input type="search" name="q" placeholder="Chatbots or H.3625"></label>
-<details class="atlas-filters"><summary>Filters</summary><div class="atlas-filter-fields">
-<label>Topic<select name="topic"><option value="">All topics</option><option value="Autonomous vehicles">Driverless vehicles</option><option value="Chatbots &amp; minors">Chatbots &amp; kids</option><option value="Computing rights">Computing rights</option><option value="Consumer protection">Consumer protection</option><option value="Data centers">Data centers</option><option value="Deepfakes &amp; likeness">Deepfakes &amp; identity</option><option value="Education">Schools</option><option value="Government use &amp; rights">Government use &amp; rights</option><option value="Healthcare &amp; insurance">Health care &amp; insurance</option><option value="License plate readers">License plate readers</option><option value="Other bills that mention AI">Other bills that mention AI</option></select></label>
-<label>Chamber<select name="chamber"><option value="">Both</option><option>House</option><option>Senate</option></select></label>
-<label>Committee<select name="committee"><option value="">All committees</option><option>House Education and Public Works</option><option>House Judiciary</option><option>House Labor, Commerce and Industry</option><option>House Ways and Means</option><option>Senate Banking and Insurance</option><option>Senate Education</option><option>Senate Judiciary</option><option>Senate Labor, Commerce and Industry</option><option>Senate Medical Affairs</option><option>Senate Transportation</option></select></label>
-<label>Status<select name="stage"><option value="">Any status</option><option>In committee</option><option>Cleared committee</option><option>Passed one chamber</option><option>Passed both chambers</option><option>Became law</option></select></label>
-</div></details>
-</form>
-<p class="count" id="bill-results" tabindex="-1"><span id="count" aria-live="polite">46 bills</span> <button type="button" id="clear" hidden>Clear filters</button></p>
-</div>
-<section class="bill-map" aria-labelledby="bill-map-title" hidden>
-  <div class="map-bar">
-    <div>
-      <h3 id="bill-map-title">Bill map</h3>
-      <p>Choose a topic for proposal titles or select a bill number to preview it.</p>
+<div class="finder" id="bill-finder" hidden>
+  <div id="referrals-title" class="finder-controls">
+    <div class="finder-modes" role="group" aria-label="Browse bills">
+      <button type="button" data-mode="all" aria-pressed="true">All bills</button>
+      <button type="button" data-mode="topic" aria-pressed="false">By topic</button>
+      <button type="button" data-mode="committee" aria-pressed="false">By committee</button>
+      <button type="button" data-mode="recent" aria-pressed="false">Recently updated</button>
     </div>
-    <label class="map-topic-label">Map view
-      <select id="map-topic"><option value="">All topics</option></select>
-    </label>
+    <div class="finder-scopes">
+      <label id="finder-topic" hidden>Topic<select name="topic" form="bill-search"><option value="">All topics</option></select></label>
+      <label id="finder-committee" hidden>Committee<select name="committee" form="bill-search"><option value="">All committees</option></select></label>
+      <details class="finder-filters">
+        <summary>More filters</summary>
+        <div class="finder-filter-fields">
+          <label>Chamber<select name="chamber" form="bill-search"><option value="">Both chambers</option><option>House</option><option>Senate</option></select></label>
+          <label>Status<select name="stage" form="bill-search"><option value="">Any status</option><option>In committee</option><option>Cleared committee</option><option>Passed one chamber</option><option>Passed both chambers</option><option>Became law</option></select></label>
+        </div>
+      </details>
+    </div>
   </div>
-  <div class="map-viewport">
-    <div class="map-world"></div>
-    <p class="map-empty" hidden>No bills match the current filters.</p>
+  <div class="finder-results-bar">
+    <h3 id="bill-results" tabindex="-1" aria-live="polite" aria-atomic="true"></h3>
+    <button type="button" id="clear" hidden>Clear search and filters</button>
   </div>
-</section>
-<dialog id="map-preview" aria-labelledby="map-preview-title">
-  <div class="map-preview-bar">
-    <h3 id="map-preview-title">Bill preview</h3>
-    <form method="dialog"><button type="submit" autofocus>Close preview</button></form>
-  </div>
-  <div class="map-preview-body"></div>
-</dialog>
+  <p id="finder-empty" class="finder-empty" hidden>Try a bill number, sponsor name, or broader topic. You can also clear the filters to see all bills.</p>
+  <div id="finder-results"></div>
+</div>
 <div id="bill-source">
 <section class="bill-group" aria-labelledby="topic-1">
   <h3 id="topic-1">Consumer protection <span class="group-count">2 bills</span></h3>
@@ -679,26 +679,6 @@
 </section>
 </div>
 </section>
-<section class="referrals" aria-labelledby="referrals-title" hidden>
-  <h2 id="referrals-title">Where bills are referred</h2>
-  <p id="referrals-help">Choose a topic to see where its bills went, or a committee to see what’s on its docket.</p>
-  <div class="referral-controls">
-    <label>Topic <select id="referral-topic"><option value="">All topics</option></select></label>
-    <label>Committee <select id="referral-committee"><option value="">All committees</option></select></label>
-    <div class="referral-overview"><p id="referral-overview"></p><a id="referral-view-bills" href="#referral-results" hidden>View bills</a></div>
-  </div>
-  <div class="chart-frame">
-    <svg id="referral-chart" role="group" aria-labelledby="referrals-title" aria-describedby="referrals-help"></svg>
-  </div>
-  <p id="referral-status" class="visually-hidden" role="status"></p>
-  <section class="referral-results" id="referral-results" tabindex="-1" aria-labelledby="referral-results-title" hidden>
-    <div class="referral-results-header">
-      <h3 id="referral-results-title">Matching bills</h3>
-      <p id="referral-results-summary"></p>
-    </div>
-    <div class="referral-results-list"></div>
-  </section>
-</section>
 <section class="atlas-status" aria-labelledby="session-progress"><h2 id="session-progress">Session progress</h2>
 <ol class="rail"><li><span class="stage">In committee</span><span class="n">46</span><span class="marks" aria-hidden="true"><a tabindex="-1" class="core" href="bills/S196.html" title="S.196 AI Consumer Protections Act"></a><a tabindex="-1" class="core" href="bills/H3608.html" title="H.3608 AI Accountability Program"></a><a tabindex="-1" class="core" href="bills/H3625.html" title="H.3625 Right to Compute Act"></a><a tabindex="-1" class="core" href="bills/S199.html" title="S.199 Right to Compute Act"></a><a tabindex="-1" class="core" href="bills/S66.html" title="S.66 Conversational AI Safety Act"></a><a tabindex="-1" class="core" href="bills/H3569.html" title="H.3569 Protecting Children from Chatbots Act"></a><a tabindex="-1" class="core" href="bills/H3571.html" title="H.3571 Chatbot Protection Act"></a><a tabindex="-1" class="core" href="bills/S203.html" title="S.203 Chatbot Protection Act"></a><a tabindex="-1" class="core" href="bills/S188.html" title="S.188 AI in Healthcare Regulatory Act"></a><a tabindex="-1" class="core" href="bills/S169.html" title="S.169 AI &amp; Therapy"></a><a tabindex="-1" class="core" href="bills/S190.html" title="S.190 AI in Insurance Denials"></a><a tabindex="-1" class="core" href="bills/S194.html" title="S.194 AI in Prior Authorization"></a><a tabindex="-1" class="core" href="bills/S107.html" title="S.107 Physician Review of AI Decisions"></a><a tabindex="-1" class="core" href="bills/S197.html" title="S.197 SMART Act (AI in Schools)"></a><a tabindex="-1" class="core" href="bills/H3593.html" title="H.3593 AI in Public Schools"></a><a tabindex="-1" class="core" href="bills/H3743.html" title="H.3743 Devices &amp; Gen-AI in K-2"></a><a tabindex="-1" class="core" href="bills/S200.html" title="S.200 Election Deepfakes"></a><a tabindex="-1" class="core" href="bills/H3133.html" title="H.3133 AI Voyeurism Images"></a><a tabindex="-1" class="core" href="bills/H3134.html" title="H.3134 &quot;Nudify&quot; Tool Liability"></a><a tabindex="-1" class="core" href="bills/H3636.html" title="H.3636 Likeness Property Right"></a><a tabindex="-1" class="core" href="bills/H3654.html" title="H.3654 SC Digital Bill of Rights"></a><a tabindex="-1" class="core" href="bills/H3140.html" title="H.3140 No AI Personhood"></a><a tabindex="-1" class="core" href="bills/S207.html" title="S.207 Autonomous Vehicle Safety &amp; Innovation Act"></a><a tabindex="-1" class="adjacent" href="bills/H3107.html" title="H.3107 No Data Center Incentives"></a><a tabindex="-1" class="adjacent" href="bills/H3252.html" title="H.3252 Data Center Community Protection Act"></a><a tabindex="-1" class="adjacent" href="bills/H3253.html" title="H.3253 Data Center Development Act"></a><a tabindex="-1" class="adjacent" href="bills/H3254.html" title="H.3254 Responsible Data Center Development Act"></a><a tabindex="-1" class="adjacent" href="bills/H3255.html" title="H.3255 Data Center Accountability &amp; Ratepayer Protection Act"></a><a tabindex="-1" class="adjacent" href="bills/H3282.html" title="H.3282 Ratepayer Protection &amp; Large Load Act"></a><a tabindex="-1" class="adjacent" href="bills/H3316.html" title="H.3316 Data Center Moratorium to 2029"></a><a tabindex="-1" class="adjacent" href="bills/H3688.html" title="H.3688 Large Data Center Pause"></a><a tabindex="-1" class="adjacent" href="bills/H3693.html" title="H.3693 Data Center Accountability Act"></a><a tabindex="-1" class="adjacent" href="bills/H3742.html" title="H.3742 Data Center Certification"></a><a tabindex="-1" class="adjacent" href="bills/S61.html" title="S.61 Data Center Accountability &amp; Development Act"></a><a tabindex="-1" class="adjacent" href="bills/S110.html" title="S.110 Data Center Biomass Mandate"></a><a tabindex="-1" class="adjacent" href="bills/H3680.html" title="H.3680 License Plate Reader Rules"></a><a tabindex="-1" class="adjacent" href="bills/H3739.html" title="H.3739 Protection from Mass Surveillance Act"></a><a tabindex="-1" class="adjacent" href="bills/H3767.html" title="H.3767 License Plate Reader Rules &amp; Training"></a><a tabindex="-1" class="adjacent" href="bills/H3490.html" title="H.3490 License Plate Reader Limits"></a><a tabindex="-1" class="adjacent" href="bills/H3138.html" title="H.3138 No Flock Cameras (Marlboro Co.)"></a><a tabindex="-1" class="minor" href="bills/S108.html" title="S.108 Fair Insurance Rating Act"></a><a tabindex="-1" class="minor" href="bills/S206.html" title="S.206 Platform Trust &amp; Fraud"></a><a tabindex="-1" class="minor" href="bills/H3640.html" title="H.3640 Age-Appropriate Design Code Act"></a><a tabindex="-1" class="minor" href="bills/S204.html" title="S.204 Age-Appropriate Design Code Act"></a><a tabindex="-1" class="minor" href="bills/H3645.html" title="H.3645 Legislative Advisory Councils"></a><a tabindex="-1" class="minor" href="bills/H3177.html" title="H.3177 Protection of Minors from Pornography and Obscenities Act"></a></span></li><li><span class="stage">Cleared committee</span><span class="n">0</span><span class="marks" aria-hidden="true"></span></li><li><span class="stage">Passed one chamber</span><span class="n">0</span><span class="marks" aria-hidden="true"></span></li><li><span class="stage">Passed both chambers</span><span class="n">0</span><span class="marks" aria-hidden="true"></span></li><li><span class="stage">Became law</span><span class="n">0</span><span class="marks" aria-hidden="true"></span></li></ol>
 <p class="legend"><span><i class="core"></i>Mainly about AI</span><span><i class="adjacent"></i>Data centers, plate readers, self-driving cars</span><span><i class="minor"></i>Other topic with an AI provision</span></p>
@@ -708,6 +688,6 @@
 <p>Summaries are a plain-English reading of each bill's text, not legal advice. Check the bill itself before relying on any point.</p>
 <p>Bill text and status come from the <a href="https://www.scstatehouse.gov">South Carolina General Assembly</a>. Sponsor names follow the official <a href="https://www.scstatehouse.gov/member?chamber=H">House</a> and <a href="https://www.scstatehouse.gov/member?chamber=S">Senate</a> member directories. This is an independent project, not a site of the General Assembly.</p>
 </div></footer>
-<script type="module" src="app.js?v=referral-workspace-1"></script>
+<script type="module" src="app.js?v=bill-finder-1"></script>
 </body>
 </html>
