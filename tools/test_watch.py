@@ -67,4 +67,12 @@ def test_front_page_lists_hearings_and_new_bills():
     bill = Bill('H1', 'General Bill', [(date(2026, 12, 10), 'House', 'Prefiled')])
     spot = hearings.Hearing(date(2027, 1, 19), '10:00 am', 'Blatt Room 516', 'Judiciary <Full>', None)
     text = news({'H1': bill}, {'H1': 'One'}, date(2027, 1, 13), {'H1': spot}, {'H9': 'Two & more'})
-    assert 'Coming up:' in text and 'Judiciary &lt;Full&gt;, 10:00 am' in text and '<b>H.9</b> Two &amp; more' in text
+    assert 'Hearing</strong><time datetime="2027-01-19">January 19' in text and 'Judiciary &lt;Full&gt;, 10:00 am' in text and '<b>H.9</b> Two &amp; more' in text
+
+
+def test_upcoming_skips_a_clock_time_that_has_passed(monkeypatch):
+    from datetime import datetime
+    monkeypatch.setattr(hearings, 'get', lambda url: PAGE.encode())
+    monkeypatch.setattr(hearings, 'agenda_text', lambda url: 'H. 3688')
+    assert not hearings.upcoming({'H3569', 'H3688'}, date(2027, 1, 19), datetime(2027, 1, 19, 10, 1)).get('H3569')
+    assert hearings.upcoming({'H3688'}, date(2027, 1, 19), datetime(2027, 1, 19, 10, 1))['H3688'].day == date(2027, 1, 20)

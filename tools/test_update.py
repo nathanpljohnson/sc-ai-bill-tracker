@@ -46,8 +46,8 @@ def test_going_back_to_committee_resets_the_stage():
 
 def test_news_shows_this_week_then_the_latest():
     bills = {'H1': bill((12, 'House', 'Referred to Committee on Judiciary'), (13, 'House', 'Committee report: Favorable Judiciary'))}
-    assert '1 bill moved in the past week' in news(bills, {'H1': 'Act'}, date(2027, 1, 15))
-    assert 'No bill moved in the past week. The latest:' in news(bills, {'H1': 'Act'}, date(2027, 2, 15))
+    assert 'House Judiciary approved it' in news(bills, {'H1': 'Act'}, date(2027, 1, 15))
+    assert 'no bills moved this week' in news(bills, {'H1': 'Act'}, date(2027, 2, 15))
 
 
 def test_unfamiliar_wording_is_reported():

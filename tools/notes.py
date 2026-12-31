@@ -6,6 +6,7 @@ from pathlib import Path
 
 from filings import FOLDER, mentions, official, plain
 from hearings import SITE, get
+from local import COUNTY
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -56,14 +57,26 @@ def waiting():
             + (f'\n\nTo add it, write its page. To drop it, delete {number} from `tools/found.json`.' if sure else '\n\nTo add it, write its page. Otherwise, close this.'))
     for path in sorted((ROOT / 'bills').glob('*.html')):
         page, number = path.read_text(), path.stem
-        if note := re.search(r'<p class="amended">Amended (.*?)\. This', page):
+        if note := re.search(r'<p class="amended"><b>Amended (.*?)\. We haven’t', page):
             read, summary = re.search(r'<p class="what" data-read="([\d-]+)">(.*?)</p>', page, re.S).groups()
             if versions(number)[-1][:8] <= read.replace('-', ''):
                 continue
             yield f'{number[0]}.{number[1:]} was amended {note[1]}: check the summary', lambda number=number, read=read, summary=summary: (
                 f'Our summary:\n> {plain(summary)}\n\nWhat changed in the bill:\n{amended_note(number, read)}\n\n'
                 f'Official page: {SITE}/billsearch.php?billnumbers={number[1:]}&session=127&summary=B\n\n'
-                f'After checking the summary in `bills/{number}.html`, set its `data-read` to that day. The note on the page then goes away.')
+                f'After reading the new version, add it to `{number}` in `tools/reviews.json`: the date, the version (`{versions(number)[-1]}`), what changed in plain English, and the new wording. '
+                'The next update puts that wording on every page and clears the note.')
+
+
+    nearby = json.loads((ROOT / 'tools/local.json').read_text())
+    if year := nearby.get('county_gap'):
+        yield f'Greenville County’s {year} agendas are missing', lambda: (
+            f'The site reads {COUNTY}, which has no {year} council folder. The county said it was moving to https://public.govinity.com/portal/greenvillecounty, '
+            'so `tools/local.py` may need to read that instead. The Greenville page says recent county items may be missing until this is fixed.')
+    for item in nearby['new']:
+        yield f'New Greenville mention: {item["meeting"]} {item["sort"]}, {item["day"]}', lambda item=item: (
+            f'It mentions {", ".join(item["words"])}.\n\nOfficial record: {item["link"]}\n\n'
+            'If it matters, add an item to `tools/local.json` that links to it. If not, add the link to `dismissed` with the reason.')
 
 
 def main():

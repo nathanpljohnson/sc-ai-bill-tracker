@@ -42,12 +42,13 @@ export function readBills(source) {
       const link = row.querySelector('.bill-intro a')
       const proposal = row.closest('.companion-set')?.querySelector('.companion-proposal')
       const number = link.querySelector('.num')?.textContent || link.textContent.split('·').at(-1).trim()
-      const title = proposal?.querySelector('h4').textContent || link.lastChild.textContent.trim()
-      const description = (proposal || row).querySelector('.bill-preview')?.textContent || ''
+      const words = name => (row.querySelector(name) || proposal?.querySelector(name))?.textContent || ''
+      const title = row.dataset.title || proposal?.querySelector('h4').textContent || link.lastChild.textContent.trim()
+      const description = words('.bill-preview')
       const [sponsor, , action] = row.querySelectorAll('.bill-facts dd')
       const date = action.querySelector('time')?.dateTime || ''
       return {
-        row, title, description, number, topicName, date, sponsorText: sponsor.textContent,
+        row, title, description, short: words('.bill-short') || description, number, topicName, date, sponsorText: sponsor.textContent,
         id: link.getAttribute('href').match(/(\w+)\.html/)[1], color: issues[row.dataset.topic]?.[1] || '#0066cc',
         action, href: link.href, search: normalize(`${row.dataset.q} ${topicName}`).split(' '),
         titleKey: normalize(title), numberKey: normalize(number), committeeKey: normalize(row.dataset.committee),
@@ -55,6 +56,11 @@ export function readBills(source) {
       }
     })
   })
+}
+
+export function billStatus({ row: { dataset } }, fallback = '') {
+  const amendment = { pending: 'Amended, changes not reviewed yet', reviewed: 'Summary covers the amendment' }[dataset.review]
+  return [dataset.status || fallback, amendment, dataset.hearing && 'Hearing scheduled'].filter(Boolean).join(' · ')
 }
 
 export function searchWords(phrase) {

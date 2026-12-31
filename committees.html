@@ -14,26 +14,34 @@
 <meta property="og:url" content="https://nathanpljohnson.github.io/sc-ai-bill-tracker/committees.html">
 <meta property="og:image" content="https://nathanpljohnson.github.io/sc-ai-bill-tracker/assets/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=question-5">
+<link rel="stylesheet" href="style.css?v=question-7">
 </head>
 <body class="atlas-home">
 <div class="site-bar">
   <div class="site-bar-inner">
     <a class="site-name" href="./"><span>South Carolina</span> AI Bill Tracker</a>
-    <nav class="site-nav" aria-label="Site"><a href="./">Home</a><a href="./#bills">Bills</a><a href="legislators.html">Legislators</a><a href="committees.html" aria-current="page">Committees</a><a href="./#this-week">This week</a></nav>
+    <nav class="site-nav" aria-label="Site"><a href="./">Home</a><a href="./#bills">Bills</a><a href="legislators.html">Legislators</a><a href="committees.html" aria-current="page">Committees</a><a href="./#this-week">This week</a><a href="greenville.html">Greenville</a></nav>
     <a class="site-ask" href="affects.html">How does this affect me?</a>
   </div>
 </div>
 <main>
 <noscript><div class="wrap"><h1 class="plain-title">Committees</h1><p>This page needs JavaScript. You can also <a href="./#bills">see every bill and its committee</a>.</p></div></noscript>
 <p class="wrap" id="problem" hidden>The committees could not load. Check your connection and try again.</p>
-<section class="hero" id="hero" aria-label="Topics and committees"></section>
-<div class="wrap committees" id="all" hidden><div class="committee-grid" id="committees"></div></div>
+<section class="hero" id="hero" aria-label="Which committees are handling bills"></section>
+<section class="wrap committees" id="all" aria-labelledby="committee-directory-title" hidden>
+  <h2 id="committee-directory-title">Committees</h2>
+  <div class="committee-search">
+    <label for="committee-query">Search committees</label>
+    <input id="committee-query" type="search" placeholder="Try Judiciary or Senate" autocomplete="off">
+    <p id="committee-count" role="status"></p>
+  </div>
+  <div class="committee-grid" id="committees"></div>
+</section>
 </main>
 <footer><div class="wrap">
 <p>Summaries are a plain-English reading of each bill's text, not legal advice. Check the bill itself before relying on any point.</p>
 <p>Bill text and status come from the <a href="https://www.scstatehouse.gov">South Carolina General Assembly</a>. Sponsor names follow the official <a href="https://www.scstatehouse.gov/member?chamber=H">House</a> and <a href="https://www.scstatehouse.gov/member?chamber=S">Senate</a> member directories. This is an independent project, not a site of the General Assembly.</p>
 </div></footer>
-<script type="module" src="committees.js?v=question-5"></script>
+<script type="module" src="committees.js?v=question-7"></script>
 </body>
 </html>

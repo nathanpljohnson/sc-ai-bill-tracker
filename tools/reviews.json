@@ -1,0 +1,210 @@
+{
+  "H3107": {
+    "covers": "Any state or local government that would offer incentives to a data center of 1 megawatt or more.",
+    "exempt": []
+  },
+  "H3133": {
+    "covers": "Anyone who secretly records someone, or who makes, sells or shares a realistic fake of them.",
+    "exempt": [
+      "News gathering, store security cameras and police work are exempt from the peeping-tom offense only."
+    ]
+  },
+  "H3134": {
+    "covers": "Developers who design, promote or run tools in a way that enables fake intimate images of real people.",
+    "exempt": [
+      "Neutral, general-purpose tools that aren’t marketed for intimate images."
+    ]
+  },
+  "H3140": {
+    "covers": "Courts, the legislature, and state and local bodies that make rules or decide cases.",
+    "exempt": []
+  },
+  "H3252": {
+    "covers": "New data centers of 1 megawatt or more, and major expansions of existing ones.",
+    "exempt": [
+      "Projects with every final approval before the bill becomes law."
+    ]
+  },
+  "H3253": {
+    "covers": "New data centers of 1 megawatt or more. Rules get stricter above 10 and 50 megawatts.",
+    "exempt": [
+      "Data centers that applied before the bill becomes law, unless they later grow by more than 50%.",
+      "Sites of 1 to 10 megawatts don’t need a shutdown plan."
+    ]
+  },
+  "H3254": {
+    "covers": "Proposed data centers of any size.",
+    "exempt": [
+      "Projects with every final approval before the bill becomes law.",
+      "Computers that only support a business doing something else."
+    ]
+  },
+  "H3255": {
+    "covers": "Data centers that use 20 megawatts or more, or 100,000 gallons of water a day.",
+    "exempt": [
+      "Sites already running skip the location, clean-energy and community-agreement rules. They still owe the fee, reports and power cuts."
+    ]
+  },
+  "H3282": {
+    "covers": "Any new power customer expected to need 50 megawatts or more, not only data centers.",
+    "exempt": []
+  },
+  "H3316": {
+    "covers": "New data centers of 1 megawatt or more, and the state and local governments that approve them.",
+    "exempt": []
+  },
+  "H3569": {
+    "covers": "Chatbots with 500,000 or more monthly users worldwide.",
+    "exempt": [
+      "Bots a business uses only for customer service.",
+      "Tools not offered to the public, such as workplace, clinical and university research tools."
+    ]
+  },
+  "H3571": {
+    "covers": "Anyone who makes or distributes an AI chatbot, whatever its size.",
+    "exempt": [
+      "Bots that only follow a script or menu."
+    ]
+  },
+  "H3593": {
+    "covers": "Public schools, charter schools, school districts and their AI vendors. Private schools aren’t included.",
+    "exempt": []
+  },
+  "H3608": {
+    "covers": "Public and private organizations of any size that use AI for major decisions about people.",
+    "exempt": []
+  },
+  "H3625": {
+    "covers": "State and local governments, plus whoever runs critical infrastructure controlled by AI.",
+    "exempt": []
+  },
+  "H3636": {
+    "covers": "Anyone who uses a person’s name, photo, voice or likeness in ads or fundraising without permission, or publishes their voice or likeness. It also covers tools made mainly to do that.",
+    "exempt": []
+  },
+  "H3645": {
+    "covers": "The legislature. It puts no rules on companies or residents.",
+    "exempt": []
+  },
+  "H3654": {
+    "covers": "State and local governments and anyone acting for them, plus some companies, such as those handling data on 100,000 or more residents.",
+    "exempt": []
+  },
+  "H3688": {
+    "covers": "Data centers with 25 or more acres, 5 or more megawatts, over $1M in incentives, or over 3M gallons of water a month.",
+    "exempt": [
+      "Projects already permitted or under construction by January 12, 2027.",
+      "Expansions inside an existing data center’s site."
+    ]
+  },
+  "H3693": {
+    "covers": "Data centers of 25 megawatts or more.",
+    "exempt": [
+      "Government sites used only for government work.",
+      "Existing projects with a signed power agreement and substantial construction are partly exempt."
+    ]
+  },
+  "H3739": {
+    "covers": "State and local government, including police and contractors working for them.",
+    "exempt": [
+      "Toll collection."
+    ]
+  },
+  "H3742": {
+    "covers": "New data centers of 10 megawatts or more.",
+    "exempt": [
+      "Data centers that applied before the bill becomes law, unless they later grow by more than 50%."
+    ]
+  },
+  "H3743": {
+    "covers": "The Department of Education. Districts and charter schools could choose whether to adopt its policy.",
+    "exempt": []
+  },
+  "S61": {
+    "covers": "Data centers of 50 megawatts or more. Sites of 25 to 50 megawatts have to report.",
+    "exempt": [
+      "Sites running, under a power contract or locally approved before January 1, 2027 skip the state permit.",
+      "Telecom facilities, and computers that only support another business."
+    ]
+  },
+  "S66": {
+    "covers": "Chatbots built for open-ended, human-like conversation with the public.",
+    "exempt": [
+      "Business, developer and single-topic tools.",
+      "Basic voice assistants."
+    ]
+  },
+  "S107": {
+    "covers": "Health insurance coverage decisions.",
+    "exempt": []
+  },
+  "S108": {
+    "covers": "Companies that sell auto and homeowners insurance.",
+    "exempt": []
+  },
+  "S110": {
+    "covers": "New data centers of 50 megawatts or more.",
+    "exempt": [
+      "Telecom facilities."
+    ]
+  },
+  "S169": {
+    "covers": "Therapists, and any company that offers therapy.",
+    "exempt": [
+      "Religious counseling and peer support.",
+      "Public self-help materials that don’t claim to be therapy."
+    ]
+  },
+  "S188": {
+    "covers": "Health care providers licensed or certified in South Carolina.",
+    "exempt": []
+  },
+  "S190": {
+    "covers": "State-regulated health insurers, HMOs and the State Health Plan.",
+    "exempt": [
+      "Employers’ self-funded plans, Medicare Advantage and Medicaid managed care, where federal law controls."
+    ]
+  },
+  "S194": {
+    "covers": "State-regulated health insurers, HMOs and the State Health Plan.",
+    "exempt": []
+  },
+  "S196": {
+    "covers": "Companies doing business in South Carolina that make or use high-risk AI.",
+    "exempt": [
+      "Businesses with fewer than 50 employees can skip the risk program and yearly reviews if they meet certain conditions.",
+      "AI already approved by a federal agency, such as the FDA."
+    ]
+  },
+  "S197": {
+    "covers": "Public schools, charter schools and school districts. Private schools aren’t included.",
+    "exempt": []
+  },
+  "S199": {
+    "covers": "State and local governments, plus whoever runs critical infrastructure controlled by AI.",
+    "exempt": []
+  },
+  "S200": {
+    "covers": "Paid political ads in state and local races.",
+    "exempt": [
+      "News reporting and satire.",
+      "Unpaid posts by individuals, and platforms that only carry an ad."
+    ]
+  },
+  "S203": {
+    "covers": "Anyone who makes or distributes an AI chatbot, whatever its size.",
+    "exempt": [
+      "Bots that only follow a script or menu."
+    ]
+  },
+  "S206": {
+    "covers": "Social media platforms, and the advertisers who buy space on them.",
+    "exempt": []
+  },
+  "S207": {
+    "covers": "Driverless passenger vehicles up to 10,000 pounds and 8 passengers.",
+    "exempt": [
+      "Vehicles that haul freight."
+    ]
+  }
+}

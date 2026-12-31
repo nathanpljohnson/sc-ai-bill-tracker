@@ -1,61 +1,8 @@
-import { billCount, billLink, element, findMembers, loadLegislature, loadHomeBills, memberLink, portrait, searchBills, toBills } from './bills.js?v=question-5'
-import { createHero } from './hero.js?v=question-5'
+import { billCount, billLink, element, loadLegislature, loadHomeBills, memberLink, portrait, searchBills, toBills } from './bills.js?v=question-7'
+import { createHero } from './hero.js?v=question-7'
 
 const byId = id => document.getElementById(id)
 const params = new URLSearchParams(location.search)
-
-function showCrowd(members, bills) {
-  const wall = byId('crowd-wall')
-  const line = byId('crowd-line')
-  const query = byId('crowd-query')
-  const everyone = [...members].sort((a, b) => a.surname.localeCompare(b.surname))
-  const sponsors = members.filter(member => member.bills.length)
-  const describe = member => `, ${member.party}, ${member.district}. ${member.bills.length ? billCount(member.bills.length) : 'No bills on this list'}.`
-  const faces = new Map(everyone.map(member => {
-    const face = element('a', { href: member.href, className: member.bills.length ? 'has-bills' : '', ariaLabel: member.title + describe(member) }, portrait(member))
-    face.onpointerenter = face.onfocus = () => line.replaceChildren(element('strong', {}, member.title), describe(member))
-    return [member, face]
-  }))
-
-  function rest() {
-    const found = findMembers(members, query.value)
-    wall.classList.toggle('is-searching', Boolean(query.value.trim()))
-    for (const [member, face] of faces) face.classList.toggle('is-found', found.includes(member))
-    if (!query.value.trim()) line.textContent = 'Select a face to see their bills and district.'
-    else if (!found.length) line.textContent = 'Nobody matches. Try a last name, or “House 48”.'
-    else if (found.length > 3) line.textContent = `${found.length} legislators match.`
-    else line.replaceChildren(...found.flatMap((member, index) => [index ? ', ' : '', element('a', { href: member.href }, member.title)]))
-  }
-
-  function fit() {
-    const gap = innerWidth < 700 ? 4 : 8
-    const { clientWidth: width, clientHeight: height } = wall
-    let columns = 1
-    while (columns < 60 && Math.ceil(members.length / columns) * ((width + gap) / columns) > height + gap) columns++
-    wall.style.setProperty('--columns', columns)
-    wall.style.setProperty('--gap', `${gap}px`)
-  }
-
-  byId('crowd').hidden = false
-  byId('crowd-title').textContent = `${sponsors.length} of ${members.length} lawmakers introduced AI\u2011related bills.`
-  wall.append(...faces.values())
-  new ResizeObserver(fit).observe(wall)
-  wall.onpointerleave = rest
-  query.oninput = rest
-  byId('crowd-search').onsubmit = event => {
-    event.preventDefault()
-    const [first] = findMembers(members, query.value)
-    if (first) location.href = first.href
-  }
-  rest()
-  setTimeout(() => wall.classList.add('is-settled'), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1100)
-
-  byId('explore').hidden = false
-  createHero({
-    bills, title: 'Who is writing bills about', views: ['chamber', 'districts'], level: 2, start: params.get('view') === 'districts' ? 'districts' : 'chamber', search: text => searchBills(bills, text), askAll: q => toBills({ q }), select: (key, value) => toBills({ [key]: value })
-  })
-  if (location.hash === '#explore') byId('explore').scrollIntoView()
-}
 
 function sharing({ members, size: [width, height] }, member) {
   const pen = document.createElement('canvas').getContext('2d')
@@ -71,7 +18,26 @@ function sharing({ members, size: [width, height] }, member) {
   return others.filter(({ hits }) => hits / total > .03).sort((a, b) => b.hits - a.hits).map(({ other }) => other)
 }
 
-function showProfile(legislature, bills, member) {
+const positions = { yes: 'Yes', no: 'No', abstained: 'Abstained or recused', present: 'Present', absent: 'Excused absence', 'not voting': 'Did not vote' }
+
+function showVotes(record, bills, member) {
+  const rows = record.votes.filter(vote => vote.chamber === (member.c === 'H' ? 'House' : 'Senate')).flatMap(vote => {
+    const bill = bills.find(({ id }) => id === vote.bill)
+    const found = Object.keys(vote.positions).find(group => vote.positions[group].includes(member.id))
+    // A committee vote only covers its own members. A floor vote can count someone without naming them.
+    if (!bill || (!found && (vote.kind === 'committee' || !vote.unnamed))) return []
+    const day = new Date(`${vote.time.slice(0, 10)}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+    return [element('li', {}, element('p', { className: 'vote-position' }, element('strong', {}, positions[found] || 'Unknown'), ` · ${vote.headline}, ${vote.tally}`), billLink(bill),
+      element('small', {}, `${vote.label} · ${day} · `, element('a', { href: vote.url }, 'Official record')),
+      ...(vote.meaning ? [element('small', {}, vote.meaning)] : []))]
+  })
+  const list = items => element('ul', { role: 'list' }, ...items)
+  return element('section', { id: 'votes' }, element('h2', {}, 'Votes on these bills'),
+    ...(rows.length ? [list(rows.slice(0, 8))] : [element('p', {}, `No recorded votes by ${member.title} on these bills yet.`)]),
+    ...(rows.length > 8 ? [element('details', { className: 'week-more' }, element('summary', {}, `See all ${rows.length}`), list(rows.slice(8)))] : []))
+}
+
+function showProfile(legislature, bills, member, record) {
   document.title = `${member.title} | South Carolina AI Bill Tracker`
   const [width, height] = legislature.size
   const map = element('figure', { innerHTML: `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Map of ${member.district}">${legislature.members
@@ -94,15 +60,38 @@ function showProfile(legislature, bills, member) {
     element('ul', { role: 'list' }, ...sharing(legislature, member).map(other => element('li', {}, memberLink(other)))))
   const profile = byId('profile')
   profile.hidden = false
-  profile.append(element('p', { className: 'profile-back' }, element('a', { href: 'legislators.html' }, 'All legislators')), head, own, area)
+  profile.append(element('p', { className: 'profile-back' }, element('a', { href: 'legislators.html' }, 'All legislators')), head, element('div', { className: 'profile-record' }, own, showVotes(record, bills, member)), area)
 }
 
 try {
   const bills = await loadHomeBills()
   const legislature = await loadLegislature(bills)
   const member = legislature.members.find(({ href }) => href.endsWith(`?m=${params.get('m')}`))
-  if (member) showProfile(legislature, bills, member)
-  else showCrowd(legislature.members, bills)
+  if (member) {
+    const record = await fetch('data/votes.json').then(response => {
+      if (!response.ok) throw new Error(response.status)
+      return response.json()
+    })
+    showProfile(legislature, bills, member, record)
+  }
+  else {
+    byId('explore').hidden = false
+    const setParam = (key, value) => {
+      const url = new URL(location.href)
+      url.searchParams.set(key, value)
+      history.replaceState(null, '', url)
+    }
+    createHero({
+      bills, title: 'Who’s writing bills about', views: ['chamber', 'districts'],
+      start: params.get('view') === 'districts' || location.hash === '#explore' ? 'districts' : 'chamber',
+      allTopics: true, rotationDelay: 1750, initialTopic: params.get('topic') || 'all',
+      initialChamber: params.get('chamber') === 'S' ? 'S' : 'H',
+      search: text => searchBills(bills, text), askAll: q => toBills({ q }),
+      select: (key, value) => toBills({ [key]: value }),
+      onTopic: (topic, manual) => { if (manual) setParam('topic', topic) },
+      onChamber: chamber => setParam('chamber', chamber)
+    })
+  }
 } catch (error) {
   byId('problem').hidden = false
   throw error

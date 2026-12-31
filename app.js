@@ -1,369 +1,254 @@
-import { billCount, element, fixSpelling, findMembers, loadLegislature, memberLink, normalize, readBills, searchBills, searchWords } from './bills.js?v=question-5'
-import { createHero } from './hero.js?v=question-5'
-import { createCould } from './home.js?v=question-5'
+import { billCount, billStatus, element, fixSpelling, findMembers, issues, loadLegislature, memberLink, normalize, readBills, searchBills } from './bills.js?v=question-7'
+import { createHero } from './hero.js?v=question-7'
+import { createCould } from './home.js?v=question-7'
 
-const form = document.getElementById('bill-search')
-const finder = document.getElementById('bill-finder')
-const source = document.getElementById('bill-source')
-const topicIndex = document.querySelector('.topic-index')
-const query = document.getElementById('bill-query')
-const resultHeading = document.getElementById('bill-results')
-const resultList = document.getElementById('finder-results')
-const empty = document.getElementById('finder-empty')
-const clear = document.getElementById('clear')
-const facetGrid = document.getElementById('finder-facets')
-const chips = document.getElementById('finder-chips')
-const sort = form.elements.sort
-const people = document.getElementById('finder-people')
-const fixed = document.getElementById('finder-fixed')
-const groups = [...source.querySelectorAll('.bill-group')].map(section => ({
-  section,
-  rows: [...section.querySelectorAll('.bill')]
-}))
-const topicNames = new Map()
+const byId = id => document.getElementById(id)
+const source = byId('bill-source')
 const bills = readBills(source)
-for (const bill of bills) topicNames.set(bill.row.dataset.topic, bill.topicName)
+const companions = new Map()
+for (const bill of bills) {
+  const pair = bill.row.closest('.companion-set')
+  if (!pair || pair.querySelector('[data-amended="true"]')) continue
+  if (!companions.has(pair)) companions.set(pair, [])
+  companions.get(pair).push(bill)
+}
+const groups = [...source.querySelectorAll('.bill-group')]
+const form = byId('bill-search')
+const query = byId('bill-query')
+const heading = byId('bill-results')
+const panel = byId('filter-panel')
+const toggle = byId('filter-toggle')
+const topicIds = new Map(groups.map(group => [group.querySelector('h3').id, group.querySelector('.bill').dataset.topic]))
+const rotation = Object.keys(issues)
+const all = 'all'
+const initialParams = new URLSearchParams(location.search)
+const canRotate = !location.hash && initialParams.getAll('topic').length <= 1 &&
+  [...initialParams.keys()].every(key => key === 'topic')
 let members = []
-const committees = [...new Set(bills.map(bill => bill.row.dataset.committee).filter(Boolean))].sort()
+let hero
+
+function makeFacet(key, label, values) {
+  const field = element('fieldset', { 'data-filter': key }, element('legend', {}, label))
+  const options = values.map(value => {
+    const input = element('input', { type: 'checkbox', name: key, value })
+    field.append(element('label', {}, input, value))
+    return input
+  })
+  byId('finder-facets').append(field)
+  return { key, field, options }
+}
+
+const unique = key => [...new Set(bills.map(({ row }) => row.dataset[key]).filter(Boolean))].sort()
 const facets = [
-  { key: 'topic', label: 'Topic', any: 'All topics', values: [...topicNames] },
-  { key: 'committee', label: 'Committee', any: 'All committees', values: committees.map(value => [value, value]) },
-  { key: 'chamber', label: 'Chamber', any: 'Both chambers', values: [['House', 'House'], ['Senate', 'Senate']] },
-  {
-    key: 'stage', label: 'Status', any: 'All statuses',
-    values: ['In committee', 'Cleared committee', 'Passed one chamber', 'Passed both chambers', 'Became law']
-      .map(value => [value, value])
-  }
+  makeFacet('topic', 'Topics', rotation),
+  makeFacet('committee', 'Committee', unique('committee')),
+  makeFacet('chamber', 'Chamber', unique('chamber')),
+  makeFacet('stage', 'Status', unique('stage'))
 ]
+const topicInputs = facets[0].options
 
-function buildTopics(facet) {
-  const field = document.getElementById('finder-topics')
-  facet.options = facet.values.map(([value, label]) => {
-    const input = element('input', { type: 'checkbox', name: facet.key, value })
-    input.setAttribute('form', form.id)
-    const count = element('span', { className: 'finder-option-count', ariaHidden: 'true' })
-    const option = element('label', {}, input, element('span', {}, label), count)
-    option.style.setProperty('--tint', bills.find(bill => bill.row.dataset.topic === value).color)
-    field.append(option)
-    return { value, label, input, count }
-  })
+function setTopics(values) {
+  for (const input of topicInputs) input.checked = values.includes(input.value)
 }
 
-function buildFacet(facet) {
-  const details = document.createElement('details')
-  details.className = 'finder-facet'
-  details.name = 'bill-facets'
-  const summary = document.createElement('summary')
-  const label = document.createElement('span')
-  label.className = 'finder-facet-label'
-  label.textContent = facet.label
-  const state = document.createElement('span')
-  state.className = 'finder-facet-state'
-  summary.append(label, state)
-
-  const panel = document.createElement('div')
-  panel.className = 'finder-facet-panel'
-  const field = document.createElement('fieldset')
-  const legend = document.createElement('legend')
-  legend.textContent = facet.label
-  legend.className = 'visually-hidden'
-  field.append(legend)
-  const options = facet.values.map(([value, label]) => {
-    const option = document.createElement('label')
-    const input = document.createElement('input')
-    input.type = 'checkbox'
-    input.name = facet.key
-    input.value = value
-    input.setAttribute('form', form.id)
-    const text = document.createElement('span')
-    text.textContent = label
-    const count = document.createElement('span')
-    count.className = 'finder-option-count'
-    count.setAttribute('aria-hidden', 'true')
-    option.append(input, text, count)
-    field.append(option)
-    return { value, label, input, count }
-  })
-  const reset = document.createElement('button')
-  reset.type = 'button'
-  reset.className = 'finder-facet-reset'
-  reset.textContent = `Clear ${facet.label.toLowerCase()}`
-  reset.addEventListener('click', () => {
-    for (const { input } of options) input.checked = false
-    summary.focus()
-    apply()
-  })
-  panel.append(field, reset)
-  details.append(summary, panel)
-  facetGrid.append(details)
-  Object.assign(facet, { details, summary, state, options, reset })
-}
-
-const [topicFacet, ...menus] = facets
-buildTopics(topicFacet)
-for (const facet of menus) buildFacet(facet)
-
-function closeFacets() {
-  for (const { details } of menus) details.open = false
-}
-
-document.addEventListener('click', event => {
-  if (!facetGrid.contains(event.target)) closeFacets()
-})
-facetGrid.addEventListener('keydown', event => {
-  if (event.key !== 'Escape') return
-  const open = menus.find(({ details }) => details.open)
-  if (!open) return
-  closeFacets()
-  open.summary.focus()
-})
-
-function makeResult(bill) {
-  const item = document.createElement('li')
-  item.className = 'finder-bill'
-  const primary = document.createElement('div')
-  primary.className = 'finder-bill-main'
-  const context = document.createElement('p')
-  context.className = 'finder-bill-context'
-  const number = document.createElement('span')
-  number.className = 'finder-bill-number'
-  number.textContent = bill.number
-  const sponsor = document.createElement('span')
-  sponsor.className = 'finder-sponsor'
-  sponsor.textContent = bill.sponsorText
-  const topic = element('span', { className: 'finder-bill-topic' }, bill.topicName)
-  topic.style.setProperty('--tint', bill.color)
-  context.append(number, topic, sponsor)
-  const title = document.createElement('p')
-  title.className = 'finder-bill-title'
-  const link = document.createElement('a')
-  link.href = bill.href
-  link.textContent = bill.title
-  link.setAttribute('aria-label', `${bill.title} (${bill.number})`)
-  title.append(link)
-  const description = document.createElement('p')
-  description.className = 'finder-bill-description'
-  description.textContent = bill.description
-  primary.append(context, title, description)
-  const facts = document.createElement('dl')
-  facts.className = 'finder-bill-facts'
-  for (const [label, value] of [
-    ['Committee', bill.row.dataset.committee || 'No committee listed'],
-    ['Latest action', bill.action]
-  ]) {
-    const fact = document.createElement('div')
-    const term = document.createElement('dt')
-    term.textContent = label
-    const definition = document.createElement('dd')
-    if (typeof value === 'string') definition.textContent = value
-    else definition.append(...[...value.childNodes].map(node => node.cloneNode(true)))
-    fact.append(term, definition)
-    facts.append(fact)
+function renderRow(versions) {
+  const bill = versions[0]
+  const title = bill.title
+  const row = element('li', { className: 'compact-row' })
+  row.style.setProperty('--tint', bill.color)
+  if (versions.length > 1) {
+    row.append(element('p', { className: 'compact-numbers' }, ...versions.map(version =>
+      element('a', { href: version.href, ariaLabel: `${version.number} — ${title}` }, version.number))),
+    element('p', { className: 'compact-title' }, title))
+  } else {
+    row.append(element('p', { className: 'compact-title' }, element('a', { className: 'compact-title-link', href: bill.href },
+      element('span', {}, bill.number), title)))
   }
-  item.append(primary, facts)
-  return item
-}
-
-function renderResults(matches, groupBy) {
-  const groups = new Map()
-  for (const bill of matches) {
-    const label = groupBy === 'topic' ? bill.topicName
-      : groupBy === 'committee' ? bill.row.dataset.committee || 'No committee listed' : ''
-    if (!groups.has(label)) groups.set(label, [])
-    groups.get(label).push(bill)
+  row.append(element('p', { className: 'compact-summary' }, bill.short))
+  const changes = versions.filter(({ row }) => row.dataset.status || row.dataset.hearing)
+  if (changes.length) {
+    const labels = versions.map(version => billStatus(version, version.row.dataset.stage))
+    if (new Set(labels).size === 1) row.append(element('p', { className: 'compact-status' }, labels[0]))
+    else versions.forEach((version, index) => row.append(element('p', { className: 'compact-status' }, `${version.number} · ${labels[index]}`)))
   }
-  resultList.replaceChildren(...[...groups].map(([label, bills]) => {
-    const group = document.createElement('div')
-    group.className = 'finder-result-group'
-    if (label) {
-      const heading = document.createElement('h4')
-      heading.textContent = label
-      const tally = document.createElement('span')
-      tally.textContent = billCount(bills.length)
-      heading.append(tally)
-      group.append(heading)
-    }
-    const list = document.createElement('ul')
-    list.setAttribute('role', 'list')
-    list.append(...bills.map(makeResult))
-    group.append(list)
-    return group
-  }))
-}
-
-function focusResults() {
-  resultHeading.focus({ preventScroll: true })
-  resultHeading.scrollIntoView({ block: 'start' })
-}
-
-function renderChips(selections) {
-  chips.replaceChildren(...menus.flatMap(({ key, label, summary, options }) => options
-    .filter(option => selections[key].has(option.value))
-    .map(({ input, label: value }) => {
-      const item = document.createElement('li')
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.setAttribute('aria-label', `Remove ${label.toLowerCase()} filter: ${value}`)
-      button.textContent = value
-      const icon = document.createElement('span')
-      icon.textContent = '×'
-      icon.setAttribute('aria-hidden', 'true')
-      button.append(icon)
-      button.addEventListener('click', () => {
-        input.checked = false
-        apply()
-        summary.focus()
-      })
-      item.append(button)
-      return item
-    })))
-  chips.hidden = !chips.children.length
-}
-
-function matchesFacets(bill, selections, except) {
-  return facets.every(({ key }) => key === except || !selections[key].size || selections[key].has(bill.row.dataset[key]))
+  return row
 }
 
 function namedMembers(text) {
-  const words = text.toLowerCase().split(/\s+/)
-  return findMembers(members, text)
-    .filter(member => words.some(word => /\d/.test(word) || (word.length > 2 && member.name.some(own => own.startsWith(word)))))
+  const words = normalize(text).split(' ')
+  return findMembers(members, text).filter(member => words.some(word =>
+    /\d/.test(word) || (word.length > 2 && member.name.some(name => name.startsWith(word)))))
 }
 
-function apply(hash = location.hash, push = true) {
-  const formData = new FormData(form)
-  const selections = Object.fromEntries(facets.map(({ key }) => [key, new Set(formData.getAll(key))]))
-  const exact = namedMembers(query.value)
-  const text = exact.length ? query.value : fixSpelling(bills, query.value)
+function update(mode = 'replace') {
+  const params = new URLSearchParams([...new FormData(form)].filter(([, value]) => value))
+  const chosen = params.getAll('topic')
+  const topic = chosen.length === 1 ? chosen[0] : all
+  hero?.setTopic(topic)
+  if (!chosen.length) params.set('topic', all)
+  byId('follow-list').href = chosen.length === 1 ? `follow.html?feed=${[...topicIds].find(([, label]) => label === topic)[0]}` : 'follow.html'
+
+  const inputText = query.value.trim()
+  const exact = namedMembers(inputText)
+  const text = exact.length ? inputText : fixSpelling(bills, inputText)
   const named = exact.length ? exact : namedMembers(text)
-  const phrase = normalize(text)
-  const words = searchWords(phrase)
-  const found = searchBills(bills, text)
-  const searchMatches = found.length || named.length !== 1 ? found : named[0].bills
-  const matches = searchMatches.filter(bill => matchesFacets(bill, selections))
-
-  function rank(bill) {
-    if (!phrase || sort.value) return 0
-    if (bill.numberKey === phrase || bill.numberKey.slice(1) === phrase) return 12
-    if (bill.titleKey.includes(phrase)) return 6
-    if (words.every(word => bill.committeeKey.includes(word) || bill.sponsorKey.includes(word))) return 4
-    return words.filter(word => bill.titleKey.includes(word)).length
+  const searched = searchBills(bills, text)
+  const candidates = searched.length || named.length !== 1 ? searched : named[0].bills
+  const accepts = (bill, except) => facets.every(({ key }) => {
+    const values = params.getAll(key)
+    return key === except || !values.length || values.includes(all) || values.includes(bill.row.dataset[key])
+  })
+  const matches = candidates.filter(bill => accepts(bill))
+  for (const { key, field, options } of facets.slice(1)) {
+    const available = new Set(candidates.filter(bill => accepts(bill, key)).map(bill => bill.row.dataset[key]))
+    field.hidden = available.size < 2 && !options.some(option => option.checked)
   }
+  byId('sort-field').hidden = matches.length < 2 && !form.elements.sort.value
   const byNumber = (a, b) => a.number.localeCompare(b.number, undefined, { numeric: true })
-  matches.sort(sort.value === 'number' ? byNumber
-    : (a, b) => rank(b) - rank(a) || b.date.localeCompare(a.date) || byNumber(a, b))
-
-  for (const facet of facets) {
-    const selected = facet.options.filter(option => selections[facet.key].has(option.value))
-    if (facet.details) {
-      facet.state.textContent = selected.length > 1 ? `${selected.length} selected` : selected[0]?.label || facet.any
-      facet.details.classList.toggle('has-selection', Boolean(selected.length))
-      facet.reset.hidden = !selected.length
-    }
-    const counts = new Map()
-    for (const bill of searchMatches.filter(bill => matchesFacets(bill, selections, facet.key))) {
-      const value = bill.row.dataset[facet.key]
-      counts.set(value, (counts.get(value) || 0) + 1)
-    }
-    for (const { value, count } of facet.options) count.textContent = counts.get(value) || 0
+  const searchKey = normalize(text)
+  const rank = bill => searchKey && (bill.numberKey === searchKey ? 2 : bill.titleKey.includes(searchKey) ? 1 : 0)
+  matches.sort(params.get('sort') === 'number' ? byNumber
+    : (a, b) => (params.has('sort') ? 0 : rank(b) - rank(a)) || b.date.localeCompare(a.date) || byNumber(a, b))
+  const entries = new Map()
+  for (const bill of matches) {
+    const pair = bill.row.closest('.companion-set')
+    const versions = companions.get(pair)
+    const key = versions ? pair : bill
+    if (!entries.has(key)) entries.set(key, versions || [bill])
   }
-  renderChips(selections)
-  resultHeading.textContent = matches.length ? billCount(matches.length) : 'No matching bills'
-  empty.hidden = Boolean(matches.length || named.length)
-  people.hidden = !named.length
-  people.replaceChildren(...named.slice(0, 3).map(member => element('li', {}, memberLink(member))))
-  fixed.hidden = phrase === normalize(query.value)
-  fixed.textContent = `Showing results for “${phrase}”`
-  const params = new URLSearchParams([...formData].filter(([, value]) => value))
-  clear.hidden = ![...params.keys()].some(key => key !== 'sort')
-
-  const groupBy = selections.committee.size === 1 && selections.topic.size !== 1 ? 'topic'
-    : selections.topic.size === 1 && selections.committee.size !== 1 ? 'committee'
-      : selections.topic.size > 1 ? 'topic' : selections.committee.size > 1 ? 'committee' : ''
-  renderResults(matches, groupBy)
-  const url = location.pathname + (params.size ? '?' + params : '') + hash
-  if (push && url !== location.pathname + location.search + location.hash) history.pushState(null, '', url)
-  else history.replaceState(null, '', url)
+  heading.textContent = billCount(matches.length)
+  const grouped = !inputText && chosen.length !== 1 && !params.has('sort')
+  const results = byId('finder-results')
+  results.classList.toggle('topic-results', grouped)
+  if (grouped) {
+    const byTopic = Map.groupBy(entries.values(), ([bill]) => bill.topicName)
+    results.replaceChildren(...[...byTopic].map(([name, rows]) => {
+      const label = element('h4', { className: 'result-topic' }, name)
+      label.style.setProperty('--tint', rows[0][0].color)
+      return element('li', { className: 'result-topic-group' }, label,
+        element('ul', {}, ...rows.map(renderRow)))
+    }))
+  } else {
+    results.replaceChildren(...[...entries.values()].map(renderRow))
+  }
+  byId('finder-empty').hidden = matches.length > 0
+  byId('finder-fixed').hidden = normalize(inputText) === normalize(text)
+  byId('finder-fixed').textContent = `Showing results for “${text}”`
+  byId('finder-people').hidden = !named.length
+  byId('finder-people').replaceChildren(...named.slice(0, 3).map(member => element('li', {}, memberLink(member))))
+  renderCould(chosen)
+  const url = `${location.pathname}?${params}${location.hash}`
+  if (url !== location.pathname + location.search + location.hash) history[mode + 'State'](null, '', url)
 }
 
-function readLocation() {
+let couldKey
+let disposeCould
+function renderCould(chosen) {
+  const key = chosen.join('|')
+  if (key === couldKey) return
+  couldKey = key
+  disposeCould?.()
+  disposeCould = createCould(bills.filter(bill => !chosen.includes(bill.row.dataset.topic)))
+}
+
+function restore() {
   const params = new URLSearchParams(location.search)
-  const legacy = new URLSearchParams(params.get('band') || '')
-  const anchor = location.hash.slice(1)
-  const referral = params.get('referral')
-  const linkedTopic = groups.find(({ section }) => [anchor, referral].includes(section.querySelector('h3').id))
-  if (linkedTopic && !params.has('topic')) params.set('topic', linkedTopic.rows[0].dataset.topic)
-  if (!params.has('committee')) {
-    const linkedCommittee = legacy.get('committee') || referral
-    if (linkedCommittee) params.set('committee', linkedCommittee)
-  }
+  const anchor = topicIds.get(location.hash.slice(1)) || topicIds.get(params.get('referral'))
+  const oldCommittee = new URLSearchParams(params.get('band')).get('committee') || (!anchor && params.get('referral'))
+  if (oldCommittee && !params.has('committee')) params.set('committee', oldCommittee)
   form.reset()
   query.value = params.get('q') || ''
-  const order = params.get('sort') || (params.get('view') === 'recent' ? 'latest' : '')
-  if ([...sort.options].some(option => option.value === order)) sort.value = order
+  form.elements.sort.value = params.get('sort') || (params.get('view') === 'recent' ? 'latest' : '')
+  const initial = params.has('topic') ? params.getAll('topic') : anchor ? [anchor]
+    : params.size || location.hash === '#bills' ? [] : [rotation[0]]
   for (const { key, options } of facets) {
-    const values = new Set(params.getAll(key))
-    for (const { value, input } of options) input.checked = values.has(value)
+    const values = key === 'topic' ? initial : params.getAll(key)
+    for (const option of options) option.checked = values.includes(option.value)
   }
-  const hash = linkedTopic || anchor === 'referral-results' ? '#bills' : location.hash
-  apply(hash, false)
-  if (linkedTopic || anchor === 'referral-results') focusResults()
+  update()
+  if (anchor || location.hash === '#referral-results') byId('bills').scrollIntoView()
 }
 
-function applyTyping() {
-  apply(location.hash, !new URLSearchParams(location.search).has('q'))
+function showFilters(open) {
+  panel.hidden = !open
+  toggle.setAttribute('aria-expanded', String(open))
 }
 
-query.addEventListener('input', applyTyping)
-finder.addEventListener('change', event => {
-  if (event.target.matches('select, input[type="checkbox"]')) apply()
+toggle.addEventListener('click', () => showFilters(panel.hidden))
+byId('show-filtered').addEventListener('click', () => {
+  showFilters(false)
+  heading.focus()
+})
+form.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !panel.hidden) {
+    showFilters(false)
+    toggle.focus()
+  }
 })
 form.addEventListener('submit', event => {
   event.preventDefault()
-  closeFacets()
-  resultHeading.focus({ preventScroll: true })
-  form.closest('.finder-controls').scrollIntoView({ block: 'start' })
+  heading.focus()
 })
-clear.addEventListener('click', () => {
-  const order = sort.value
-  form.reset()
-  sort.value = order
-  closeFacets()
-  apply()
-  resultHeading.focus({ preventScroll: true })
+form.addEventListener('change', event => {
+  if (event.target !== query) update('push')
 })
-window.addEventListener('popstate', readLocation)
-finder.hidden = form.hidden = false
-source.hidden = topicIndex.hidden = true
-readLocation()
+query.addEventListener('input', () => update())
+byId('clear').addEventListener('click', () => {
+  for (const { options } of facets.slice(1)) for (const option of options) option.checked = false
+  setTopics([])
+  form.elements.sort.value = ''
+  update('push')
+})
+window.addEventListener('popstate', restore)
+byId('bill-finder').hidden = false
+source.hidden = document.querySelector('.topic-index').hidden = true
+restore()
 loadLegislature(bills).then(data => {
   members = data.members
-  if (query.value) apply(location.hash, false)
+  if (query.value) update()
 }).catch(() => {})
-createCould(bills)
 
-function start(change) {
-  for (const { options } of facets) for (const { input } of options) input.checked = false
-  query.value = ''
-  change()
-  apply('#bills')
-  resultHeading.focus({ preventScroll: true })
-  form.closest('.directory').scrollIntoView()
+
+function showResults() {
+  const url = new URL(location.href)
+  url.hash = 'bills'
+  if (location.hash !== '#bills') history.replaceState(null, '', url)
+  byId('bills').focus({ preventScroll: true })
+  byId('bills').scrollIntoView()
 }
-createHero({
-  bills, title: 'What is South Carolina doing about', views: ['wall', 'connections', 'groups', 'chamber', 'districts', 'progress'],
+
+hero = createHero({
+  bills, title: 'What is South Carolina doing about',
+  views: ['wall', 'connections', 'groups', 'chamber', 'districts', 'progress'],
+  allTopics: true, rotate: canRotate, stopOnPageInteraction: true,
+  initialTopic: topicInputs.filter(input => input.checked).length === 1
+    ? topicInputs.find(input => input.checked).value : all,
   search: text => searchBills(bills, text),
-  askAll: text => start(() => { query.value = text }),
-  select: (key, value) => start(() => { facets.find(facet => facet.key === key).options.find(option => option.value === value).input.checked = true })
+  onTopic: (topic, manual) => {
+    setTopics([topic])
+    if (manual) query.value = ''
+    update(manual ? 'push' : 'replace')
+  },
+  askAll: text => {
+    setTopics([])
+    query.value = text
+    update('push')
+    showResults()
+  },
+  select: (key, value) => {
+    query.value = ''
+    for (const facet of facets) {
+      for (const option of facet.options) option.checked = facet.key === key && option.value === value
+    }
+    update('push')
+    showResults()
+  }
 })
-const moves = [...document.querySelectorAll('.moves:not(.coming) li')]
-const hearing = document.querySelector('.coming li')
-const fact = document.getElementById('hero-fact')
-if (moves.length) {
-  const [day, link, move] = moves[0].children
-  fact.append('Latest: ', element('a', { href: link.getAttribute('href') }, link.querySelector('b').textContent), ` ${move.textContent}, ${day.textContent.replaceAll(' ', '\u00a0')}. `)
-} else if (hearing) {
-  const [day, link] = hearing.children
-  fact.append('Next hearing: ', element('a', { href: link.getAttribute('href') }, link.querySelector('b').textContent), `, ${day.textContent.replaceAll(' ', '\u00a0')}. `)
-} else fact.append(`${bills.length} AI-related bills filed for 2027–\u206028. None has left committee. `)
-fact.append(element('a', { href: '#this-week' }, moves.length > 1 ? 'See what else changed' : hearing && !moves.length ? 'See what’s coming up' : 'See what’s new'))
+
+const weekly = byId('this-week')
+function openWeekly() {
+  if (location.hash === '#this-week') weekly.open = true
+}
+window.addEventListener('hashchange', openWeekly)
+document.querySelector('a[href="#this-week"]').addEventListener('click', () => { weekly.open = true })
+openWeekly()

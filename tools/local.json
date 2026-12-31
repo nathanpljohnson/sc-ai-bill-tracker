@@ -1,0 +1,208 @@
+{
+  "items": [
+    {
+      "id": "county-data-center-pause",
+      "place": "county",
+      "topic": "Data centers",
+      "kind": "Proposal",
+      "day": "2026-12-01",
+      "title": "Pause new data centers for 12 months",
+      "text": "The county would stop accepting and approving applications for new data centers of 1 megawatt or more while it rewrites its rules. Projects approved before the first reading are exempt. So are small server rooms that support another business. The proposal was on the December 1 agenda for its first reading. Minutes showing what council did aren’t posted yet.",
+      "links": [
+        [
+          "Draft ordinance",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.12.01/Data%20Center%20Moratorium%202026.11.30%20(Draft).pdf"
+        ],
+        [
+          "Agenda",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.12.01/agenda.htm"
+        ]
+      ]
+    },
+    {
+      "id": "county-data-center-group",
+      "place": "county",
+      "topic": "Data centers",
+      "kind": "Discussion",
+      "day": "2026-11-30",
+      "title": "A stakeholder committee on data centers",
+      "text": "This was an item on the Planning and Development Committee’s agenda. Minutes aren’t posted yet.",
+      "links": [
+        [
+          "Agenda",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Planning%20and%20Development/2026.11.30/agenda.htm"
+        ]
+      ]
+    },
+    {
+      "id": "county-taylors-data-center",
+      "place": "county",
+      "topic": "Data centers",
+      "kind": "Vote",
+      "day": "2026-11-17",
+      "title": "Council sent a Taylors data center rezoning back to committee, 12–0",
+      "text": "The request would turn a storage site at 3150 Wade Hampton Blvd. into a small data center. The committee had backed it 4–1 on November 2. The council vote didn’t approve or reject the project.",
+      "links": [
+        [
+          "Council minutes",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.12.01/November%2017%20CC%20minutes.pdf"
+        ],
+        [
+          "Committee minutes",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Planning%20and%20Development/2026.11.30/11_Novemember%202,%202026%20PnD%20minutes.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "city-plate-readers",
+      "place": "city",
+      "topic": "License plate readers",
+      "kind": "Discussion",
+      "day": "2026-08-24",
+      "title": "Residents raised concerns about license plate readers",
+      "text": "One speaker asked council on August 10 and again on August 24 to have them removed. Two more raised privacy concerns on August 24. The minutes show no council proposal or vote.",
+      "links": [
+        [
+          "August 24 minutes",
+          "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=5163,plainText=false)"
+        ],
+        [
+          "August 10 minutes",
+          "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=5122,plainText=false)"
+        ]
+      ]
+    },
+    {
+      "id": "county-plate-readers",
+      "place": "county",
+      "topic": "License plate readers",
+      "kind": "Discussion",
+      "day": "2026-08-10",
+      "title": "The sheriff explained the county’s license plate readers",
+      "text": "The Sheriff’s Office budgets for 32 readers made by Flock and keeps images for 30 days. The sheriff said it updated its policy after two deputies were fired for personal use of the system. The committee took no vote on them.",
+      "links": [
+        [
+          "Committee minutes",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Public%20Safety%20Committee/2026.11.17/Minutes%20-%20August%2010,%202026.pdf"
+        ],
+        [
+          "Agenda",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Public%20Safety%20Committee/2026.08.10/agenda.htm"
+        ]
+      ]
+    },
+    {
+      "id": "city-ai-cameras",
+      "place": "city",
+      "topic": "AI in local government",
+      "kind": "Discussion",
+      "day": "2026-02-13",
+      "title": "AI camera analytics for traffic and parking",
+      "text": "City IT staff told council at its retreat about AI camera work with traffic engineering and parking, and possible use in a real-time crime center. The minutes show no vote on it.",
+      "links": [
+        [
+          "Retreat minutes",
+          "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=4880,plainText=false)"
+        ]
+      ]
+    }
+  ],
+  "dismissed": {
+    "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.11.17/November%203%20CC%20minutes.pdf": "A question asked in passing during a tax agreement vote",
+    "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Committee%20of%20the%20Whole/2026.11.03/October%2020%20COW%20minutes.pdf": "A remark in passing about county revenue"
+  },
+  "new": [],
+  "seen": {
+    "city-5228": "read",
+    "city-5230": "read",
+    "city-5250": "read",
+    "city-5255": "read",
+    "city-5259": "read",
+    "city-5280": "read",
+    "city-5282": "read",
+    "city-5283": "read",
+    "city-5303": "read",
+    "city-5305": "read",
+    "county-meetings of 2026/committee of the whole/2026.10.20/october 6 cow minutes.pdf": "read",
+    "county-meetings of 2026/committee of the whole/2026.11.03/october 20 cow minutes.pdf": "read",
+    "county-meetings of 2026/committee of the whole/2026.11.17/november 3 cow minutes.pdf": "read",
+    "county-meetings of 2026/committee of the whole/2026.12.01/november 17 cow - special called minutes.pdf": "read",
+    "county-meetings of 2026/committee of the whole/2026.12.01/november 17 cow minutes.pdf": "read",
+    "county-meetings of 2026/county council/2026.10.20/october 6 cc minutes.pdf": "read",
+    "county-meetings of 2026/county council/2026.11.03/october 20 cc minutes.pdf": "read",
+    "county-meetings of 2026/county council/2026.11.17/november 3 cc minutes.pdf": "read",
+    "county-meetings of 2026/county council/2026.12.01/november 17 cc minutes.pdf": "read",
+    "county-meetings of 2026/planning and development/2026.11.02/10_october 5, 2026 pd minutes.pdf": "read",
+    "county-meetings of 2026/planning and development/2026.11.30/11_novemember 2, 2026 pnd minutes.pdf": "read",
+    "county-meetings of 2026/public safety committee/2026.11.17/minutes - august 10, 2026.pdf": "read",
+    "county-meetings of 2026\\committee of the whole\\2026.10.20": "read",
+    "county-meetings of 2026\\committee of the whole\\2026.11.03": "read",
+    "county-meetings of 2026\\committee of the whole\\2026.11.17": "read",
+    "county-meetings of 2026\\committee of the whole\\2026.11.17 special called": "read",
+    "county-meetings of 2026\\committee of the whole\\2026.11.30 special called": "read",
+    "county-meetings of 2026\\committee of the whole\\2026.11.30 workshop": "read",
+    "county-meetings of 2026\\committee of the whole\\2026.12.01": "read",
+    "county-meetings of 2026\\committee of the whole\\2026.12.01 special called": "read",
+    "county-meetings of 2026\\county council\\2026.10.20": "read",
+    "county-meetings of 2026\\county council\\2026.11.03": "read",
+    "county-meetings of 2026\\county council\\2026.11.17": "read",
+    "county-meetings of 2026\\county council\\2026.12.01": "read",
+    "county-meetings of 2026\\planning and development\\2026.11.02": "read",
+    "county-meetings of 2026\\planning and development\\2026.11.30": "read",
+    "county-meetings of 2026\\public safety committee\\2026.11.17": "read",
+    "county-meetings of 2027\\county council\\2026.01.04": "open",
+    "county-meetings of 2027\\county council\\2026.01.05": "open"
+  },
+  "meetings": [
+    {
+      "place": "county",
+      "name": "Greenville County Council",
+      "day": "2027-01-04",
+      "time": "6 p.m.",
+      "where": "301 University Ridge",
+      "link": "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202027/County%20Council/2026.01.04/agenda.htm",
+      "comments": false
+    },
+    {
+      "place": "county",
+      "name": "Greenville County Council",
+      "day": "2027-01-05",
+      "time": "6 p.m.",
+      "where": "301 University Ridge",
+      "link": "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202027/County%20Council/2026.01.05/agenda.htm",
+      "comments": false
+    },
+    {
+      "place": "city",
+      "name": "Greenville City Council Work Session",
+      "day": "2027-01-11",
+      "time": "3 p.m.",
+      "where": "1 Exposition Drive",
+      "link": "https://greenvillesc.portal.civicclerk.com/event/2502/files"
+    },
+    {
+      "place": "city",
+      "name": "Greenville City Council Formal Meeting",
+      "day": "2027-01-11",
+      "time": "5:30 p.m.",
+      "where": "1 Exposition Drive",
+      "link": "https://greenvillesc.portal.civicclerk.com/event/4818/files"
+    },
+    {
+      "place": "city",
+      "name": "Greenville City Council Work Session",
+      "day": "2027-01-25",
+      "time": "3 p.m.",
+      "where": "1 Exposition Drive",
+      "link": "https://greenvillesc.portal.civicclerk.com/event/4832/files"
+    },
+    {
+      "place": "city",
+      "name": "Greenville City Council Formal Meeting",
+      "day": "2027-01-25",
+      "time": "5:30 p.m.",
+      "where": "1 Exposition Drive",
+      "link": "https://greenvillesc.portal.civicclerk.com/event/4833/files"
+    }
+  ]
+}

@@ -14,13 +14,13 @@
 <meta property="og:url" content="https://nathanpljohnson.github.io/sc-ai-bill-tracker/affects.html">
 <meta property="og:image" content="https://nathanpljohnson.github.io/sc-ai-bill-tracker/assets/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=question-5">
+<link rel="stylesheet" href="style.css?v=question-7">
 </head>
 <body class="atlas-home">
 <div class="site-bar">
   <div class="site-bar-inner">
     <a class="site-name" href="./"><span>South Carolina</span> AI Bill Tracker</a>
-    <nav class="site-nav" aria-label="Site"><a href="./">Home</a><a href="./#bills">Bills</a><a href="legislators.html">Legislators</a><a href="committees.html">Committees</a><a href="./#this-week">This week</a></nav>
+    <nav class="site-nav" aria-label="Site"><a href="./">Home</a><a href="./#bills">Bills</a><a href="legislators.html">Legislators</a><a href="committees.html">Committees</a><a href="./#this-week">This week</a><a href="greenville.html">Greenville</a></nav>
     <a class="site-ask" href="affects.html" aria-current="page">How does this affect me?</a>
   </div>
 </div>
@@ -32,7 +32,14 @@
   <p class="you-line">I’m <button type="button" class="pick" id="who"></button> in <button type="button" class="pick" id="where"></button></p>
   <div class="you-answer">
     <div><h2 id="total" aria-live="polite"></h2><ul class="you-lines" id="lines" role="list"></ul></div>
-    <div><h2 id="place"></h2><ul id="people" role="list"></ul><p class="quiet"><a href="legislators.html?view=districts#explore">Live somewhere else? Use the map.</a></p></div>
+    <div><h2 id="place"></h2><ul id="people" role="list"></ul><p class="quiet" id="location-note"></p>
+      <form class="address" id="address-form"><label for="address">Check your street address</label>
+        <div><input id="address" type="text" autocomplete="street-address" placeholder="Street, city" required><button type="submit">Find districts</button></div>
+        <p class="quiet" id="address-state" role="status"></p><div id="address-choices"></div>
+        <p class="quiet">The U.S. Census Bureau matches your address. This site doesn’t save it. You can also use the <a href="https://www.scstatehouse.gov/legislatorssearch.php">State House lookup</a>.</p>
+      </form>
+      <p class="quiet" id="nearby" hidden><a href="greenville.html">See what Greenville’s city and county councils are doing</a></p>
+      <p class="quiet"><a href="legislators.html?view=districts#explore">Explore both district maps</a></p></div>
   </div>
 </section>
 </main>
@@ -40,6 +47,6 @@
 <p>Summaries are a plain-English reading of each bill's text, not legal advice. Check the bill itself before relying on any point.</p>
 <p>Bill text and status come from the <a href="https://www.scstatehouse.gov">South Carolina General Assembly</a>. Sponsor names follow the official <a href="https://www.scstatehouse.gov/member?chamber=H">House</a> and <a href="https://www.scstatehouse.gov/member?chamber=S">Senate</a> member directories. This is an independent project, not a site of the General Assembly.</p>
 </div></footer>
-<script type="module" src="affects.js?v=question-5"></script>
+<script type="module" src="affects.js?v=question-7"></script>
 </body>
 </html>

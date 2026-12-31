@@ -33,7 +33,7 @@ def schedule(page):
             day = datetime.strptime(name, '%A, %B %d, %Y').date()
             continue
         parts = clean(re.split(r'<br|<div', found[2])[0]).split(' -- ', 2)
-        if len(parts) < 3 or 'CANCEL' in ' '.join(parts[:2]).upper():
+        if len(parts) < 3 or re.search(r'\bcancel(?:ed|led|lation)\b', ' '.join(parts), re.I):
             continue
         agenda = re.search(r'/agendas/\w+\.pdf', found[2])
         yield Hearing(day, *parts, SITE + agenda[0] if agenda else None)
@@ -43,11 +43,24 @@ def agenda_text(url):
     return subprocess.run(['pdftotext', '-layout', '-', '-'], input=get(url), check=True, capture_output=True).stdout.decode('utf-8', 'replace')
 
 
-def upcoming(tracked, today):
+def clock_time(hearing):
+    value = re.sub(r'[.\s]', '', hearing.time.lower())
+    match = re.fullmatch(r'(1[0-2]|0?[1-9])(?::([0-5]\d))?(am|pm)', value)
+    if match:
+        hour, minute, period = match.groups()
+        return datetime.combine(hearing.day, datetime.min.time()).replace(
+            hour=int(hour) % 12 + (12 if period == 'pm' else 0), minute=int(minute or 0))
+    if value in ('noon', 'midnight'):
+        return datetime.combine(hearing.day, datetime.min.time()).replace(hour=12 if value == 'noon' else 0)
+    return None
+
+
+def upcoming(tracked, today, now=None):
     coming = {}
     meetings = {meeting for chamber in 'HS' for meeting in schedule(get(f'{SITE}/meetings.php?chamber={chamber}').decode('utf-8', 'replace'))}
-    for meeting in sorted(meetings, key=lambda meeting: (meeting.day, meeting.name)):
-        if meeting.day < today:
+    for meeting in sorted(meetings, key=lambda meeting: (meeting.day, clock_time(meeting) or datetime.combine(meeting.day, datetime.max.time()), meeting.name)):
+        start = clock_time(meeting)
+        if meeting.day < today or (now and start and start < now.replace(tzinfo=None)):
             continue
         listed = numbers(meeting.name)
         if meeting.agenda:

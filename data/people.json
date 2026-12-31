@@ -528,5 +528,43 @@
     "text": "No government body could treat AI as a legal person."
    }
   ]
- }
+ },
+  {
+    "id": "coverage",
+    "label": "shopping for home or auto insurance",
+    "short": "Insurance shopper",
+    "lines": [
+      {
+        "bills": [
+          "S108"
+        ],
+        "text": "Starting January 1, 2028, insurers couldn’t use your credit information to set home or auto insurance rates. For homeowners coverage, they also couldn’t use it to deny, cancel or refuse to renew a policy."
+      }
+    ]
+  },
+  {
+    "id": "local",
+    "label": "working in local government",
+    "short": "Local official",
+    "lines": [
+      {
+        "bills": [
+          "H3316"
+        ],
+        "text": "Your local government couldn’t give final approval to permits or incentives for new data centers before January 1, 2029."
+      },
+      {
+        "bills": [
+          "H3693"
+        ],
+        "text": "Counties couldn’t waive state siting rules for data centers of 25 megawatts or more, and those projects would lose certain special tax deals."
+      },
+      {
+        "bills": [
+          "H3253"
+        ],
+        "text": "A state office would issue data center permits based on size. The bill would also set noise limits and require shutdown plans for larger sites."
+      }
+    ]
+  }
 ]

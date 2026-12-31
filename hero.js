@@ -1,5 +1,5 @@
-import { issues } from './bills.js?v=question-5'
-import { createMenu } from './menu.js?v=question-5'
+import { issues } from './bills.js?v=question-7'
+import { createMenu } from './menu.js?v=question-7'
 
 const svgNamespace = 'http://www.w3.org/2000/svg'
 const stages = ['In committee', 'Cleared committee', 'Passed one chamber', 'Passed both chambers', 'Became law']
@@ -45,7 +45,7 @@ function shortSponsor(text) {
   return surname(first) + (others.length ? ` + ${others.length}` : '')
 }
 
-const viewNames = { wall: 'Bills', connections: 'Connections', groups: 'Groups', chamber: 'Chamber', districts: 'Districts', progress: 'Progress' }
+const viewNames = { wall: 'Bills', connections: 'Connections', groups: 'Groups', chamber: 'Chamber', districts: 'District map', progress: 'Progress' }
 
 const markup = (title, views, level) => `
   <div class="hero-top">
@@ -80,7 +80,7 @@ const markup = (title, views, level) => `
     </div>
   </div>`
 
-export function createHero({ bills, search, askAll, select, title, views: names, start = names[0], level = 1 }) {
+export function createHero({ bills, search, askAll, select, title, views: names, start = names[0], level = 1, allTopics = false, initialTopic, onTopic = () => {}, rotate = true, rotationDelay = 2700, topicFadeOut = 220, topicFadeIn = 420, stopOnPageInteraction = false, initialChamber = 'H', onChamber = () => {} }) {
   const byId = id => document.getElementById(id)
   const hero = byId('hero')
   hero.innerHTML = markup(title, names, level)
@@ -106,14 +106,20 @@ export function createHero({ bills, search, askAll, select, title, views: names,
   const committeeOf = bill => bill.row.dataset.committee || 'No committee listed'
   const byTopic = groupBy(bills, topicOf)
   const color = topic => issues[topic]?.[1] || blue
-  const prompts = [...byTopic.keys()].filter(topic => issues[topic]?.[0] !== null)
+  const prompts = [...byTopic.keys()].filter(topic => allTopics || issues[topic]?.[0] !== null)
     .map(topic => ({ topic, text: issues[topic]?.[0] || bills[byTopic.get(topic)[0]].topicName.toLowerCase(), color: color(topic) }))
   prompts.sort((a, b) => Object.keys(issues).indexOf(a.topic) - Object.keys(issues).indexOf(b.topic))
+  if (allTopics) {
+    prompts.unshift({ topic: 'all', text: 'artificial intelligence', color: '#1d1d1f' })
+  }
+
 
   const wallOrder = [...byTopic].sort((a, b) =>
     (issues[a[0]]?.[0] === null) - (issues[b[0]]?.[0] === null) || b[1].length - a[1].length).flatMap(([, indexes]) => indexes)
 
-  const chosen = { groups: 'topic', chamber: 'H', districts: 'H' }
+  const indexesFor = topic => topic === 'all' ? wallOrder : byTopic.get(topic)
+
+  const chosen = { groups: 'topic', chamber: initialChamber, districts: initialChamber }
   const choices = {
     groups: [['topic', 'Topic'], ['committee', 'Committee'], ['chamber', 'House or Senate'], ['sponsor', 'Sponsor']],
     chamber: [['H', 'House'], ['S', 'Senate']],
@@ -756,8 +762,9 @@ export function createHero({ bills, search, askAll, select, title, views: names,
       const members = legislature.members.filter(member => member.c === chosen.chamber)
       const count = members.filter(member => member.bills.length).length
       const who = chosen.chamber === 'H' ? 'representatives' : 'senators'
-      if (narrow()) return `The ${count} ${who} in color introduced these bills.`
-      return `The ${count} ${who} in color introduced these bills. Bright rings match the topic above.`
+      return asked.length === bills.length
+        ? `${count} of ${members.length} ${who} introduced tracked AI bills.`
+        : 'Topic-colored rings mark sponsors of the selected bills.'
     },
     districts: () => 'Select where you live to see your representative and senator.',
     progress: () => {
@@ -778,14 +785,20 @@ export function createHero({ bills, search, askAll, select, title, views: names,
     const list = choices[view]
     options.hidden = !list
     if (!list) return
+    options.classList.toggle('chamber-switch', view === 'chamber' || view === 'districts')
+    options.setAttribute('aria-label', view === 'chamber' || view === 'districts' ? 'Choose a chamber' : 'Choose what to show')
     if (options.dataset.view !== view) {
       options.dataset.view = view
       options.replaceChildren(...list.map(([value, text]) => {
         const button = element('button', '', text)
         button.type = 'button'
         button.dataset.value = value
+        if (view === 'chamber' || view === 'districts') {
+          button.textContent = text === 'House' ? 'House of Representatives' : 'Senate'
+        }
         button.addEventListener('click', () => {
           chosen[view] = value
+          if (view === 'chamber' || view === 'districts') onChamber(value)
           selected = []
           show(view)
         })
@@ -969,10 +982,9 @@ export function createHero({ bills, search, askAll, select, title, views: names,
 
   // The question. Until someone picks a topic, it moves through the ones these bills cover.
 
-  let turn = 0
+  let turn = Math.max(0, prompts.findIndex(item => item.topic === initialTopic))
   let typed = ''
   let picked = false
-  let overStage = false
   let timer
 
   function fitQuestion() {
@@ -995,20 +1007,21 @@ export function createHero({ bills, search, askAll, select, title, views: names,
     }
   }
 
-  function prompt() {
+  function prompt(notify = false, manual = false) {
     const { text, topic, color } = prompts[turn]
     topicText.textContent = `${text}?`
     topicButton.setAttribute('aria-label', `${text}. Choose a topic`)
     menu.set(topic)
     fitQuestion()
-    ready(byTopic.get(topic), color)
+    ready(indexesFor(topic), color)
+    if (notify) onTopic(topic, manual)
   }
 
   function pick(topic) {
     picked = true
     typed = ''
     turn = prompts.findIndex(item => item.topic === topic)
-    prompt()
+    prompt(true, true)
   }
 
   function type(text) {
@@ -1025,31 +1038,29 @@ export function createHero({ bills, search, askAll, select, title, views: names,
 
   const menu = createMenu({
     button: topicButton, label: 'Topics', centered: true, onPick: pick, onType: type,
-    items: prompts.map(({ topic, text, color }) => ({ value: topic, text: text[0].toUpperCase() + text.slice(1), color, count: byTopic.get(topic).length }))
+    items: prompts.map(({ topic, text, color }) => ({ value: topic, text: topic === 'all' ? 'Artificial intelligence · All bills' : text[0].toUpperCase() + text.slice(1), color, count: indexesFor(topic).length }))
   })
 
-  const held = () => overStage || menu.isOpen() || [answer, topicButton].some(node => node.matches(':hover, :active, :focus-visible'))
+  const held = () => !card.hidden || menu.isOpen() || hero.querySelector('button:hover, button:active, button:focus-visible')
     || pinned !== undefined || tiles.contains(document.activeElement)
 
   function next() {
     clearTimeout(timer)
-    if (calm.matches || picked) return
+    if (!rotate || calm.matches || picked) return
     timer = setTimeout(async () => {
       if (!held() && !document.hidden && hero.getBoundingClientRect().bottom > 0) {
-        await topicText.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-.18em)' }], { duration: 220, easing: 'ease-in' }).finished
+        await topicText.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-.18em)' }], { duration: topicFadeOut, easing: 'ease-in' }).finished
         if (picked || held()) return next()
         turn = (turn + 1) % prompts.length
-        prompt()
-        topicText.animate([{ opacity: 0, transform: 'translateY(.22em)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' })
+        prompt(true)
+        topicText.animate([{ opacity: 0, transform: 'translateY(.22em)' }, { opacity: 1, transform: 'none' }], { duration: topicFadeIn, easing: 'cubic-bezier(.2, .8, .2, 1)' })
       }
       next()
-    }, 3500)
+    }, rotationDelay)
   }
 
   byId('ask-choose').addEventListener('click', menu.open)
   answer.addEventListener('click', () => typed ? askAll(typed) : select('topic', prompts[turn].topic))
-  stage.addEventListener('pointerenter', event => { overStage = event.pointerType !== 'touch' })
-  stage.addEventListener('pointerleave', () => { overStage = false })
   for (const tab of tabs) tab.addEventListener('click', () => show(tab.dataset.view))
 
   let lastWidth = innerWidth
@@ -1060,7 +1071,25 @@ export function createHero({ bills, search, askAll, select, title, views: names,
     show(view, { quick: true })
   })
 
+  if (stopOnPageInteraction) {
+    for (const event of ['scroll', 'wheel', 'pointerdown', 'keydown', 'focusin']) {
+      window.addEventListener(event, () => {
+        picked = true
+        clearTimeout(timer)
+      }, { capture: true, passive: true, once: true })
+    }
+  }
+  document.addEventListener('visibilitychange', next)
   prompt()
   show(start, { quick: calm.matches })
   next()
+  return {
+    setTopic(topic) {
+      const index = prompts.findIndex(item => item.topic === topic)
+      if (index < 0 || (index === turn && !typed)) return
+      typed = ''
+      turn = index
+      prompt()
+    }
+  }
 }
