@@ -1,5 +1,5 @@
 import { createBillMap } from './bill-map.js?v=bill-atlas-3'
-import { createReferralChart } from './referrals.js?v=referral-highlight-1'
+import { createReferralChart } from './referrals.js?v=referral-highlight-2'
 
 const form = document.querySelector('.filters')
 const groups = [...document.querySelectorAll('.bill-group')].map(section => ({

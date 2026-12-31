@@ -119,7 +119,9 @@ footer p { max-width: 46rem; margin: .5rem 0; }
 .referral-band:focus-visible { outline: none; }
 .referral-band:focus-visible path { stroke-width: 3; }
 .referral-endpoint-hit { fill: transparent; }
-.referral-endpoint.is-highlighted .referral-endpoint-hit { fill: #e5eafb; }
+.referral-endpoint.is-connected .referral-endpoint-hit { fill: #edf0fa; }
+.referral-endpoint.is-highlighted .referral-endpoint-hit { fill: #dce4f9; }
+.referral-endpoint.is-connected text { fill: var(--indigo); font-weight: 700; }
 .referral-endpoint.is-highlighted text { text-decoration: underline; text-underline-offset: .15em; }
 .referral-endpoint:focus-visible { outline: none; }
 .referral-endpoint:focus-visible .referral-endpoint-hit {

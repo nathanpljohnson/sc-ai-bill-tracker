@@ -64,6 +64,7 @@ export function createReferralChart(groups) {
   const controlLeft = left + 195
   const controlRight = right - 195
   const routes = []
+  const endpoints = []
   let hovered
   let focused
   let highlighted
@@ -76,6 +77,9 @@ export function createReferralChart(groups) {
     chart.classList.toggle('has-highlight', Boolean(highlighted))
     for (const route of routes) {
       route.link.classList.toggle('is-highlighted', connected.has(route))
+    }
+    for (const { element, connections } of endpoints) {
+      element.classList.toggle('is-connected', connections.some(route => connected.has(route)))
     }
   }
 
@@ -158,6 +162,7 @@ export function createReferralChart(groups) {
         svgElement('rect', { x: end ? x - 7 : x, y: node.y, width: 7, height: barHeight, fill: node.color || '#1e2a78', 'aria-hidden': 'true' }),
         svgElement('text', { x: labelX, y: node.y + barHeight / 2, 'text-anchor': anchor, 'dominant-baseline': 'central', 'aria-hidden': 'true' }, node.label)
       )
+      endpoints.push({ element: endpoint, connections })
       previewConnections(endpoint, connections)
       column.append(endpoint)
     }
