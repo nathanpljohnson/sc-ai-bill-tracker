@@ -6,7 +6,7 @@
 <title>South Carolina AI Bill Tracker</title>
 <meta name="description" content="46 bills on AI, data centers and surveillance tech are filed for the 2027–28 session. None has made it out of committee yet.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=bill-search-layout-1">
+<link rel="stylesheet" href="style.css?v=bill-diagram-3">
 </head>
 <body class="atlas-home">
 <header class="atlas-header">
@@ -69,6 +69,16 @@
     <div class="finder-facets" id="finder-facets"></div>
     <ul class="finder-chips" id="finder-chips" role="list" aria-label="Active filters" hidden></ul>
   </div>
+  <details class="referral-diagram" id="referral-diagram">
+    <summary>Committee referral diagram</summary>
+    <div class="referral-diagram-body">
+      <p id="diagram-help">Follow the ribbons from topics to committees across all tracked bills. Select a label to add it to your filters.</p>
+      <p id="diagram-overview"></p>
+      <div class="chart-frame">
+        <svg id="referral-chart" role="group" aria-label="Topics and committee referrals" aria-describedby="diagram-help"></svg>
+      </div>
+    </div>
+  </details>
   <div class="finder-results-bar">
     <h3 id="bill-results" tabindex="-1" aria-live="polite" aria-atomic="true"></h3>
     <div class="finder-sort"><label for="finder-sort-order">Sort</label>
@@ -683,6 +693,6 @@
 <p>Summaries are a plain-English reading of each bill's text, not legal advice. Check the bill itself before relying on any point.</p>
 <p>Bill text and status come from the <a href="https://www.scstatehouse.gov">South Carolina General Assembly</a>. Sponsor names follow the official <a href="https://www.scstatehouse.gov/member?chamber=H">House</a> and <a href="https://www.scstatehouse.gov/member?chamber=S">Senate</a> member directories. This is an independent project, not a site of the General Assembly.</p>
 </div></footer>
-<script type="module" src="app.js?v=bill-search-layout-1"></script>
+<script type="module" src="app.js?v=bill-diagram-3"></script>
 </body>
 </html>

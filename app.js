@@ -1,3 +1,5 @@
+import { createReferralDiagram } from './referrals.js?v=bill-diagram-3'
+
 const form = document.getElementById('bill-search')
 const finder = document.getElementById('bill-finder')
 const source = document.getElementById('bill-source')
@@ -403,6 +405,26 @@ document.querySelector('a[href="#referrals-title"]').addEventListener('click', e
   history.replaceState(null, '', location.pathname + location.search + '#referrals-title')
   committee.summary.focus({ preventScroll: true })
   form.closest('.finder-controls').scrollIntoView({ block: 'start' })
+})
+const diagram = document.getElementById('referral-diagram')
+let diagramWidth
+function drawDiagram() {
+  if (!diagram.open) return
+  diagramWidth = innerWidth
+  createReferralDiagram(groups, (key, value) => {
+    const facet = facets.find(facet => facet.key === key)
+    const option = facet.options.find(option => option.value === value)
+    if (!option) return
+    option.input.checked = true
+    diagram.open = false
+    apply('#bills')
+    resultHeading.focus({ preventScroll: true })
+    form.closest('.finder-controls').scrollIntoView({ block: 'start' })
+  })
+}
+diagram.addEventListener('toggle', drawDiagram)
+window.addEventListener('resize', () => {
+  if (innerWidth !== diagramWidth) drawDiagram()
 })
 window.addEventListener('popstate', readLocation)
 finder.hidden = form.hidden = false

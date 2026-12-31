@@ -7,18 +7,10 @@ function svgElement(name, attributes, label) {
   return element
 }
 
-export function createReferralChart(groups) {
-  const section = document.querySelector('.referrals')
+export function createReferralDiagram(groups, onSelect) {
   const chart = document.getElementById('referral-chart')
-  const topicPicker = document.getElementById('referral-topic')
-  const committeePicker = document.getElementById('referral-committee')
-  const overview = document.getElementById('referral-overview')
-  const viewBills = document.getElementById('referral-view-bills')
-  const results = section.querySelector('.referral-results')
-  const resultsTitle = document.getElementById('referral-results-title')
-  const resultsList = section.querySelector('.referral-results-list')
-  const summary = document.getElementById('referral-results-summary')
-  const status = document.getElementById('referral-status')
+  chart.replaceChildren()
+  const overview = document.getElementById('diagram-overview')
   const committees = new Map()
   const topics = groups.map(({ section, rows }, index) => {
     const topic = rows[0].dataset.topic
@@ -47,35 +39,56 @@ export function createReferralChart(groups) {
   const destinations = [...committees.values()].sort(
     (a, b) => a.positionTotal / a.size - b.positionTotal / b.size || a.label.localeCompare(b.label)
   )
+  const width = Math.min(1100, chart.parentElement.clientWidth)
+  const compact = width < 1000
+  const left = compact ? Math.max(92, width * .31) : 250
+  const right = compact ? width * .62 : 746
+  const labelGap = compact ? 12 : 16
+  const lineHeight = 14
+  chart.classList.toggle('is-compact', compact)
+  const measure = document.createElement('canvas').getContext('2d')
+  // Highlighted labels turn bold, so measure at the wider weight.
+  measure.font = `700 ${compact ? 12 : 14}px ${getComputedStyle(chart).fontFamily}`
+
+  function wrapLabel(label, space) {
+    const lines = []
+    for (const word of label.split(' ')) {
+      const joined = lines.length ? `${lines.at(-1)} ${word}` : word
+      if (lines.length && measure.measureText(joined).width <= space) lines[lines.length - 1] = joined
+      else lines.push(word)
+    }
+    return lines
+  }
+  for (const node of topics) node.lines = wrapLabel(node.label, left - labelGap)
+  for (const node of destinations) node.lines = wrapLabel(node.label, width - right - labelGap)
+
   const heightPerBill = 8
-  const nodeGap = 16
+  const nodeGap = 22
   function position(nodes) {
     let y = 45
     for (const node of nodes) {
-      node.y = y
-      node.nextY = y
-      y += node.size * heightPerBill + nodeGap
+      const barHeight = node.size * heightPerBill
+      node.top = y
+      node.slot = Math.max(barHeight, (node.lines.length - 1) * lineHeight)
+      node.y = node.nextY = y + (node.slot - barHeight) / 2
+      y += node.slot + nodeGap
     }
     return y
   }
-  const width = 1100
   const height = Math.max(position(topics), position(destinations))
   chart.setAttribute('viewBox', `0 0 ${width} ${height}`)
   chart.setAttribute('width', width)
   chart.setAttribute('height', height)
 
-  const left = 250
-  const right = 746
   const join = 4
   const shoulder = 12
   const terminalWidth = 8
-  const controlLeft = left + 224
-  const controlRight = right - 224
+  const controlLeft = left + (right - left) * .45
+  const controlRight = right - (right - left) * .45
   const routes = []
   const endpoints = []
   let hovered
   let focused
-  let selected
   const totals = `${topics.length} topics · ${destinations.length} committees · ${billCount(topics.reduce((total, topic) => total + topic.size, 0))}`
 
   function billCount(count) {
@@ -93,7 +106,7 @@ export function createReferralChart(groups) {
   }
 
   function drawHighlight() {
-    const active = hovered || focused || selected
+    const active = hovered || focused
     const connected = new Set(active ? connectionsFor(active) : [])
     chart.classList.toggle('has-highlight', Boolean(active))
     overview.textContent = active ? `${active.label} · ${describe(active)}` : totals
@@ -127,16 +140,15 @@ export function createReferralChart(groups) {
       focused = undefined
       drawHighlight()
     })
-    element.addEventListener('click', () => selectEndpoint(selected === node ? undefined : node))
+    element.addEventListener('click', () => onSelect(node.routes ? 'topic' : 'committee', node.value))
     element.addEventListener('keydown', event => {
       if (event.key !== 'Enter' && event.key !== ' ') return
       event.preventDefault()
-      if (!event.repeat) selectEndpoint(selected === node ? undefined : node)
+      if (!event.repeat) onSelect(node.routes ? 'topic' : 'committee', node.value)
     })
   }
 
   for (const topic of topics) {
-    topicPicker.add(new Option(topic.label, topic.id))
     for (const committee of destinations) {
       const route = topic.routes.get(committee.label)
       if (!route) continue
@@ -159,12 +171,8 @@ export function createReferralChart(groups) {
     }
   }
 
-  for (const committee of [...destinations].sort((a, b) => a.label.localeCompare(b.label))) {
-    committeePicker.add(new Option(committee.label, committee.value))
-  }
-
   function drawColumn(nodes, x, end, heading) {
-    const labelX = end ? x - 16 : x + 16
+    const labelX = end ? x - labelGap : x + labelGap
     const anchor = end ? 'end' : 'start'
     const column = svgElement('g', {})
     column.append(svgElement('text', { x: labelX, y: 24, 'text-anchor': anchor, class: 'chart-heading', 'aria-hidden': 'true' }, heading))
@@ -183,21 +191,23 @@ export function createReferralChart(groups) {
         class: 'referral-endpoint',
         tabindex: '0',
         role: 'button',
-        'aria-pressed': 'false',
-        'aria-controls': 'referral-results',
         'data-topic': node.id || '',
         'aria-label': `${node.label}, ${describe(node)}`
       })
-      const inset = 8
+      const inset = compact ? 0 : 8
+      const label = svgElement('text', { 'text-anchor': anchor, 'dominant-baseline': 'central', 'aria-hidden': 'true' })
+      const firstLine = node.y + barHeight / 2 - (node.lines.length - 1) * lineHeight / 2
+      label.append(...node.lines.map((line, index) =>
+        svgElement('tspan', { x: labelX, y: firstLine + index * lineHeight }, line)))
       const hitX = end ? inset : x
       endpoint.append(
         svgElement('rect', {
-          class: 'referral-endpoint-hit', x: hitX, y: node.y - 5,
-          width: end ? x - inset : width - x - inset, height: barHeight + 10, rx: 5,
+          class: 'referral-endpoint-hit', x: hitX, y: node.top - 9,
+          width: end ? x - inset : width - x - inset, height: node.slot + 18, rx: 5,
           'aria-hidden': 'true'
         }),
         svgElement('path', { class: 'referral-terminal', d: terminal, 'aria-hidden': 'true' }),
-        svgElement('text', { x: labelX, y: node.y + barHeight / 2, 'text-anchor': anchor, 'dominant-baseline': 'central', 'aria-hidden': 'true' }, node.label)
+        label
       )
       endpoints.push({ element: endpoint, node, connections })
       wireEndpoint(endpoint, node)
@@ -208,73 +218,5 @@ export function createReferralChart(groups) {
   drawColumn(topics, left, true, 'Topic')
   drawColumn(destinations, right, false, 'Committee')
 
-  function renderBills(node) {
-    const groups = [...connectionsFor(node)].sort((a, b) => b.bills.length - a.bills.length).map(route => {
-      const counterpart = node.routes ? route.committee : route.topic
-      const group = document.createElement('section')
-      group.className = 'referral-result-group'
-      const heading = document.createElement('h4')
-      heading.textContent = `${counterpart.label} · ${billCount(route.bills.length)}`
-      const list = document.createElement('ul')
-      list.setAttribute('role', 'list')
-      const recentBills = [...route.bills].sort((a, b) => {
-        const first = a.querySelector('time')?.dateTime || ''
-        const second = b.querySelector('time')?.dateTime || ''
-        return second.localeCompare(first)
-      })
-      list.append(...recentBills.map(row => {
-        const item = document.createElement('li')
-        item.className = 'bill'
-        item.append(...[...row.children].map(child => child.cloneNode(true)))
-        const proposal = row.closest('.companion-set')?.querySelector('.companion-proposal')
-        if (proposal) item.querySelector('.bill-intro').prepend(proposal.cloneNode(true))
-        return item
-      }))
-      group.append(heading, list)
-      return group
-    })
-    resultsList.replaceChildren(...groups)
-  }
-
-  function selectEndpoint(node) {
-    selected = node
-    topicPicker.value = node?.id || ''
-    committeePicker.value = node && !node.routes ? node.value : ''
-    for (const { element, node: endpoint } of endpoints) {
-      element.setAttribute('aria-pressed', String(endpoint === selected))
-    }
-
-    const url = new URL(location.href)
-    url.searchParams.delete('band')
-    if (node) url.searchParams.set('referral', node.id || node.value)
-    else url.searchParams.delete('referral')
-    history.replaceState(null, '', url)
-
-    results.hidden = viewBills.hidden = !node
-    if (node) {
-      summary.textContent = describe(node)
-      resultsTitle.textContent = node.label
-      renderBills(node)
-      status.textContent = `${node.label}. ${describe(node)}. Bills are listed below.`
-    } else {
-      resultsList.replaceChildren()
-      status.textContent = ''
-    }
-    drawHighlight()
-  }
-
-  topicPicker.addEventListener('change', () => selectEndpoint(topics.find(topic => topic.id === topicPicker.value)))
-  committeePicker.addEventListener('change', () => selectEndpoint(committees.get(committeePicker.value)))
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && section.contains(document.activeElement)) {
-      hovered = focused = undefined
-      selectEndpoint()
-    }
-  })
-  section.hidden = false
-  const params = new URLSearchParams(location.search)
-  const initial = params.get('referral')
-  const legacy = new URLSearchParams(params.get('band') || '')
-  const legacyRoute = topics.find(topic => topic.value === legacy.get('topic'))?.routes.get(legacy.get('committee'))
-  selectEndpoint(topics.find(topic => topic.id === initial) || committees.get(initial) || legacyRoute?.committee)
+  drawHighlight()
 }
