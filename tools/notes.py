@@ -74,11 +74,11 @@ def waiting():
     if year := nearby.get('county_gap'):
         yield f'Greenville County’s {year} agendas are missing', lambda: (
             f'The site reads {COUNTY}, which has no {year} council folder. The county said it was moving to https://public.govinity.com/portal/greenvillecounty, '
-            'so `tools/local.py` may need to read that instead. The Greenville page says recent county items may be missing until this is fixed.')
+            'so `tools/local.py` may need to read that instead. The county page says recent items may be missing until this is fixed.')
     for item in nearby['items']:
         if day := greenville.overdue(item, date.today()):
             yield f'Add what happened on {day}: {item["title"]}', lambda item=item: (
-                f'The Greenville page says: {item["next"]}\n\nThat date has passed, and the page now tells readers the result is missing.\n\n'
+                f'The item’s page says: {item["next"]}\n\nThat date has passed, and it now tells readers the result is missing.\n\n'
                 f'Check the record, then update `{item["id"]}` in `tools/local.json`: its stage, next step, history and votes.')
     for item in nearby['new']:
         yield f'New Greenville mention: {item["meeting"]} {item["sort"]}, {item["day"]}', lambda item=item: (

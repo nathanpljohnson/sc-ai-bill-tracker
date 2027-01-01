@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Committees | Greenville City AI Tracker</title>
+<meta name="description" content="Which Greenville City committees are handling AI, data centers and license plate readers.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Greenville City AI Tracker">
+<meta property="og:title" content="Which Greenville City committees are handling AI?">
+<meta property="og:description" content="Which Greenville City committees are handling AI, data centers and license plate readers.">
+<meta property="og:url" content="https://nathanpljohnson.github.io/sc-ai-bill-tracker/city-committees.html">
+<meta property="og:image" content="https://nathanpljohnson.github.io/sc-ai-bill-tracker/assets/share/city.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?v=question-10">
+</head>
+<body class="atlas-home" data-place="city">
+<div class="site-bar">
+  <div class="site-bar-inner">
+    <a class="site-name" href="index.html"><span>South Carolina</span> AI Tracker</a>
+    <nav class="site-places" aria-label="Choose a place"><a href="committees.html">Statewide</a><a href="county-committees.html"><span>Greenville</span> County</a><a href="city-committees.html" aria-current="true"><span>Greenville</span> City</a></nav>
+    <nav class="site-nav" aria-label="Site"><a href="city.html">Home</a><a href="city.html#bills">Items</a><a href="city-council.html">Council</a><a href="city-committees.html" aria-current="page">Committees</a><a href="city.html#this-week">This week</a></nav>
+    <a class="site-ask" href="city-affects.html">How does this affect me?</a>
+  </div>
+</div>
+<main>
+<noscript><div class="wrap"><h1 class="plain-title">Committees</h1><p>This page needs JavaScript. You can also <a href="city.html#bills">see every item and its committee</a>.</p></div></noscript>
+<p class="wrap" id="problem" hidden>The committees could not load. Check your connection and try again.</p>
+<section class="hero" id="hero" aria-label="Which committees are handling items"></section>
+<section class="wrap committees" id="all" aria-labelledby="committee-directory-title" hidden>
+  <h2 id="committee-directory-title">Committees</h2>
+  <div class="committee-search">
+    <label for="committee-query">Search committees</label>
+    <input id="committee-query" type="search" placeholder="Try Planning" autocomplete="off">
+    <p id="committee-count" role="status"></p>
+  </div>
+  <div class="committee-grid" id="committees"></div>
+</section>
+</main>
+<footer><div class="wrap">
+<p>Summaries are a plain-English reading of the public record, not legal advice. Check the linked record before relying on any point.</p>
+<p>Items come from City Council agendas and minutes. This is an independent project, not a site of the city.</p>
+</div></footer>
+<script type="module" src="committees.js?v=question-10"></script>
+</body>
+</html>

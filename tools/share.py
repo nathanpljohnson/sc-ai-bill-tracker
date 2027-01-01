@@ -7,6 +7,8 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from greenville import NAMES
+
 ROOT = Path(__file__).resolve().parent.parent
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 SITE = 'https://nathanpljohnson.github.io/sc-ai-bill-tracker'
@@ -19,7 +21,7 @@ p {{ display: flex; justify-content: space-between; margin: 0; color: #6e6e73; f
 b {{ color: #1d1d1f; font-weight: 600; }}
 </style><h1>{opening} <span>{title}</span></h1><p><b>{number}</b> {tracker}</p>'''
 
-colors = dict(re.findall(r"^    '?([^':]+?)'?: \[(?:'[^']+'|null), '(#\w+)'", (ROOT / 'site.js').read_text(), re.M))
+colors = dict(re.findall(r"^    '?([^':]+?)'?: \[(?:'[^']+'|null|services\[0\]), '(#\w+)'", (ROOT / 'site.js').read_text(), re.M))
 rows = []
 for heading, row in re.findall(r'<div class="companion-proposal">\s*<h4>(.*?)</h4>|(<li class="bill".*?</li>)', (ROOT / 'index.html').read_text(), re.S):
     if heading:
@@ -34,8 +36,8 @@ for item in json.loads((ROOT / 'tools/local.json').read_text())['items']:
     name, title = LOCAL[item['place']], html.escape(item['title'])
     settled = item['stage'] in ('Approved', 'In use')
     rows.append((item['topic'], item['id'], item['stage'], f'{name}:' if settled else f'{name} could', title if settled else title[0].lower() + title[1:] + '.',
-                 'Greenville AI Tracker', f'local/{item["id"]}.html'))
-rows.append(('Data centers', 'greenville', '', 'What is Greenville doing about', 'AI?', 'Greenville AI Tracker', 'greenville.html'))
+                 NAMES[item['place']], f'local/{item["id"]}.html'))
+rows += [('Data centers', place, '', f'What is {name.removesuffix(" AI Tracker")} doing about', 'AI?', name, f'{place}.html') for place, name in NAMES.items()]
 if sys.argv[1:]:
     rows = [row for row in rows if row[1] in sys.argv[1:]]
 

@@ -1,7 +1,7 @@
-import { findDistricts } from './address.js?v=question-9'
-import { billCount, billLink, billStatus, element, loadHomeBills, loadLegislature, memberLink } from './bills.js?v=question-9'
-import { createMenu } from './menu.js?v=question-9'
-import { isGreenville, site } from './site.js?v=question-9'
+import { findDistricts } from './address.js?v=question-10'
+import { billCount, billLink, billStatus, element, loadHomeBills, loadLegislature, memberLink } from './bills.js?v=question-10'
+import { createMenu } from './menu.js?v=question-10'
+import { place, site } from './site.js?v=question-10'
 
 const byId = id => document.getElementById(id)
 const gcd = (a, b) => b ? gcd(b, a % b) : a
@@ -14,7 +14,7 @@ function colors(count, start) {
 }
 
 try {
-  const [people, bills, places] = await Promise.all([
+  const [everyone, bills, places] = await Promise.all([
     fetch(site.people).then(response => response.json()),
     loadHomeBills(),
     fetch(site.places).then(response => {
@@ -23,14 +23,15 @@ try {
     })
   ])
   const legislature = await loadLegislature(bills)
+  // The county and city share one list of people. Each site shows the lines about its own items.
+  const billById = new Map(bills.map(bill => [bill.id, bill]))
+  const people = everyone.map(one => ({ ...one, lines: one.lines.filter(line => line.bills.some(id => billById.has(id))) })).filter(one => one.lines.length)
   const params = new URLSearchParams(location.search)
   let person = people.find(({ id }) => id === params.get('i')) || people[0]
-  let city = places.find(([name]) => name === (params.get('in') || 'Greenville')) || places[0]
+  let city = places.find(([name]) => name === (params.get('in') || site.example)) || places[0]
 
   const whoColors = colors(people.length, 300)
   const whereColors = colors(places.length, 155)
-
-  const billById = new Map(bills.map(bill => [bill.id, bill]))
 
   function show({ updatePerson = true, updatePlace = true } = {}) {
     const [name, ...districts] = city
@@ -47,11 +48,9 @@ try {
     byId('where').textContent = name
     byId('where').style.setProperty('--tint', whereColors[places.indexOf(city)])
     where.set(name)
-    byId('location-note').textContent = isGreenville
-      ? `The picker covers ${places.length} places. Council members shown represent the Census reference point for each place. Only addresses inside Greenville city limits have a City Council district.`
-      : `The picker covers ${places.length} places. Lawmakers shown represent the Census reference point for each place. Use your street address to confirm your districts.`
-    showLawmakers(`Districts in ${name}`, districts)
-    byId('nearby').hidden = !isGreenville && name !== 'Greenville'
+    byId('location-note').textContent = site.placeNote(places.length)
+    showLawmakers(place ? `Who represents ${name}` : `Districts in ${name}`, districts)
+    byId('nearby').hidden = !place && name !== 'Greenville'
     byId('address-state').textContent = ''
     byId('address-choices').replaceChildren()
   }
@@ -70,23 +69,19 @@ try {
   function councilDistricts([lon, lat]) {
     const [west, north, across, down, edge] = legislature.project
     const spot = [(lon - west) * across + edge, (north - lat) * down + edge]
-    return Object.keys(site.chambers).map(chamber =>
-      legislature.members.find(member => member.c === chamber && !member.wide && pen.isPointInPath(new Path2D(member.path), ...spot))?.d)
+    return ['county', 'city'].map(chamber =>
+      legislature.everyone.find(member => member.c === chamber && !member.wide && pen.isPointInPath(new Path2D(member.path), ...spot))?.d)
   }
 
   function showAddress({ address, house, senate, county, town, at }) {
     byId('address-choices').replaceChildren()
-    if (isGreenville) {
+    if (place) {
       const [countyDistrict, cityDistrict] = councilDistricts(at)
-      if (county !== 'Greenville' || !countyDistrict) {
-        byId('address-state').textContent = `${address} isn’t in Greenville County.`
-        showLawmakers('Your districts', [])
-        return
-      }
-      showLawmakers('Your districts', [countyDistrict, cityDistrict])
-      const inCity = cityDistrict ? ` and City Council District ${cityDistrict}` : '. It’s outside Greenville city limits'
-      const unsure = !!cityDistrict !== (town === 'Greenville') ? ' It’s close to the city line, so check with the city.' : ''
-      byId('address-state').textContent = `Matched ${address}: County Council District ${countyDistrict}${inCity}.${unsure}`
+      const mine = place === 'city' ? cityDistrict : county === 'Greenville' && countyDistrict
+      const unsure = place === 'city' && !!cityDistrict !== (town === 'Greenville') ? ' It’s close to the city line, so check with the city.' : ''
+      byId('address-state').textContent = mine ? `Matched ${address}: ${site.chamberNames[place]} District ${mine}.${unsure}`
+        : `${address} ${place === 'city' ? 'is outside Greenville city limits' : 'isn’t in Greenville County'}.${unsure}`
+      showLawmakers(mine ? 'Who represents you' : '', mine ? [mine] : [])
     } else {
       showLawmakers('Your districts', [house, senate])
       byId('address-state').textContent = `Matched ${address}: House District ${house} and Senate District ${senate}.`
@@ -105,8 +100,8 @@ try {
     byId('address-state').textContent = 'Checking…'
     try {
       const matches = await findDistricts(text)
-      const districts = new Set(matches.map(({ house, senate, at }) => isGreenville ? councilDistricts(at).join('/') : `${house}/${senate}`))
-      if (!matches.length) byId('address-state').textContent = isGreenville
+      const districts = new Set(matches.map(({ house, senate, at }) => place ? councilDistricts(at).join('/') : `${house}/${senate}`))
+      if (!matches.length) byId('address-state').textContent = place
         ? 'No match. Add the city or ZIP code.' : 'No South Carolina match. Add the city or ZIP code, or try the State House lookup below.'
       else if (districts.size === 1) showAddress(matches[0])
       else if (matches.length > 6) byId('address-state').textContent = 'That address is in several places. Add the city or ZIP code.'
@@ -115,8 +110,8 @@ try {
         byId('address-choices').replaceChildren(...matches.map(match => element('button', { type: 'button', onclick: () => showAddress(match) }, match.address)))
       }
     } catch {
-      byId('address-state').textContent = isGreenville
-        ? 'The Census lookup isn’t answering. Try the official council lookup below.' : 'The Census lookup isn’t answering. Try the State House lookup below.'
+      byId('address-state').textContent = place
+        ? 'The Census lookup isn’t answering. Try the official council page below.' : 'The Census lookup isn’t answering. Try the State House lookup below.'
     }
     button.disabled = false
   })

@@ -17,12 +17,10 @@ const state = {
     'Computing rights': ['the right to use AI', '#7a5f3e', 'Limits on when government can restrict computing, including AI.'],
     'Other bills that mention AI': [null, '#5f5f66']
   },
-  stages: ['In committee', 'Cleared committee', 'Passed one chamber', 'Passed both chambers', 'Became law'],
   chambers: { H: 'House', S: 'Senate' },
   chamberNames: { H: 'House of Representatives', S: 'Senate' },
-  chamberLabel: 'Chamber', chamberGroup: 'House or Senate',
-  views: { wall: 'Bills', connections: 'Connections', groups: 'Groups', chamber: 'Chamber', districts: 'District map', progress: 'Progress' },
-  groups: ['topic', 'committee', 'chamber', 'sponsor'],
+  chamberLabel: 'Chamber',
+  views: { wall: 'Bills', chamber: 'Chamber', districts: 'District map' },
   find: 'Find a legislator', whole: { H: 'the whole state', S: 'the whole state' },
   title: member => `${member.c === 'H' ? 'Rep.' : 'Sen.'} ${member.n}`,
   address: member => `m=${member.c === 'H' ? 'house' : 'senate'}-${member.d}`,
@@ -31,14 +29,9 @@ const state = {
   none: 'Has not introduced a bill on this list.',
   captions: {
     searching: 'Try a bill number, a sponsor or a broader word.',
-    chamber: 'Where each bill started. Matching House and Senate versions count separately.',
     people: (count, total, code) => `${count} of ${total} ${code === 'H' ? 'representatives' : 'senators'} introduced tracked AI bills.`,
     rings: 'Topic-colored rings mark sponsors of the selected bills.',
-    districts: 'Select where you live to see your representative and senator.',
-    progress: bills => {
-      const waiting = bills.filter(bill => bill.row.dataset.stage === state.stages[0]).length
-      return waiting === bills.length ? `All ${bills.length} bills are still at the first step.` : `${waiting} of ${bills.length} bills are still at the first step.`
-    }
+    districts: 'Select where you live to see your representative and senator.'
   },
   seatNote: 'Desks follow the official 2026 chart. New members appear at their predecessor’s desk until the 2027 chart is posted.',
   mapNote: 'These are the district lines used in the 2026 elections.',
@@ -53,56 +46,70 @@ const state = {
     lines: 'using the lines from the 2026 election', area: { H: 'Senators for this area', S: 'Representatives for this area' }
   },
   committees: { ask: 'Which committees are handling', hint: 'Try a different name or chamber.' },
+  example: 'Greenville',
+  placeNote: count => `The picker covers ${count} places. Lawmakers shown represent the Census reference point for each place. Use your street address to confirm your districts.`,
   examples: ['Greenville', 'Rock Hill', 'Summerville', 'Columbia', 'Aiken', 'Florence', 'Spartanburg', 'Myrtle Beach', 'Charleston', 'Beaufort']
 }
 
-const greenville = {
-  name: 'Greenville AI Tracker',
-  question: 'What is Greenville doing about',
-  home: 'greenville.html', members: 'greenville-council.html', memberData: 'data/greenville.json', votes: 'data/greenville-votes.json',
-  people: 'data/greenville-people.json', places: 'data/greenville-places.json',
+const councils = {
+  county: {
+    name: 'Greenville County', council: 'County Council', whole: 'the whole county', services: ['AI in county services', 'AI that helps the county do its everyday work.'],
+    seatNote: 'Members are shown in district order, not at their official seats. Four members are new as of January 4, 2027.',
+    mapNote: 'These are the current County Council district lines.',
+    near: 'City Council members for this area',
+    places: 'data/greenville-places.json', example: 'Greenville',
+    examples: ['Greenville', 'Greer', 'Mauldin', 'Simpsonville', 'Taylors', 'Travelers Rest', 'Five Forks', 'Fountain Inn', 'Berea', 'Wade Hampton'],
+    placeNote: count => `The picker covers ${count} places. The council member shown represents the Census reference point for each place. Use your street address to confirm your district.`
+  },
+  city: {
+    name: 'Greenville City', council: 'City Council', whole: 'the whole city', services: ['AI in city services', 'AI that helps the city do its everyday work.'],
+    seatNote: 'Members are shown in district order, not at their official seats.',
+    mapNote: 'These are the current City Council district lines. The mayor and two at-large members represent the whole city.',
+    near: 'County councilors for this area',
+    places: 'data/city-places.json', example: 'District 1',
+    examples: ['District 1', 'District 2', 'District 3', 'District 4'],
+    placeNote: () => 'The mayor and two at-large members represent everyone in the city. Use your street address to find your district.'
+  }
+}
+
+const local = (place, { name, council, whole, services, seatNote, mapNote, near, places, example, examples, placeNote }) => ({
+  name: `${name} AI Tracker`,
+  question: `What is ${name} doing about`,
+  home: `${place}.html`, members: `${place}-council.html`, memberData: 'data/greenville.json?v=2', votes: 'data/greenville-votes.json',
+  people: 'data/greenville-people.json?v=2', places, example, examples, placeNote,
   one: 'item', many: 'items',
   issues: {
     'Data centers': ['AI and data centers', '#0066cc', 'The giant computing sites that power AI.'],
     'License plate readers': ['AI and license plate readers', '#4240b8', 'Cameras and AI systems that read plates and log where cars go.'],
     'Public safety': ['AI and public safety', '#d30f45', 'AI and camera tools for police, deputies and ambulances.'],
-    'Local services': ['AI in city and county services', '#00758a', 'AI that helps the city and county do their everyday work.']
+    'Local services': [services[0], '#00758a', services[1]]
   },
-  stages: ['Being discussed', 'In committee', 'One vote left', 'Approved', 'In use'],
-  chambers: { county: 'County', city: 'City' },
-  chamberNames: { county: 'County Council', city: 'City Council' },
-  chamberLabel: 'Council', chamberGroup: 'City or county',
-  views: { wall: 'Items', connections: 'Connections', groups: 'Groups', chamber: 'Council', districts: 'District map', progress: 'Progress' },
-  groups: ['topic', 'committee', 'chamber'],
-  find: 'Find a council member', whole: { county: 'the whole county', city: 'the whole city' },
+  chambers: { [place]: council.split(' ')[0] },
+  chamberNames: { [place]: council },
+  chamberLabel: 'Council',
+  views: { wall: 'Items', chamber: 'Council', districts: 'District map' },
+  find: 'Find a council member', whole: { [place]: whole },
   title: member => `${member.t} ${member.n}`,
   address: member => `m=${member.id}`,
   involved: (member, bill) => bill.row.dataset.members.split(' ').includes(member.id),
-  most: code => `Most items on ${greenville.chamberNames[code]}`,
-  none: 'Has not raised or voted on an item on this list.',
+  none: 'No recorded votes on these items yet.',
   captions: {
     searching: 'Try a place, a council member or a broader word.',
-    chamber: 'Which government each item belongs to.',
-    people: (count, total, code) => `${count} of ${total} ${code === 'county' ? 'county' : 'city'} council members raised or voted on a tracked item.`,
-    rings: 'Topic-colored rings mark members who raised or voted on the selected items.',
-    districts: 'Select where you live to see who represents you.',
-    progress: bills => `${bills.filter(bill => ['Approved', 'In use'].includes(bill.row.dataset.stage)).length} of ${bills.length} items are approved or already in use.`
+    votes: 'Select a face to see how that member voted.',
+    districts: 'Select where you live to see who represents you.'
   },
-  seatNote: 'Members are shown in district order, not at their official seats. Four county members are new as of January 4, 2027.',
-  mapNote: 'These are the current council district lines. The mayor and two at-large members represent the whole city.',
+  seatNote, mapNote,
   couldRead: () => 'Read this item',
   open: bill => !['Approved', 'In use'].includes(bill.row.dataset.stage),
-  follow: () => 'follow.html?feed=greenville',
+  follow: () => `follow.html?feed=${place}`,
   profile: {
-    ask: 'Who’s voting on', back: 'All council members',
+    ask: `How did ${council} vote?`, back: 'All votes and members', who: `Who’s on ${council}`,
     official: member => member.url,
-    some: count => `${count} AI-related ${count === 1 ? 'item' : 'items'} raised or voted on`, none: 'No AI-related items raised or voted on',
-    nothing: (title, total) => `${title} hasn’t raised or cast a recorded vote on any of the ${total} items on this site.`,
-    lines: 'using the current council lines', area: { county: 'City Council members for this area', city: 'County councilors for this area' }
+    some: count => `${count} AI-related ${count === 1 ? 'item' : 'items'} introduced or raised`,
+    lines: 'using the current council lines', area: { [place]: near }
   },
-  committees: { ask: 'Which committees are handling', hint: 'Try a different name.' },
-  examples: ['Greenville', 'Greer', 'Mauldin', 'Simpsonville', 'Taylors', 'Travelers Rest', 'Five Forks', 'Fountain Inn', 'Berea', 'Wade Hampton']
-}
+  committees: { ask: 'Which committees are handling', hint: 'Try a different name.' }
+})
 
-export const isGreenville = document.body.dataset.place === 'greenville'
-export const site = isGreenville ? greenville : state
+export const { place } = document.body.dataset
+export const site = place ? local(place, councils[place]) : state

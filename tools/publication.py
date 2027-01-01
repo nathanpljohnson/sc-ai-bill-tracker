@@ -113,8 +113,8 @@ def atom_feed(key, label, entries, fallback):
         home = BASE + '#' + key
     elif key == 'all':
         home = BASE
-    elif key == 'greenville':
-        home = BASE + 'greenville.html'
+    elif key in ('greenville', 'county', 'city'):
+        home = f'{BASE}{key}.html'
     elif key.startswith(('H', 'S')) and any(entry[3].startswith(BASE) for entry in entries):
         home = f'{BASE}bills/{key}.html'
     else:

@@ -20,7 +20,13 @@
     "bills": [
      "code-violation-cameras"
     ],
-    "text": "In the city, AI can flag your property from a passing city vehicle. A person checks it before anything happens."
+    "text": "AI can flag your property from a passing city vehicle. A person checks it before anything happens."
+   },
+   {
+    "bills": [
+     "city-camera-analytics"
+    ],
+    "text": "City cameras on streets and parking decks could be studied by AI. Records don’t say whether it can identify people."
    }
   ]
  },
@@ -71,6 +77,12 @@
      "city-camera-analytics"
     ],
     "text": "AI could study video from city traffic and parking cameras."
+   },
+   {
+    "bills": [
+     "crime-center"
+    ],
+    "text": "City police would connect traffic systems and live cameras in one center."
    }
   ]
  },
@@ -96,6 +108,12 @@
      "code-violation-cameras"
     ],
     "text": "Cameras on city vehicles record the streets they drive, and AI reviews the video."
+   },
+   {
+    "bills": [
+     "city-plate-readers"
+    ],
+    "text": "FOX Carolina confirmed that city police use Flock plate readers. We haven’t found a city record of how long images are kept."
    }
   ]
  },
@@ -139,7 +157,7 @@
     "bills": [
      "crime-center"
     ],
-    "text": "In the city, staff could pull up cameras near your call and brief officers on the way."
+    "text": "City staff could pull up cameras near your call and brief officers on the way."
    },
    {
     "bills": [
@@ -171,6 +189,12 @@
      "dartpoints-tax-deal"
     ],
     "text": "The DartPoints deal shows what the county has offered: a 30-year agreement for a $104 million minimum investment."
+   },
+   {
+    "bills": [
+     "code-violation-cameras"
+    ],
+    "text": "AI can flag your storefront or lot from a passing city vehicle. City staff check it first."
    }
   ]
  },
@@ -196,6 +220,12 @@
      "data-center-parking"
     ],
     "text": "City rules set a three-space parking minimum for data centers."
+   },
+   {
+    "bills": [
+     "code-violation-cameras"
+    ],
+    "text": "City vehicles record streets as they drive, and AI looks for possible code violations on your property."
    }
   ]
  },
@@ -221,6 +251,12 @@
      "code-violation-cameras"
     ],
     "text": "If you work in code enforcement, you check what the AI flags."
+   },
+   {
+    "bills": [
+     "crime-center"
+    ],
+    "text": "City staff would be trained to watch live cameras and send information to officers."
    }
   ]
  }

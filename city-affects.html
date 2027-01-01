@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How does this affect me? | Greenville City AI Tracker</title>
+<meta name="description" content="See how Greenville City decisions about AI and data centers could affect you, and who represents you.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Greenville City AI Tracker">
+<meta property="og:title" content="How could Greenville City’s AI decisions affect you?">
+<meta property="og:description" content="See how Greenville City decisions about AI and data centers could affect you, and who represents you.">
+<meta property="og:url" content="https://nathanpljohnson.github.io/sc-ai-bill-tracker/city-affects.html">
+<meta property="og:image" content="https://nathanpljohnson.github.io/sc-ai-bill-tracker/assets/share/city.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?v=question-10">
+</head>
+<body class="atlas-home" data-place="city">
+<div class="site-bar">
+  <div class="site-bar-inner">
+    <a class="site-name" href="index.html"><span>South Carolina</span> AI Tracker</a>
+    <nav class="site-places" aria-label="Choose a place"><a href="affects.html">Statewide</a><a href="county-affects.html"><span>Greenville</span> County</a><a href="city-affects.html" aria-current="true"><span>Greenville</span> City</a></nav>
+    <nav class="site-nav" aria-label="Site"><a href="city.html">Home</a><a href="city.html#bills">Items</a><a href="city-council.html">Council</a><a href="city-committees.html">Committees</a><a href="city.html#this-week">This week</a></nav>
+    <a class="site-ask" href="city-affects.html" aria-current="page">How does this affect me?</a>
+  </div>
+</div>
+<main>
+<noscript><div class="wrap"><h1 class="plain-title">How does this affect me?</h1><p>This page needs JavaScript. You can also <a href="city.html#bills">see every item</a>.</p></div></noscript>
+<p class="wrap" id="problem" hidden>This page could not load. Check your connection and try again.</p>
+<section class="you" id="you" hidden>
+  <h1>How does this affect me?</h1>
+  <p class="you-line">I’m <button type="button" class="pick" id="who"></button> in <button type="button" class="pick" id="where"></button></p>
+  <div class="you-answer">
+    <div><h2 id="total" aria-live="polite"></h2><ul class="you-lines" id="lines" role="list"></ul></div>
+    <div><h2 id="place"></h2><ul id="people" role="list"></ul><p class="quiet" id="location-note"></p>
+      <form class="address" id="address-form"><label for="address">Check your street address</label>
+        <div><input id="address" type="text" autocomplete="street-address" placeholder="Street, city" required><button type="submit">Find districts</button></div>
+        <p class="quiet" id="address-state" role="status"></p><div id="address-choices"></div>
+        <p class="quiet">The U.S. Census Bureau matches your address. This site doesn’t save it. You can also use the <a href="https://www.greenvillesc.gov/city-council">city’s council page</a>.</p>
+      </form>
+      <p class="quiet" id="nearby" hidden>See what <a href="county-affects.html">Greenville County</a> or the <a href="affects.html?in=Greenville">state</a> could change for you</p>
+      <p class="quiet"><a href="city-council.html?view=districts#explore">Explore the district map</a></p></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">
+<p>Summaries are a plain-English reading of the public record, not legal advice. Check the linked record before relying on any point.</p>
+<p>Items come from City Council agendas and minutes. This is an independent project, not a site of the city.</p>
+</div></footer>
+<script type="module" src="affects.js?v=question-10"></script>
+</body>
+</html>

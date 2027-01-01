@@ -1,4 +1,4 @@
-import { site } from './site.js?v=question-9'
+import { site } from './site.js?v=question-10'
 
 export const issues = site.issues
 
@@ -102,8 +102,8 @@ export function loadLegislature(bills) {
     return response.json()
   }).then(data => {
     for (const member of data.members) {
-      const chamber = site.chambers[member.c]
-      member.href = `${site.members}?${site.address(member)}`
+      const chamber = site.chambers[member.c] || { county: 'County', city: 'City' }[member.c]
+      member.href = `${site.chambers[member.c] ? site.members : `${member.c}-council.html`}?${site.address(member)}`
       member.title = site.title(member)
       member.party = { R: 'Republican', D: 'Democrat' }[member.p] || member.p
       member.district = member.r || `${chamber} District\u00a0${member.d}`
@@ -113,6 +113,9 @@ export function loadLegislature(bills) {
       member.name = normalize(member.n).split(' ')
       member.words = [...member.name, chamber.toLowerCase(), 'district', String(member.d), (member.party || '').toLowerCase()]
     }
+    // The county and city share one file. Each site lists its own council, and keeps the other for areas both represent.
+    data.everyone = data.members
+    data.members = data.members.filter(member => site.chambers[member.c])
     return data
   })
   return loading

@@ -176,11 +176,20 @@ def test_local_pages_link_members_and_escape_text():
     record = local_record()
     made = greenville.vote_record(record, COUNCIL)
     page = greenville.item_page(record['items'][0], record, made, date(2027, 1, 6))
-    assert '<a href="../greenville-council.html?m=county-1">One Member</a>' in page and 'Old Member</p>' in page
+    assert '<a href="../county-council.html?m=county-1">One Member</a>' in page and 'Old Member</p>' in page
     assert 'Pause &amp; review' in page and 'Pause & review' not in page
-    row = greenville.row(record['items'][0], COUNCIL, record['former'])
+    row = greenville.row({**record['items'][0], 'votes': [{**ITEM['votes'][0], 'yes': ['county-1', 'county-2']}]}, COUNCIL, record['former'])
     assert 'data-members="county-1"' in row and 'href="local/a.html"' in row
     assert '<strong>1</strong> approved' in greenville.progress(record)
+
+
+def test_each_place_gets_only_its_own_items():
+    record = {**local_record(), 'meetings': [{'place': 'city'}], 'new': [{'place': 'county'}], 'county_gap': 2027}
+    record['items'].append({**ITEM, 'id': 'b', 'place': 'city'})
+    county, city = greenville.only(record, 'county'), greenville.only(record, 'city')
+    assert [item['id'] for item in county['items']] == ['a'] and [item['id'] for item in city['items']] == ['b']
+    assert (len(county['meetings']), len(county['new']), county['county_gap']) == (0, 1, 2027)
+    assert (len(city['meetings']), len(city['new']), city['county_gap']) == (1, 0, None)
 
 
 def test_a_passed_date_is_shown():
@@ -202,6 +211,9 @@ def test_published_greenville_pages_match_their_records():
     members = json.loads((ROOT / 'data/greenville.json').read_text())['members']
     assert all(member.get('photo') is False or (ROOT / f'assets/members/{member["id"]}.jpg').exists() for member in members)
     districts = {(member['c'], member['d']) for member in members}
+    assert all(('city', district) in districts for _, district in json.loads((ROOT / 'data/city-places.json').read_text()))
+    homes = {place: (ROOT / f'{place}.html').read_text() for place in greenville.COUNCILS}
+    assert all((f'href="local/{item["id"]}.html"' in home) == (item['place'] == place) for place, home in homes.items() for item in record['items'])
     for _, county, city in json.loads((ROOT / 'data/greenville-places.json').read_text()):
         assert ('county', county) in districts and (city is None or ('city', city) in districts)
 

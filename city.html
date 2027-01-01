@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenville City AI Tracker</title>
+<meta name="description" content="What Greenville City Council is doing about AI, data centers and license plate readers.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Greenville City AI Tracker">
+<meta property="og:title" content="What is Greenville City doing about AI?">
+<meta property="og:description" content="What Greenville City Council is doing about AI, data centers and license plate readers.">
+<meta property="og:url" content="https://nathanpljohnson.github.io/sc-ai-bill-tracker/city.html">
+<meta property="og:image" content="https://nathanpljohnson.github.io/sc-ai-bill-tracker/assets/share/city.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?v=question-10">
+<noscript><style>#hero, #could { display: none; }</style></noscript>
+</head>
+<body class="atlas-home compact-home" data-place="city">
+<div class="site-bar">
+  <div class="site-bar-inner">
+    <a class="site-name" href="index.html"><span>South Carolina</span> AI Tracker</a>
+    <nav class="site-places" aria-label="Choose a place"><a href="index.html">Statewide</a><a href="county.html"><span>Greenville</span> County</a><a href="city.html" aria-current="true"><span>Greenville</span> City</a></nav>
+    <nav class="site-nav" aria-label="Site"><a href="city.html" aria-current="page">Home</a><a href="#bills">Items</a><a href="city-council.html">Council</a><a href="city-committees.html">Committees</a><a href="#this-week">This week</a></nav>
+    <a class="site-ask" href="city-affects.html">How does this affect me?</a>
+  </div>
+</div>
+
+
+<header class="hero" id="hero"></header>
+<main class="wrap">
+<noscript><h1>What is Greenville City doing about AI?</h1></noscript>
+<details class="news weekly-disclosure" id="this-week"><!-- week:start --><summary class="weekly-trigger"><span class="weekly-trigger-copy"><strong>View this week’s updates</strong><small>4 council meetings coming up</small></span><span class="weekly-trigger-icon" aria-hidden="true">⌄</span></summary><h2>This week</h2><div><ul class="week-items"><li><div class="week-meta"><strong>Meeting</strong><time datetime="2027-01-11">January 11, 2027</time></div><div class="week-story"><a href="https://greenvillesc.portal.civicclerk.com/event/2502/files">Greenville City Council Work Session</a><small>1 Exposition Drive, 3 p.m.</small><div class="week-actions"><a href="https://greenvillesc.portal.civicclerk.com/event/2502/files">Agenda</a><a href="calendar/greenville-2027-01-11-city-3pm.ics" download>Add to calendar</a></div></div></li><li><div class="week-meta"><strong>Meeting</strong><time datetime="2027-01-11">January 11, 2027</time></div><div class="week-story"><a href="https://greenvillesc.portal.civicclerk.com/event/4818/files">Greenville City Council Formal Meeting</a><small>1 Exposition Drive, 5:30 p.m.</small><div class="week-actions"><a href="https://greenvillesc.portal.civicclerk.com/event/4818/files">Agenda</a><a href="calendar/greenville-2027-01-11-city-530pm.ics" download>Add to calendar</a></div></div></li><li><div class="week-meta"><strong>Meeting</strong><time datetime="2027-01-25">January 25, 2027</time></div><div class="week-story"><a href="https://greenvillesc.portal.civicclerk.com/event/4832/files">Greenville City Council Work Session</a><small>1 Exposition Drive, 3 p.m.</small><div class="week-actions"><a href="https://greenvillesc.portal.civicclerk.com/event/4832/files">Agenda</a><a href="calendar/greenville-2027-01-25-city-3pm.ics" download>Add to calendar</a></div></div></li></ul><details class="week-more"><summary>See all</summary><ul class="week-items"><li><div class="week-meta"><strong>Meeting</strong><time datetime="2027-01-25">January 25, 2027</time></div><div class="week-story"><a href="https://greenvillesc.portal.civicclerk.com/event/4833/files">Greenville City Council Formal Meeting</a><small>1 Exposition Drive, 5:30 p.m.</small><div class="week-actions"><a href="https://greenvillesc.portal.civicclerk.com/event/4833/files">Agenda</a><a href="calendar/greenville-2027-01-25-city-530pm.ics" download>Add to calendar</a></div></div></li></ul></details></div><!-- week:end --></details>
+
+<section class="directory" aria-labelledby="bills"><h2 id="bills" tabindex="-1">Find an item</h2>
+<nav class="topic-index" aria-label="Topics">
+  <ul role="list"><!-- topics:start --><li><a href="#topic-1">AI &amp; data centers</a></li><li><a href="#topic-2">AI &amp; license plate readers</a></li><li><a href="#topic-3">AI, police &amp; emergency services</a></li><li><a href="#topic-4">AI in local services</a></li><!-- topics:end --></ul>
+</nav>
+<div class="finder" id="bill-finder" hidden>
+  <form id="bill-search" role="search">
+    <div class="compact-controls">
+      <input id="bill-query" type="search" name="q" aria-label="Search items and council members" placeholder="Search items or people" autocomplete="off">
+      <button type="button" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">Filter &amp; sort</button>
+    </div>
+    <section id="filter-panel" aria-labelledby="filter-title" hidden>
+      <h3 id="filter-title">Filter items</h3>
+      <div id="finder-facets"></div>
+      <label id="sort-field">Sort <select name="sort"><option value="">Best match</option><option value="latest">Latest action</option></select></label>
+      <div class="filter-actions">
+        <button type="button" id="clear">Clear filters</button>
+        <button type="button" id="show-filtered">Show items</button>
+      </div>
+    </section>
+  </form>
+  <p id="finder-fixed" hidden></p>
+  <ul id="finder-people" aria-label="Council members" hidden></ul>
+  <div class="finder-results-bar">
+    <h3 id="bill-results" tabindex="-1" aria-live="polite"></h3>
+    <a id="follow-list" href="follow.html?feed=city">Follow</a>
+  </div>
+  <p id="finder-empty" hidden>Try a different search or clear your filters.</p>
+  <ul id="finder-results"></ul>
+</div>
+<div id="bill-source">
+<!-- groups:start --><section class="bill-group" aria-labelledby="topic-1">
+  <h3 id="topic-1">AI &amp; data centers <span class="group-count">1 item</span></h3>
+<ul class="bills bill-grid" role="list">
+<li class="bill" data-status="" data-hearing="" data-amended="" data-review="" data-topic="Data centers" data-committee="City Planning Commission" data-chamber="City" data-stage="Approved" data-members="" data-q="require just three parking spaces at city data centers a wider update to the city’s development code sets a minimum of three parking spaces for a data center and no maximum. greenville city planning staff z-1-2026 the city updated its development code after 30 months of using it. one change sets a parking rule for data centers: at least three spaces, with no maximum. most of the update covers other topics, such as signs, driveways and bars. new data centers inside greenville city limits. the old rule wasn’t clear for data centers. staff said they need far less parking than offices. the city’s land use table already allows data centers in many districts, some with extra standards. the county’s proposed pause comes from a different council. city zoning rules are set by city council. council gave final approval council first changed a part about bars and entertainment downtown. both votes were unanimous. planning commission recommended it, 6–0 no one from the public commented. city planning commission city ai &amp; data centers dorothy dowe john deworken ken gibson knox white lillian brock flemming tina belge wil brasington">
+      <div class="bill-intro">
+        <h4><a href="local/data-center-parking.html"><span class="num">Approved</span> Require just three parking spaces at city data centers</a></h4>
+        <p class="bill-preview">A wider update to the city’s development code sets a minimum of three parking spaces for a data center and no maximum.</p><p class="bill-short">City data centers need at least three parking spaces.</p>
+      </div>
+      <dl class="bill-facts">
+        <div><dt>Raised by</dt><dd>Greenville city planning staff</dd></div>
+        <div><dt>Committee</dt><dd>City Planning Commission</dd></div>
+        <div><dt>Latest action</dt><dd>Council gave final approval <time datetime="2026-04-13">Apr 13, 2026</time></dd></div>
+      </dl>
+    </li>
+</ul></section>
+<section class="bill-group" aria-labelledby="topic-2">
+  <h3 id="topic-2">AI &amp; license plate readers <span class="group-count">1 item</span></h3>
+<ul class="bills bill-grid" role="list">
+<li class="bill" data-status="" data-hearing="" data-amended="" data-review="" data-topic="License plate readers" data-committee="City Council" data-chamber="City" data-stage="Being discussed" data-members="" data-q="turn off license plate readers in the city residents asked city council to remove the readers and make the city’s contract public. council hasn’t proposed either one. greenville residents  residents have asked city council to pass a law removing automatic license plate readers. one also asked the city to make public any contract it has for them. council hasn’t put a proposal on its agenda.  the same speaker raised it at two meetings in a row, and two more people joined on august 24. the minutes don’t show a response from council. fox carolina confirmed in july 2026 that greenville police use flock cameras. we haven’t found a city record that says how many, or how long images are kept. three residents spoke they raised privacy, misuse by police in nearby areas, and the city’s contract. a resident asked council to remove them it was the first time we found the topic in council minutes from 2025 or 2026. city council city ai &amp; license plate readers">
+      <div class="bill-intro">
+        <h4><a href="local/city-plate-readers.html"><span class="num">Being discussed</span> Turn off license plate readers in the city</a></h4>
+        <p class="bill-preview">Residents asked City Council to remove the readers and make the city’s contract public. Council hasn’t proposed either one.</p><p class="bill-short">Residents asked for this. Council hasn’t proposed it.</p>
+      </div>
+      <dl class="bill-facts">
+        <div><dt>Raised by</dt><dd>Greenville residents</dd></div>
+        <div><dt>Committee</dt><dd>City Council</dd></div>
+        <div><dt>Latest action</dt><dd>Three residents spoke <time datetime="2026-08-24">Aug 24, 2026</time></dd></div>
+      </dl>
+    </li>
+</ul></section>
+<section class="bill-group" aria-labelledby="topic-3">
+  <h3 id="topic-3">AI, police &amp; emergency services <span class="group-count">1 item</span></h3>
+<ul class="bills bill-grid" role="list">
+<li class="bill" data-status="" data-hearing="" data-amended="" data-review="" data-topic="Public safety" data-committee="City Council" data-chamber="City" data-stage="One vote left" data-members="" data-q="open a real-time crime center police would watch live cameras, 911 dispatch, traffic systems and records from one center. city council has one more vote on $1 million in state money. police chief j.h. thompson  the police department would bring city cameras, maps, 911 dispatch, traffic systems and police records into one center. trained staff would watch live and send information to officers. the ordinance says the center uses “advanced video analytics,” and city it staff have tied their ai camera work to it. areas of the city covered by public safety cameras and connected systems. the state money covers a software platform with a five-year license, more cameras, servers, monitors and training. city staff said the center could send drones to calls before officers arrive. council already set aside $1,012,060 for it in this year’s budget. part of that money could go back to the law enforcement fund. the records we found don’t say how long video would be kept or who could see it. council approved the state money on the first of two votes the ordinance adds $1,005,000. minutes aren’t posted yet, so the result comes from news coverage. council passed the budget that pays for it the center was one project in the capital budget. staff presented it as a public safety priority the plan described one system for live data, video and intelligence. police chief asked council for it council expressed support for the department at its yearly retreat. city council city ai, police &amp; emergency services dorothy dowe john deworken ken gibson knox white lillian brock flemming tina belge wil brasington">
+      <div class="bill-intro">
+        <h4><a href="local/crime-center.html"><span class="num">One vote left</span> Open a Real-Time Crime Center</a></h4>
+        <p class="bill-preview">Police would watch live cameras, 911 dispatch, traffic systems and records from one center. City Council has one more vote on $1 million in state money.</p><p class="bill-short">Police would watch live cameras, dispatch data and records from one place.</p>
+      </div>
+      <dl class="bill-facts">
+        <div><dt>Raised by</dt><dd>Police Chief J.H. Thompson</dd></div>
+        <div><dt>Committee</dt><dd>City Council</dd></div>
+        <div><dt>Latest action</dt><dd>Council approved the state money on the first of two votes <time datetime="2026-12-14">Dec 14, 2026</time></dd></div>
+      </dl>
+    </li>
+</ul></section>
+<section class="bill-group" aria-labelledby="topic-4">
+  <h3 id="topic-4">AI in local services <span class="group-count">2 items</span></h3>
+<ul class="bills bill-grid" role="list">
+<li class="bill" data-status="" data-hearing="" data-amended="" data-review="" data-topic="Local services" data-committee="City Council" data-chamber="City" data-stage="In use" data-members="" data-q="use ai to spot code violations from city vehicles cameras on public works vehicles record city streets. ai flags possible code violations, and staff check each one. building codes director buddy skinner  cameras on the city’s public works vehicles record streets as crews drive. an ai system called city detect looks for possible code violations in the video. city staff review what it flags to decide whether it’s right. property that can be seen from streets inside greenville city limits. the city also used it to find damage after hurricane helene. it helps the city find illegal dumping. the minutes don’t say what it costs or how long the city keeps the video. staff described the system at a council work session the city manager said it helped after helene and with illegal dumping. city council city ai in local services">
+      <div class="bill-intro">
+        <h4><a href="local/code-violation-cameras.html"><span class="num">In use</span> Use AI to spot code violations from city vehicles</a></h4>
+        <p class="bill-preview">Cameras on Public Works vehicles record city streets. AI flags possible code violations, and staff check each one.</p><p class="bill-short">AI checks video from city vehicles for possible code violations.</p>
+      </div>
+      <dl class="bill-facts">
+        <div><dt>Raised by</dt><dd>Building Codes Director Buddy Skinner</dd></div>
+        <div><dt>Committee</dt><dd>City Council</dd></div>
+        <div><dt>Latest action</dt><dd>Staff described the system at a council work session <time datetime="2025-09-08">Sep 8, 2025</time></dd></div>
+      </dl>
+    </li>
+<li class="bill" data-status="" data-hearing="" data-amended="" data-review="" data-topic="Local services" data-committee="City Council" data-chamber="City" data-stage="Being discussed" data-members="" data-q="use ai to analyze city traffic and parking cameras city it staff told council about ai camera work with traffic engineering and parking services, with more planned. greenville city it staff  city it staff told council about their work on ai camera analytics with the traffic engineering and parking teams. they expect to do similar work on parking deck roofs and in the police department’s real-time crime center. streets and parking areas with city cameras. council members shared opinions, but the minutes don’t say what those were. the minutes don’t say what the ai looks for or whether it can identify people or vehicles. it staff raised it at council’s yearly retreat it was part of a wider update on the city’s technology. city council city ai in local services">
+      <div class="bill-intro">
+        <h4><a href="local/city-camera-analytics.html"><span class="num">Being discussed</span> Use AI to analyze city traffic and parking cameras</a></h4>
+        <p class="bill-preview">City IT staff told council about AI camera work with traffic engineering and parking services, with more planned.</p><p class="bill-short">AI would study video from traffic, parking and police cameras.</p>
+      </div>
+      <dl class="bill-facts">
+        <div><dt>Raised by</dt><dd>Greenville city IT staff</dd></div>
+        <div><dt>Committee</dt><dd>City Council</dd></div>
+        <div><dt>Latest action</dt><dd>IT staff raised it at council’s yearly retreat <time datetime="2026-02-13">Feb 13, 2026</time></dd></div>
+      </dl>
+    </li>
+</ul></section>
+<!-- groups:end -->
+</div>
+</section>
+<section class="could" id="could" hidden aria-labelledby="could-title">
+  <div class="could-inner">
+    <div class="could-line"><h2 id="could-title">Greenville City could also…</h2><ul class="could-list" id="could-list" role="list"></ul></div>
+    <div class="could-note"><p id="could-text"></p><a class="bill-link" id="could-read"></a></div>
+  </div>
+</section>
+<section class="atlas-status" aria-labelledby="session-progress"><h2 id="session-progress">Progress so far</h2>
+<!-- progress:start --><div class="session-totals"><p><strong>5</strong> items tracked</p><p><strong>1</strong> approved</p><p><strong>1</strong> already in use</p></div>
+<ol class="rail"><li><span class="stage">Being discussed</span><span class="n">2</span><span class="marks" aria-hidden="true"><a tabindex="-1" class="adjacent" href="local/city-plate-readers.html" title="Turn off license plate readers in the city"></a><a tabindex="-1" class="core" href="local/city-camera-analytics.html" title="Use AI to analyze city traffic and parking cameras"></a></span></li><li><span class="stage">In committee</span><span class="n">0</span><span class="marks" aria-hidden="true"></span></li><li><span class="stage">One vote left</span><span class="n">1</span><span class="marks" aria-hidden="true"><a tabindex="-1" class="adjacent" href="local/crime-center.html" title="Open a Real-Time Crime Center"></a></span></li><li><span class="stage">Approved</span><span class="n">1</span><span class="marks" aria-hidden="true"><a tabindex="-1" class="minor" href="local/data-center-parking.html" title="Require just three parking spaces at city data centers"></a></span></li><li><span class="stage">In use</span><span class="n">1</span><span class="marks" aria-hidden="true"><a tabindex="-1" class="core" href="local/code-violation-cameras.html" title="Use AI to spot code violations from city vehicles"></a></span></li></ol><!-- progress:end -->
+<p class="legend"><span><i class="core"></i>Mainly about AI</span><span><i class="adjacent"></i>What AI runs on or powers: data centers, plate readers</span><span><i class="minor"></i>Other topic with an AI or data center part</span></p>
+</section>
+
+</main><footer><div class="wrap">
+<p>Summaries are a plain-English reading of the public record, not legal advice. Check the linked record before relying on any point.</p>
+<p>Items come from City Council agendas and minutes. This is an independent project, not a site of the city.</p>
+</div></footer>
+<script type="module" src="app.js?v=question-10"></script>
+</body>
+</html>
