@@ -2,6 +2,7 @@
  "votes": [
   {
    "bill": "taylors-data-center",
+   "ask": "the Taylors data center",
    "chamber": "County",
    "kind": "council",
    "committee": "County Planning and Development",
@@ -31,6 +32,7 @@
   },
   {
    "bill": "taylors-data-center",
+   "ask": "the Taylors data center",
    "chamber": "County",
    "kind": "committee",
    "committee": "County Planning and Development",
@@ -55,6 +57,7 @@
   },
   {
    "bill": "dartpoints-tax-deal",
+   "ask": "the DartPoints tax deal",
    "chamber": "County",
    "kind": "council",
    "committee": "County Finance",
@@ -86,6 +89,7 @@
   },
   {
    "bill": "dartpoints-tax-deal",
+   "ask": "the DartPoints tax deal",
    "chamber": "County",
    "kind": "council",
    "committee": "County Finance",
@@ -117,6 +121,7 @@
   },
   {
    "bill": "dartpoints-tax-deal",
+   "ask": "the DartPoints tax deal",
    "chamber": "County",
    "kind": "council",
    "committee": "County Finance",
@@ -148,6 +153,7 @@
   },
   {
    "bill": "dartpoints-tax-deal",
+   "ask": "the DartPoints tax deal",
    "chamber": "County",
    "kind": "council",
    "committee": "County Finance",
@@ -181,6 +187,7 @@
   },
   {
    "bill": "data-center-parking",
+   "ask": "parking at data centers",
    "chamber": "City",
    "kind": "council",
    "committee": "City Planning Commission",
@@ -205,6 +212,7 @@
   },
   {
    "bill": "crime-center",
+   "ask": "the Real-Time Crime Center",
    "chamber": "City",
    "kind": "council",
    "committee": "City Council",

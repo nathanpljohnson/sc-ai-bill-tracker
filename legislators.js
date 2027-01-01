@@ -1,6 +1,7 @@
-import { billLink, element, loadLegislature, loadHomeBills, memberLink, portrait, searchBills, toBills } from './bills.js?v=question-10'
-import { createHero } from './hero.js?v=question-10'
-import { place, site } from './site.js?v=question-10'
+import { billLink, element, loadLegislature, loadHomeBills, memberLink, portrait, searchBills, toBills } from './bills.js?v=question-11'
+import { createHero } from './hero.js?v=question-11'
+import { createMenu } from './menu.js?v=question-11'
+import { place, site } from './site.js?v=question-11'
 
 const byId = id => document.getElementById(id)
 const params = new URLSearchParams(location.search)
@@ -51,6 +52,7 @@ function voter(key, record, members) {
     : element('span', {}, face, name, element('small', {}, 'Until January 2027')))
 }
 
+// The question moves through what the council voted on until someone picks one.
 function showBallots(record, bills, members, chosen, onChoose) {
   const voted = new Map()
   for (const vote of record.votes.filter(vote => vote.chamber === site.chambers[place]).sort((a, b) => b.time.localeCompare(a.time))) {
@@ -88,17 +90,74 @@ function showBallots(record, bills, members, chosen, onChoose) {
 
   const choices = element('div', { className: 'ballot-choices', role: 'group', 'aria-label': 'Choose something they voted on' }, ...[...voted].map(([bill, [latest]]) => {
     const button = element('button', { type: 'button' }, element('strong', {}, bill.title), element('small', {}, `${latest.headline}, ${latest.tally} · ${dayOf(latest)}`))
-    button.onclick = () => { press(choices, button); showItem(bill); onChoose(bill.id) }
+    button.onclick = () => pick(bill.id)
     return button
   }))
-  const first = Math.max(0, [...voted.keys()].findIndex(({ id }) => id === chosen))
-  press(choices, choices.children[first])
-  showItem([...voted.keys()][first])
+  const items = [...voted.keys()]
+  const text = element('span')
+  const question = element('button', { type: 'button', className: 'ask-topic' }, text)
+  const ask = element('div', { className: 'ask' }, element('h1', {}, `${site.profile.ask} `, element('span', { className: 'ask-line' }, question)))
+  const menu = createMenu({ button: question, label: 'What they voted on', centered: true, onPick: pick, items: items.map(({ id, title, color }) => ({ value: id, text: title, color })) })
+  let turn = Math.max(0, items.findIndex(({ id }) => id === chosen))
+  let picked = items[turn].id === chosen
+
+  function show() {
+    const bill = items[turn]
+    text.textContent = `${voted.get(bill)[0].ask}?`
+    question.setAttribute('aria-label', `${text.textContent} Choose something else they voted on`)
+    ask.style.setProperty('--tint', bill.color)
+    question.style.fontSize = ''
+    const scale = ask.clientWidth / question.offsetWidth
+    if (scale < 1) question.style.fontSize = `${scale * .985}em`
+    menu.set(bill.id)
+    press(choices, choices.children[turn])
+    showItem(bill)
+  }
+
+  function pick(id) {
+    picked = true
+    turn = items.findIndex(bill => bill.id === id)
+    show()
+    onChoose(id)
+  }
+
+  // Reserve room for the longest item so the page below stays still.
+  function fit() {
+    panel.style.minHeight = ''
+    panel.style.minHeight = `${Math.max(...items.map(bill => { showItem(bill); return panel.offsetHeight }))}px`
+    show()
+  }
+
+  const ballots = byId('ballots')
+  const held = () => picked || menu.isOpen() || document.hidden || ask.getBoundingClientRect().bottom < 0
+    || ballots.querySelector('button:hover, a:hover, :focus-visible')
+
+  async function next() {
+    if (!held()) {
+      await text.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-.18em)' }], { duration: 220, easing: 'ease-in' }).finished
+      if (!held()) {
+        turn = (turn + 1) % items.length
+        show()
+        text.animate([{ opacity: 0, transform: 'translateY(.22em)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' })
+      }
+    }
+    if (!picked) setTimeout(next, 2780)
+  }
+
   const others = bills.length - voted.size
-  byId('ballots').append(element('h1', {}, site.profile.ask),
+  ballots.append(ask,
     element('p', { className: 'ballots-lead' }, 'Choose something they voted on to see what it was and who voted yes or no.'), choices, panel,
     ...(others ? [element('p', { className: 'ballots-rest' }, `We haven’t found a recorded vote on the other ${others} ${others === 1 ? site.one : site.many}. `, element('a', { href: `${site.home}#bills` }, `See all ${bills.length} ${site.many}`))] : []),
     element('h2', { className: 'council-title' }, site.profile.who))
+  panel.addEventListener('click', () => { picked = true })
+  fit()
+  let width = innerWidth
+  addEventListener('resize', () => {
+    if (innerWidth === width) return
+    width = innerWidth
+    fit()
+  })
+  if (items.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(next, 2780)
 }
 
 function showProfile(legislature, bills, member, record) {

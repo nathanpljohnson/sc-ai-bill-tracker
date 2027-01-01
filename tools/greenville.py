@@ -73,6 +73,8 @@ def check(record):
             raise ValueError(f'{item["id"]}: unknown place, topic or stage')
         if not item['links'] or not item['history'] or not set(item['related']) <= ids:
             raise ValueError(f'{item["id"]}: needs a record, a history and real related items')
+        if item.get('votes') and not item.get('ask'):
+            raise ValueError(f'{item["id"]}: needs a short name to finish “How did the council vote on”')
         for vote in item.get('votes', []):
             counted = '–'.join(str(len(vote.get(side, []))) for side in ('yes', 'no'))
             if counted != vote['tally']:
@@ -82,7 +84,7 @@ def check(record):
 def vote_record(record, members):
     names = {member['id']: {'name': member['n'], 'href': member['id']} for member in members}
     names |= {key: {'name': name} for key, name in record['former'].items()}
-    made = [{'bill': item['id'], 'chamber': item['place'].title(), 'kind': vote['kind'], 'committee': item['committee'], 'label': vote['label'], 'headline': vote['headline'], 'tally': vote['tally'],
+    made = [{'bill': item['id'], 'ask': item['ask'], 'chamber': item['place'].title(), 'kind': vote['kind'], 'committee': item['committee'], 'label': vote['label'], 'headline': vote['headline'], 'tally': vote['tally'],
              'time': vote['day'], 'url': vote['url'], 'meaning': vote.get('meaning', ''), 'unnamed': 0,
              'positions': {side: vote[side] for side in ('yes', 'no', 'away') if vote.get(side)}}
             for item in record['items'] for vote in item.get('votes', [])]
@@ -234,7 +236,7 @@ def item_page(item, record, made, today):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../style.css?v=question-10">
+<link rel="stylesheet" href="../style.css?v=question-11">
 </head>
 <body data-place="{place}">
 {bar(place, '../')}

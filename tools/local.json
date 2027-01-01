@@ -159,6 +159,7 @@
     },
     {
       "id": "taylors-data-center",
+      "ask": "the Taylors data center",
       "place": "county",
       "topic": "Data centers",
       "core": "adjacent",
@@ -299,6 +300,7 @@
     },
     {
       "id": "dartpoints-tax-deal",
+      "ask": "the DartPoints tax deal",
       "place": "county",
       "topic": "Data centers",
       "core": "adjacent",
@@ -489,6 +491,7 @@
     },
     {
       "id": "data-center-parking",
+      "ask": "parking at data centers",
       "place": "city",
       "topic": "Data centers",
       "core": "minor",
@@ -724,6 +727,7 @@
     },
     {
       "id": "crime-center",
+      "ask": "the Real-Time Crime Center",
       "place": "city",
       "topic": "Public safety",
       "core": "adjacent",

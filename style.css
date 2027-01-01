@@ -738,7 +738,7 @@ html:has(.atlas-home) { scroll-padding-top: 3.5rem; }
 .person-vote strong { display: block; margin-bottom: .1rem; font-weight: 600; }
 
 .ballots { padding-block: clamp(2rem, 5vw, 3.5rem) 1rem; }
-.ballots h1 { font-size: clamp(2.1rem, 5.4vw, 3.6rem); font-weight: 600; letter-spacing: -.028em; text-align: center; }
+.ballots .ask { text-align: center; }
 .ballots-lead { margin: .8rem auto 1.6rem; color: var(--soft); font-size: 1.1rem; text-align: center; }
 .ballot-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .6rem; }
 .ballot-choices button, .ballot-steps button { border: 1px solid #76767c; border-radius: .6rem; background: white; color: var(--ink); text-align: start; text-decoration: none; line-height: 1.35; }

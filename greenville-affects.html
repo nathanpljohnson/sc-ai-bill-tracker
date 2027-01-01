@@ -9,7 +9,7 @@
 const city = /^city/.test(new URLSearchParams(location.search).get('m') || new URLSearchParams(location.search).get('chamber') || '')
 location.replace((city ? 'city' : 'county') + '-affects.html' + location.search + location.hash)
 </script>
-<link rel="stylesheet" href="style.css?v=question-10">
+<link rel="stylesheet" href="style.css?v=question-11">
 </head>
 <body>
 <main class="wrap"><h1 class="plain-title">This page moved</h1><p>See <a href="county-affects.html">Greenville County</a> or <a href="city-affects.html">Greenville City</a>.</p></main>

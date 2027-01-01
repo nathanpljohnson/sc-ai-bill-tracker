@@ -154,7 +154,7 @@ def test_each_bill_has_coverage_and_at_most_two_exemptions():
     assert all(entry['covers'] and len(entry['exempt']) <= 2 for entry in entries.values())
 
 
-ITEM = {'id': 'a', 'place': 'county', 'topic': 'Data centers', 'core': 'core', 'stage': 'Approved', 'track': ['First vote', 'Approved'], 'at': 1, 'by': 'Councilor One Member',
+ITEM = {'id': 'a', 'ask': 'the pause', 'place': 'county', 'topic': 'Data centers', 'core': 'core', 'stage': 'Approved', 'track': ['First vote', 'Approved'], 'at': 1, 'by': 'Councilor One Member',
         'committee': 'County Council', 'title': 'Pause & review', 'preview': 'Two.', 'short': 'Three.', 'what': 'Four.', 'miss': ['Five.'], 'next': 'Six.',
         'votes': [{'day': '2027-01-05', 'kind': 'council', 'label': 'County Council', 'headline': 'Approved', 'tally': '1–1', 'url': 'https://x/m', 'yes': ['county-1'], 'no': ['old']}],
         'history': [['2027-01-05', 'Approved, 1–1', 'Seven.', [['Minutes', 'https://x/m']]]], 'links': [['Agenda', 'https://x/a']], 'related': []}
@@ -167,7 +167,7 @@ def local_record(**changes):
 
 def test_local_items_need_a_known_place_topic_and_matching_vote():
     greenville.check(local_record())
-    for changes in ({'topic': 'Roads'}, {'place': 'town'}, {'stage': 'Rumor'}, {'links': []}, {'related': ['b']}, {'votes': [{**ITEM['votes'][0], 'tally': '2–0'}]}):
+    for changes in ({'topic': 'Roads'}, {'place': 'town'}, {'stage': 'Rumor'}, {'links': []}, {'related': ['b']}, {'ask': ''}, {'votes': [{**ITEM['votes'][0], 'tally': '2–0'}]}):
         with pytest.raises(ValueError):
             greenville.check(local_record(**changes))
 

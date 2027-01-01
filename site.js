@@ -75,7 +75,7 @@ const councils = {
 const local = (place, { name, council, whole, services, seatNote, mapNote, near, places, example, examples, placeNote }) => ({
   name: `${name} AI Tracker`,
   question: `What is ${name} doing about`,
-  home: `${place}.html`, members: `${place}-council.html`, memberData: 'data/greenville.json?v=2', votes: 'data/greenville-votes.json',
+  home: `${place}.html`, members: `${place}-council.html`, memberData: 'data/greenville.json?v=2', votes: 'data/greenville-votes.json?v=2',
   people: 'data/greenville-people.json?v=2', places, example, examples, placeNote,
   one: 'item', many: 'items',
   issues: {
@@ -103,7 +103,7 @@ const local = (place, { name, council, whole, services, seatNote, mapNote, near,
   open: bill => !['Approved', 'In use'].includes(bill.row.dataset.stage),
   follow: () => `follow.html?feed=${place}`,
   profile: {
-    ask: `How did ${council} vote?`, back: 'All votes and members', who: `Who’s on ${council}`,
+    ask: `How did ${council} vote on`, back: 'All votes and members', who: `Who’s on ${council}`,
     official: member => member.url,
     some: count => `${count} AI-related ${count === 1 ? 'item' : 'items'} introduced or raised`,
     lines: 'using the current council lines', area: { [place]: near }

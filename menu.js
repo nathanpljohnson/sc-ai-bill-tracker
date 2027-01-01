@@ -1,4 +1,4 @@
-import { element, normalize } from './bills.js?v=question-10'
+import { element, normalize } from './bills.js?v=question-11'
 
 export function createMenu({ button, label, items, onPick, onType, filterPlaceholder, centered = false }) {
   let value
