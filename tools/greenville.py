@@ -3,7 +3,7 @@ import html
 import json
 import re
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 
 import votes
@@ -21,7 +21,7 @@ TOPICS = {
 STAGES = ['Being discussed', 'In committee', 'One vote left', 'Approved', 'In use']
 STATE_TOPICS = {'Data centers': 'Data+centers', 'License plate readers': 'License+plate+readers', 'Public safety': 'Government+use+%26+rights', 'Local services': 'Government+use+%26+rights'}
 SPEAK = {
-    'county': '<p>When the agenda includes public comments, sign up in person between 5:15 and 5:45 p.m. that evening. Call <a href="tel:+18644677115">864-467-7115</a> with questions. '
+    'county': '<p>When the agenda includes public comments, sign up in person between 5:15 and 5:45 p.m. that evening. Each person gets up to five minutes, and speakers share 30 minutes. Call <a href="tel:+18644677115">864-467-7115</a> with questions. '
               '<a href="https://www.greenvillecounty.org/AnswerBook/CountyCouncilFAQ.aspx">County rules</a></p>',
     'city': '<p>To speak at a formal meeting, call the city clerk at <a href="tel:+18644674431">864-467-4431</a> by noon that day. You get up to three minutes. '
             '<a href="https://www.greenvillesc.gov/city-council">City rules</a></p>',
@@ -168,6 +168,12 @@ def week(record, today):
             f'<span class="weekly-trigger-icon" aria-hidden="true">⌄</span></summary><h2>This week</h2><div>{first}{rest}{gap}</div>')
 
 
+def overdue(item, today):
+    """The first date in an item's next step that has passed, so a result is waiting to be written up."""
+    days = [datetime.strptime(found, '%B %d, %Y').date() for found in re.findall(r'[A-Z][a-z]+ \d{1,2}, \d{4}', item['next'])]
+    return min((day for day in days if day < today), default=None)
+
+
 def item_page(item, record, made, today):
     named = {other['id']: other for other in record['items']}
     place, council = item['place'], COUNCILS[item['place']]
@@ -209,7 +215,7 @@ def item_page(item, record, made, today):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../style.css?v=question-8">
+<link rel="stylesheet" href="../style.css?v=question-9">
 </head>
 <body data-place="greenville">
 <div class="site-bar">
@@ -223,7 +229,7 @@ def item_page(item, record, made, today):
 <p class="big">{council}</p><h1>{title}</h1>
 <ol class="track is-local">{track}</ol>
 <p class="happened"><b>{html.escape(action)}</b> {full(day)}</p>
-<p class="next"><b>Next:</b> {html.escape(item['next'])}</p>
+<p class="next"><b>Next:</b> {html.escape(item['next'])}{' That date has passed, and we haven’t added the result yet.' if overdue(item, today) else ''}</p>
 </div></header>
 <main class="wrap cols bill-page"><div>
 <h2>What it does</h2><p class="what">{html.escape(item['what'])}</p>

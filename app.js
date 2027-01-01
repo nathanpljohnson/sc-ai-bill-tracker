@@ -1,7 +1,7 @@
-import { billCount, billStatus, element, fixSpelling, findMembers, issues, loadLegislature, memberLink, normalize, readBills, searchBills } from './bills.js?v=question-8'
-import { createHero } from './hero.js?v=question-8'
-import { createCould } from './home.js?v=question-8'
-import { site } from './site.js?v=question-8'
+import { billCount, billStatus, element, fixSpelling, findMembers, issues, loadLegislature, memberLink, normalize, readBills, searchBills } from './bills.js?v=question-9'
+import { createHero } from './hero.js?v=question-9'
+import { createCould } from './home.js?v=question-9'
+import { site } from './site.js?v=question-9'
 
 const byId = id => document.getElementById(id)
 const source = byId('bill-source')

@@ -1,4 +1,4 @@
-import { site } from './site.js?v=question-8'
+import { site } from './site.js?v=question-9'
 
 export const issues = site.issues
 
@@ -20,6 +20,7 @@ const synonyms = [
   ['student', 'school'],
   ['electric', 'energy', 'power'],
   ['plate', 'flock'],
+  ['sheriff', 'sherrif'],
   ['intimate', 'porn', 'nude'],
   ['therap', 'counsel'],
   ['social', 'facebook', 'instagram', 'tiktok']

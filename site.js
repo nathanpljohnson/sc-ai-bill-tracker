@@ -88,7 +88,7 @@ const greenville = {
     districts: 'Select where you live to see who represents you.',
     progress: bills => `${bills.filter(bill => ['Approved', 'In use'].includes(bill.row.dataset.stage)).length} of ${bills.length} items are approved or already in use.`
   },
-  seatNote: 'Members are shown in district order, not at their official seats. Four county members start their terms on January 4, 2027.',
+  seatNote: 'Members are shown in district order, not at their official seats. Four county members are new as of January 4, 2027.',
   mapNote: 'These are the current council district lines. The mayor and two at-large members represent the whole city.',
   couldRead: () => 'Read this item',
   open: bill => !['Approved', 'In use'].includes(bill.row.dataset.stage),

@@ -399,9 +399,9 @@ button.hero-label.is-on { color: var(--tint); font-weight: 600; }
 .hero-panel > button { min-height: 2.75rem; text-decoration: none; }
 .hero-panel > button:hover { text-decoration: underline; }
 #hero-people { display: grid; gap: 1.5rem; margin-top: 1.4rem; }
-.person h3 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.015em; }
-.person h3 a { color: inherit; text-decoration: none; }
-.person h3 a:hover { color: var(--link); text-decoration: underline; }
+.person h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.015em; }
+.person h2 a { color: inherit; text-decoration: none; }
+.person h2 a:hover { color: var(--link); text-decoration: underline; }
 .person p { margin: .15rem 0 0; color: var(--soft); font-size: .92rem; }
 .person-head { display: grid; grid-template-columns: auto 1fr; gap: .9rem; align-items: center; }
 .person-head .portrait { width: 72px; height: 92px; border-radius: .6rem; }

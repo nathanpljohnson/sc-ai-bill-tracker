@@ -1,6 +1,6 @@
-import { billCount, issues, portrait } from './bills.js?v=question-8'
-import { createMenu } from './menu.js?v=question-8'
-import { site } from './site.js?v=question-8'
+import { billCount, issues, portrait } from './bills.js?v=question-9'
+import { createMenu } from './menu.js?v=question-9'
+import { site } from './site.js?v=question-9'
 
 const svgNamespace = 'http://www.w3.org/2000/svg'
 const { chambers, stages, captions: says } = site
@@ -948,7 +948,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
     if (selected.length) {
       people.replaceChildren(...selected.map(member => {
         const block = element('section', 'person')
-        const name = element('h3')
+        const name = element('h2')
         const link = element('a', '', site.title(member))
         link.href = `${site.members}?${site.address(member)}`
         name.append(link)
@@ -975,7 +975,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
       item.append(button, element('span', '', billCount(member.bills.length)))
       return item
     }))
-    block.append(element('h3', '', site.most(code)), list)
+    block.append(element('h2', '', site.most(code)), list)
     people.replaceChildren(block, element('p', 'hero-note', view === 'chamber'
       ? site.seatNote : site.mapNote))
   }

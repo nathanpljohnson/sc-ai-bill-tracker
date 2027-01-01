@@ -183,6 +183,14 @@ def test_local_pages_link_members_and_escape_text():
     assert '<strong>1</strong> approved' in greenville.progress(record)
 
 
+def test_a_passed_date_is_shown():
+    record = local_record(next='The final vote is scheduled for January 11, 2027.')
+    made = greenville.vote_record(record, COUNCIL)
+    page = lambda day: greenville.item_page(record['items'][0], record, made, day)
+    assert 'That date has passed' not in page(date(2027, 1, 11)) and 'That date has passed' in page(date(2027, 1, 12))
+    assert greenville.overdue({'next': 'On October 6, Long said 30 days.'}, date(2027, 1, 12)) is None
+
+
 def test_published_greenville_pages_match_their_records():
     record = json.loads((ROOT / 'tools/local.json').read_text())
     greenville.check(record)

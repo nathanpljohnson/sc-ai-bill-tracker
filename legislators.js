@@ -1,6 +1,6 @@
-import { billLink, element, loadLegislature, loadHomeBills, memberLink, portrait, searchBills, toBills } from './bills.js?v=question-8'
-import { createHero } from './hero.js?v=question-8'
-import { site } from './site.js?v=question-8'
+import { billLink, element, loadLegislature, loadHomeBills, memberLink, portrait, searchBills, toBills } from './bills.js?v=question-9'
+import { createHero } from './hero.js?v=question-9'
+import { site } from './site.js?v=question-9'
 
 const byId = id => document.getElementById(id)
 const params = new URLSearchParams(location.search)

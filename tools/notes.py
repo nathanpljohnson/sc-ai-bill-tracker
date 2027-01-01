@@ -2,8 +2,10 @@ import difflib
 import json
 import re
 import subprocess
+from datetime import date
 from pathlib import Path
 
+import greenville
 from filings import FOLDER, mentions, official, plain
 from hearings import SITE, get
 from local import COUNTY
@@ -73,6 +75,11 @@ def waiting():
         yield f'Greenville County’s {year} agendas are missing', lambda: (
             f'The site reads {COUNTY}, which has no {year} council folder. The county said it was moving to https://public.govinity.com/portal/greenvillecounty, '
             'so `tools/local.py` may need to read that instead. The Greenville page says recent county items may be missing until this is fixed.')
+    for item in nearby['items']:
+        if day := greenville.overdue(item, date.today()):
+            yield f'Add what happened on {day}: {item["title"]}', lambda item=item: (
+                f'The Greenville page says: {item["next"]}\n\nThat date has passed, and the page now tells readers the result is missing.\n\n'
+                f'Check the record, then update `{item["id"]}` in `tools/local.json`: its stage, next step, history and votes.')
     for item in nearby['new']:
         yield f'New Greenville mention: {item["meeting"]} {item["sort"]}, {item["day"]}', lambda item=item: (
             f'It mentions {", ".join(item["words"])}.\n\nOfficial record: {item["link"]}\n\n'
