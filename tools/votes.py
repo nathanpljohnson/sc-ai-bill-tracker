@@ -9,7 +9,7 @@ from hearings import SITE, clean, get
 
 GROUPS = {'YEAS': 'yes', 'AYES': 'yes', 'NAYS': 'no', 'ABSTAIN': 'abstained', 'RECUSED': 'abstained', 'ABSTAIN/RECUSED': 'abstained',
           'PRESENT': 'present', 'EXCUSED ABSENCE': 'absent', 'NOT VOTING': 'not voting'}
-POSITIONS = {'yes': 'Yes', 'no': 'No', 'abstained': 'Abstained or recused', 'present': 'Present', 'absent': 'Excused absence', 'not voting': 'Did not vote'}
+POSITIONS = {'yes': 'Yes', 'no': 'No', 'abstained': 'Abstained or recused', 'present': 'Present', 'away': 'Absent', 'absent': 'Excused absence', 'not voting': 'Did not vote'}
 OTHER = {'House': 'Senate', 'Senate': 'House'}
 LABELS = {
     'passage': 'Final passage vote',
@@ -294,7 +294,7 @@ def day_of(vote):
     return datetime.fromisoformat(vote['time']).date()
 
 
-def section(number, bill, record):
+def section(number, bill, record, page='legislators.html', who='lawmakers'):
     """Show a bill's votes on its page."""
     rows = []
     names = record['names']
@@ -308,7 +308,7 @@ def section(number, bill, record):
             if not people:
                 continue
             shown = ', '.join(
-                f'<a href="../legislators.html?m={names[key]["href"]}">{html.escape(names[key]["name"])}</a>' if names[key].get('href') else html.escape(names[key]['name'])
+                f'<a href="../{page}?m={names[key]["href"]}">{html.escape(names[key]["name"])}</a>' if names[key].get('href') else html.escape(names[key]['name'])
                 for key in people)
             groups += f'<h3>{label} <span>{len(people)}</span></h3><p>{shown}</p>'
         if vote['unnamed']:
@@ -324,4 +324,4 @@ def section(number, bill, record):
         gap = f'<p class="quiet">{html.escape(" and ".join(dict.fromkeys(missing)))} approved it, but the state doesn’t post how each committee member voted.</p>'
     if not rows and not gap:
         rows = ['<p class="quiet">No recorded votes yet.</p>']
-    return f'<section class="votes" id="votes"><h2>How lawmakers voted</h2>{"".join(rows)}{gap}</section>'
+    return f'<section class="votes" id="votes"><h2>How {who} voted</h2>{"".join(rows)}{gap}</section>'

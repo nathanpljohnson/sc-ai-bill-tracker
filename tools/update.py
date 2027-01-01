@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 from filings import FOLDER, look
 from hearings import SITE, get, upcoming
 from publication import calendar_file, fetch_chairs, feeds, participation
+import greenville
 import local
 import votes
 from notes import versions
@@ -483,10 +484,11 @@ def publish(root, today, bills, hearings, found, chairs, posted=None, record=Non
         changed[people_file] = json.dumps(people, indent=1, ensure_ascii=False) + '\n'
     if nearby:
         changed[local_file] = json.dumps(nearby, indent=2, ensure_ascii=False) + '\n'
-        town = root / 'greenville.html'
-        changed[town] = town.read_text()
-        for name, content in (('summary', local.summary(nearby)), ('local', local.section(nearby)), ('meetings', local.calendar(nearby, today))):
-            changed[town] = region(changed[town], name, content)
+        town, local_pages, local_feeds, local_calendars = greenville.publish(root, nearby, today)
+        changed |= town
+        feed_files |= local_feeds
+        calendar_files |= local_calendars
+        write_generated(root / 'local', '.html', local_pages)
     for path, text in changed.items():
         if not path.exists() or path.read_text() != text:
             path.write_text(text)

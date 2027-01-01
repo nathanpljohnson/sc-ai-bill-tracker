@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+import greenville
 import local
 import votes
 from summaries import Review, partners, sync_home, sync_page, sync_people
@@ -153,15 +154,52 @@ def test_each_bill_has_coverage_and_at_most_two_exemptions():
     assert all(entry['covers'] and len(entry['exempt']) <= 2 for entry in entries.values())
 
 
-def test_local_items_name_their_council_and_kind(monkeypatch):
-    record = {'items': [{'id': 'a', 'place': 'county', 'topic': 'Data centers', 'kind': 'Proposal', 'day': '2027-01-05', 'title': 'One', 'text': 'Two.', 'links': [['Agenda', 'https://x/a']]}],
-              'dismissed': {'https://x/c': 'Passing mention'}, 'new': [], 'seen': {}}
-    text = local.section(record)
-    assert 'Greenville County Council' in text and '<strong>Proposal</strong>' in text and '<h2>Data centers</h2>' in text and 'Neither council has adopted' in local.summary(record)
-    with pytest.raises(ValueError):
-        local.section({**record, 'items': [{**record['items'][0], 'kind': 'Rumor'}]})
-    with pytest.raises(ValueError):
-        local.section({**record, 'items': [{**record['items'][0], 'topic': 'Roads'}]})
+ITEM = {'id': 'a', 'place': 'county', 'topic': 'Data centers', 'core': 'core', 'stage': 'Approved', 'track': ['First vote', 'Approved'], 'at': 1, 'by': 'Councilor One Member',
+        'committee': 'County Council', 'title': 'Pause & review', 'preview': 'Two.', 'short': 'Three.', 'what': 'Four.', 'miss': ['Five.'], 'next': 'Six.',
+        'votes': [{'day': '2027-01-05', 'kind': 'council', 'label': 'County Council', 'headline': 'Approved', 'tally': '1–1', 'url': 'https://x/m', 'yes': ['county-1'], 'no': ['old']}],
+        'history': [['2027-01-05', 'Approved, 1–1', 'Seven.', [['Minutes', 'https://x/m']]]], 'links': [['Agenda', 'https://x/a']], 'related': []}
+COUNCIL = [{'c': 'county', 'd': 1, 'n': 'One Member', 'id': 'county-1'}, {'c': 'county', 'd': 2, 'n': 'Two Member', 'id': 'county-2'}]
+
+
+def local_record(**changes):
+    return {'items': [{**ITEM, **changes}], 'former': {'old': 'Old Member'}, 'dismissed': {'https://x/c': 'Passing mention'}, 'new': [], 'seen': {}, 'meetings': []}
+
+
+def test_local_items_need_a_known_place_topic_and_matching_vote():
+    greenville.check(local_record())
+    for changes in ({'topic': 'Roads'}, {'place': 'town'}, {'stage': 'Rumor'}, {'links': []}, {'related': ['b']}, {'votes': [{**ITEM['votes'][0], 'tally': '2–0'}]}):
+        with pytest.raises(ValueError):
+            greenville.check(local_record(**changes))
+
+
+def test_local_pages_link_members_and_escape_text():
+    record = local_record()
+    made = greenville.vote_record(record, COUNCIL)
+    page = greenville.item_page(record['items'][0], record, made, date(2027, 1, 6))
+    assert '<a href="../greenville-council.html?m=county-1">One Member</a>' in page and 'Old Member</p>' in page
+    assert 'Pause &amp; review' in page and 'Pause & review' not in page
+    row = greenville.row(record['items'][0], COUNCIL, record['former'])
+    assert 'data-members="county-1"' in row and 'href="local/a.html"' in row
+    assert '<strong>1</strong> approved' in greenville.progress(record)
+
+
+def test_published_greenville_pages_match_their_records():
+    record = json.loads((ROOT / 'tools/local.json').read_text())
+    greenville.check(record)
+    ids = {item['id'] for item in record['items']}
+    assert ids == {path.stem for path in (ROOT / 'local').glob('*.html')}
+    assert all((ROOT / f'assets/share/{key}.png').exists() for key in ids)
+    people = json.loads((ROOT / 'data/greenville-people.json').read_text())
+    assert {bill for person in people for line in person['lines'] for bill in line['bills']} <= ids
+    members = json.loads((ROOT / 'data/greenville.json').read_text())['members']
+    assert all(member.get('photo') is False or (ROOT / f'assets/members/{member["id"]}.jpg').exists() for member in members)
+    districts = {(member['c'], member['d']) for member in members}
+    for _, county, city in json.loads((ROOT / 'data/greenville-places.json').read_text()):
+        assert ('county', county) in districts and (city is None or ('city', city) in districts)
+
+
+def test_local_refresh_finds_each_new_mention_once(monkeypatch):
+    record = local_record()
     rows = [('city-1', '2027-01-04', 'City Council', 'agenda', 'https://x/b', 'an AI policy'), ('city-2', '2027-01-04', 'City Council', 'agenda', 'https://x/c', 'a data center'),
             ('county-1', '2027-01-20', 'County Council', 'agenda', 'https://x/d', 'roads')]
     monkeypatch.setattr(local, 'city_records', lambda today: rows)
@@ -171,7 +209,7 @@ def test_local_items_name_their_council_and_kind(monkeypatch):
     assert [item['id'] for item in first['new']] == ['city-1']
     assert first['seen'] == {'city-1': 'read', 'city-2': 'read', 'county-1': 'open'}
     assert local.refresh(first, date(2027, 1, 10)) == first
-    assert 'We haven’t reviewed it yet' in local.section(first)
+    assert 'We haven’t reviewed it yet' in greenville.week(first, date(2027, 1, 10)) and '1 new mention' in greenville.week(first, date(2027, 1, 10))
 
 
 def test_a_missing_county_folder_is_reported_after_mid_january(monkeypatch):
@@ -182,7 +220,7 @@ def test_a_missing_county_folder_is_reported_after_mid_january(monkeypatch):
     monkeypatch.setattr(local, 'folders', lambda path: (found for found in ()))
     assert 'county_gap' not in local.refresh(record, date(2027, 1, 14))
     late = local.refresh(record, date(2027, 1, 15))
-    assert late['county_gap'] == 2027 and '2027 agendas' in local.summary(late)
+    assert late['county_gap'] == 2027 and '2027 agendas' in greenville.week({**late, 'meetings': []}, date(2027, 1, 15))
     monkeypatch.setattr(local, 'folders', lambda path: (found for found in ['x']))
     assert 'county_gap' not in local.refresh(late, date(2027, 1, 16))
 
@@ -205,7 +243,11 @@ def test_coming_up_lists_real_meetings_and_drops_past_ones(monkeypatch):
     assert [(item['name'], item['day'], item['time']) for item in found] == [
         ('Greenville City Council Formal Meeting', '2027-01-11', '5:30 p.m.'), ('Greenville County Council', '2027-01-05', '6 p.m.'),
         ('Greenville County Committee of the Whole', '2027-01-19', '')]
-    text = local.calendar({'meetings': found}, date(2027, 1, 6))
-    assert 'Mon, Jan 11, 5:30 p.m.' in text and '2027-01-05' not in text
-    assert 'no public comment period' in local.calendar({'meetings': found[1:2]}, date(2027, 1, 5))
-    assert 'No council meetings are posted yet' in local.calendar({'meetings': found}, date(2027, 2, 1))
+    record = {'items': [], 'new': [], 'meetings': found}
+    text = greenville.week(record, date(2027, 1, 6))
+    assert 'January 11, 2027' in text and '5:30 p.m.' in text and 'January 5, 2027' not in text
+    assert 'no public comment period' in greenville.week(record, date(2027, 1, 5))
+    assert 'No council meetings are posted' in greenville.week(record, date(2027, 2, 1))
+    files = greenville.calendars(record, date(2027, 1, 6))
+    assert set(files) == {'greenville-2027-01-11-city-530pm', 'greenville-2027-01-19-county-day'}
+    assert b'SUMMARY:Greenville City Council Formal Meeting' in files['greenville-2027-01-11-city-530pm']

@@ -1,4 +1,5 @@
-import { element, issues } from './bills.js?v=question-7'
+import { element, issues } from './bills.js?v=question-8'
+import { site } from './site.js?v=question-8'
 
 const byId = id => document.getElementById(id)
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
@@ -49,7 +50,7 @@ export function createCould(bills) {
     const bill = order[here]
     draw()
     byId('could-text').textContent = bill.short
-    byId('could-read').textContent = `Read ${bill.number}`
+    byId('could-read').textContent = site.couldRead(bill)
     byId('could-read').href = bill.href
     could.style.setProperty('--tint', bill.color)
     if (held) rows[here].firstChild.focus({ preventScroll: true })

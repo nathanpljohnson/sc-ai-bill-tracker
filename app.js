@@ -1,6 +1,7 @@
-import { billCount, billStatus, element, fixSpelling, findMembers, issues, loadLegislature, memberLink, normalize, readBills, searchBills } from './bills.js?v=question-7'
-import { createHero } from './hero.js?v=question-7'
-import { createCould } from './home.js?v=question-7'
+import { billCount, billStatus, element, fixSpelling, findMembers, issues, loadLegislature, memberLink, normalize, readBills, searchBills } from './bills.js?v=question-8'
+import { createHero } from './hero.js?v=question-8'
+import { createCould } from './home.js?v=question-8'
+import { site } from './site.js?v=question-8'
 
 const byId = id => document.getElementById(id)
 const source = byId('bill-source')
@@ -42,7 +43,7 @@ const unique = key => [...new Set(bills.map(({ row }) => row.dataset[key]).filte
 const facets = [
   makeFacet('topic', 'Topics', rotation),
   makeFacet('committee', 'Committee', unique('committee')),
-  makeFacet('chamber', 'Chamber', unique('chamber')),
+  makeFacet('chamber', site.chamberLabel, unique('chamber')),
   makeFacet('stage', 'Status', unique('stage'))
 ]
 const topicInputs = facets[0].options
@@ -86,7 +87,7 @@ function update(mode = 'replace') {
   const topic = chosen.length === 1 ? chosen[0] : all
   hero?.setTopic(topic)
   if (!chosen.length) params.set('topic', all)
-  byId('follow-list').href = chosen.length === 1 ? `follow.html?feed=${[...topicIds].find(([, label]) => label === topic)[0]}` : 'follow.html'
+  byId('follow-list').href = site.follow(chosen.length === 1 && [...topicIds].find(([, label]) => label === topic)[0])
 
   const inputText = query.value.trim()
   const exact = namedMembers(inputText)
@@ -148,7 +149,7 @@ function renderCould(chosen) {
   if (key === couldKey) return
   couldKey = key
   disposeCould?.()
-  disposeCould = createCould(bills.filter(bill => !chosen.includes(bill.row.dataset.topic)))
+  disposeCould = createCould(bills.filter(bill => site.open(bill) && !chosen.includes(bill.row.dataset.topic)))
 }
 
 function restore() {
@@ -218,7 +219,7 @@ function showResults() {
 }
 
 hero = createHero({
-  bills, title: 'What is South Carolina doing about',
+  bills, title: site.question,
   views: ['wall', 'connections', 'groups', 'chamber', 'districts', 'progress'],
   allTopics: true, rotate: canRotate, stopOnPageInteraction: true,
   initialTopic: topicInputs.filter(input => input.checked).length === 1

@@ -73,7 +73,7 @@ def fold_calendar(line):
     yield line
 
 
-def calendar_file(number, hearing, updated):
+def calendar_file(number, hearing, updated, title=None, url=None):
     clock = clock_time(hearing)
     lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SC Bill Tracker//Hearings//EN', 'CALSCALE:GREGORIAN']
     if clock:
@@ -90,9 +90,9 @@ def calendar_file(number, hearing, updated):
         end = hearing.day + timedelta(days=1)
         lines += [f'DTSTART;VALUE=DATE:{hearing.day:%Y%m%d}', f'DTEND;VALUE=DATE:{end:%Y%m%d}']
     description = '\n'.join(filter(None, [hearing.name, hearing.time, hearing.agenda]))
-    lines += [f'SUMMARY:{ical_escape(number[0] + "." + number[1:] + " hearing")}',
+    lines += [f'SUMMARY:{ical_escape(title or number[0] + "." + number[1:] + " hearing")}',
               f'LOCATION:{ical_escape(hearing.place)}', f'DESCRIPTION:{ical_escape(description)}',
-              f'URL:{BASE}bills/{number}.html', 'END:VEVENT', 'END:VCALENDAR']
+              f'URL:{url or f"{BASE}bills/{number}.html"}', 'END:VEVENT', 'END:VCALENDAR']
     return ('\r\n'.join(part for line in lines for part in fold_calendar(line)) + '\r\n').encode()
 
 
@@ -113,6 +113,8 @@ def atom_feed(key, label, entries, fallback):
         home = BASE + '#' + key
     elif key == 'all':
         home = BASE
+    elif key == 'greenville':
+        home = BASE + 'greenville.html'
     elif key.startswith(('H', 'S')) and any(entry[3].startswith(BASE) for entry in entries):
         home = f'{BASE}bills/{key}.html'
     else:

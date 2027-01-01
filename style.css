@@ -721,30 +721,24 @@ button.hero-label.is-on { color: var(--tint); font-weight: 600; }
 .address p { margin: .5rem 0 0; }
 #address-choices { display: grid; gap: .4rem; }
 #address-choices button { min-height: 2.75rem; padding-block: .4rem; background: var(--surface); color: var(--link); text-align: start; }
-.local h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.35; }
-.local p { margin: .25rem 0; }
-.local .you-line { max-width: 34em; font-size: clamp(1.1rem, 2vw, 1.4rem); font-weight: 400; letter-spacing: -.01em; }
-.local .week-items { margin: .4rem 0 0; }
-.local .week-items li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .2rem 1.1rem; padding: .9rem 0; }
-.local .local-place { font-weight: 600; }
-.local .session-totals { max-width: 34rem; }
-.local .session-totals + .quiet { margin-bottom: 1.2rem; }
-.local-topic { margin-top: 2rem; }
-.local-pick { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; border: 0; }
-.local-pick legend { float: left; margin-inline-end: .4rem; padding: 0; line-height: 2.75rem; }
-.local-pick label { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding-inline: .8rem; border: 1px solid #76767c; border-radius: .6rem; cursor: pointer; }
-.local-pick label:has(:checked) { border-color: var(--ink); background: var(--ink); color: #fff; }
-.local-pick input { width: auto; min-height: 0; margin: 0; accent-color: #fff; }
-.local-side { display: grid; align-content: start; gap: 2rem; }
-.local-meetings { margin-top: .3rem; }
-.local-meetings li { padding: .7rem 0; border-bottom: 1px solid var(--rule); }
-.local-meetings li > * { display: block; }
-.local-meetings time { font-weight: 600; }
-.local-meetings small { color: var(--soft); }
-.local [href^="tel:"] { white-space: nowrap; }
-.local-none { display: none; }
-.local:has(#only-city:checked) [data-place="county"], .local:has(#only-county:checked) [data-place="city"],
-.local:has(#only-city:checked) .local-topic:not(:has([data-place="city"])), .local:has(#only-county:checked) .local-topic:not(:has([data-place="county"])) { display: none; }
-.local:has(#only-city:checked):not(:has(.local-topic [data-place="city"])) .local-none, .local:has(#only-county:checked):not(:has(.local-topic [data-place="county"])) .local-none { display: block; }
-@media (max-width: 37rem) { .local .week-items li { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 30rem) { .address > div:first-of-type { grid-template-columns: minmax(0, 1fr); } }
+
+/* Greenville */
+.portrait.is-initials { display: grid; place-items: center; background: #5f5f66; color: #fff; font-size: 1rem; font-weight: 600; letter-spacing: .02em; }
+.hero-card .portrait.is-initials, .person-head .portrait.is-initials { font-size: 1.5rem; }
+.person-ranks .portrait.is-initials { font-size: .75rem; }
+.profile-head .member-photo .portrait.is-initials { font-size: 3rem; }
+.hero-label.is-seat { padding: 0; font-size: .85rem; font-weight: 600; text-align: center; white-space: nowrap; }
+.hero-label.is-district { color: var(--soft); font-size: .75rem; font-weight: 400; }
+.track.is-local { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.history, [data-place] .participation { margin-block: 2rem; }
+.history li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: .2rem 1.2rem; padding: .9rem 0; border-bottom: 1px solid var(--rule); }
+.history time { color: var(--soft); font-size: .92rem; }
+.history h3 { font-size: 1rem; line-height: 1.4; }
+.history p { margin: .2rem 0 0; }
+.speak { padding-block: 1rem 3.5rem; }
+.speak > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.5rem 3rem; margin-top: 1rem; }
+.speak h3 { font-size: 1.1rem; }
+.speak p { margin: .4rem 0 0; }
+[href^="tel:"] { white-space: nowrap; }
+@media (max-width: 37rem) { .history li { grid-template-columns: minmax(0, 1fr); } }

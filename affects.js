@@ -1,6 +1,7 @@
-import { findDistricts } from './address.js?v=question-7'
-import { billCount, billLink, billStatus, element, loadHomeBills, loadLegislature, memberLink } from './bills.js?v=question-7'
-import { createMenu } from './menu.js?v=question-7'
+import { findDistricts } from './address.js?v=question-8'
+import { billCount, billLink, billStatus, element, loadHomeBills, loadLegislature, memberLink } from './bills.js?v=question-8'
+import { createMenu } from './menu.js?v=question-8'
+import { isGreenville, site } from './site.js?v=question-8'
 
 const byId = id => document.getElementById(id)
 const gcd = (a, b) => b ? gcd(b, a % b) : a
@@ -14,9 +15,9 @@ function colors(count, start) {
 
 try {
   const [people, bills, places] = await Promise.all([
-    fetch('data/people.json?v=2').then(response => response.json()),
+    fetch(site.people).then(response => response.json()),
     loadHomeBills(),
-    fetch('data/places.json').then(response => {
+    fetch(site.places).then(response => {
       if (!response.ok) throw new Error('Places could not load.')
       return response.json()
     })
@@ -32,7 +33,7 @@ try {
   const billById = new Map(bills.map(bill => [bill.id, bill]))
 
   function show({ updatePerson = true, updatePlace = true } = {}) {
-    const [name, house, senate] = city
+    const [name, ...districts] = city
     if (updatePerson) {
       byId('who').textContent = person.label
       byId('who').style.setProperty('--tint', whoColors[people.indexOf(person)])
@@ -46,27 +47,52 @@ try {
     byId('where').textContent = name
     byId('where').style.setProperty('--tint', whereColors[places.indexOf(city)])
     where.set(name)
-    byId('location-note').textContent = `The picker covers ${places.length} places. Lawmakers shown represent the Census reference point for each place. Use your street address to confirm your districts.`
-    showLawmakers(`Districts in ${name}`, house, senate)
-    byId('nearby').hidden = name !== 'Greenville'
+    byId('location-note').textContent = isGreenville
+      ? `The picker covers ${places.length} places. Council members shown represent the Census reference point for each place. Only addresses inside Greenville city limits have a City Council district.`
+      : `The picker covers ${places.length} places. Lawmakers shown represent the Census reference point for each place. Use your street address to confirm your districts.`
+    showLawmakers(`Districts in ${name}`, districts)
+    byId('nearby').hidden = !isGreenville && name !== 'Greenville'
     byId('address-state').textContent = ''
     byId('address-choices').replaceChildren()
   }
 
-  function showLawmakers(heading, house, senate) {
+  function showLawmakers(heading, districts) {
     byId('place').textContent = heading
-    byId('people').replaceChildren(...[['H', house], ['S', senate]].map(([chamber, district]) => {
-      const member = legislature.members.find(member => member.c === chamber && member.d === district)
-      return element('li', {}, member ? memberLink(member) : `${chamber === 'H' ? 'House' : 'Senate'} District ${district}: no member listed`)
+    byId('people').replaceChildren(...Object.entries(site.chambers).flatMap(([chamber, label], index) => {
+      const district = districts[index]
+      if (!district) return []
+      const found = legislature.members.filter(member => member.c === chamber && (member.d === district || member.wide))
+      return found.length ? found.map(member => element('li', {}, memberLink(member))) : [element('li', {}, `${label} District ${district}: no member listed`)]
     }))
   }
 
-  function showAddress({ address, house, senate, county }) {
-    showLawmakers('Your districts', house, senate)
-    byId('location-note').textContent = ''
+  const pen = document.createElement('canvas').getContext('2d')
+  function councilDistricts([lon, lat]) {
+    const [west, north, across, down, edge] = legislature.project
+    const spot = [(lon - west) * across + edge, (north - lat) * down + edge]
+    return Object.keys(site.chambers).map(chamber =>
+      legislature.members.find(member => member.c === chamber && !member.wide && pen.isPointInPath(new Path2D(member.path), ...spot))?.d)
+  }
+
+  function showAddress({ address, house, senate, county, town, at }) {
     byId('address-choices').replaceChildren()
-    byId('address-state').textContent = `Matched ${address}: House District ${house} and Senate District ${senate}.`
-    byId('nearby').hidden = county !== 'Greenville'
+    if (isGreenville) {
+      const [countyDistrict, cityDistrict] = councilDistricts(at)
+      if (county !== 'Greenville' || !countyDistrict) {
+        byId('address-state').textContent = `${address} isn’t in Greenville County.`
+        showLawmakers('Your districts', [])
+        return
+      }
+      showLawmakers('Your districts', [countyDistrict, cityDistrict])
+      const inCity = cityDistrict ? ` and City Council District ${cityDistrict}` : '. It’s outside Greenville city limits'
+      const unsure = !!cityDistrict !== (town === 'Greenville') ? ' It’s close to the city line, so check with the city.' : ''
+      byId('address-state').textContent = `Matched ${address}: County Council District ${countyDistrict}${inCity}.${unsure}`
+    } else {
+      showLawmakers('Your districts', [house, senate])
+      byId('address-state').textContent = `Matched ${address}: House District ${house} and Senate District ${senate}.`
+      byId('nearby').hidden = county !== 'Greenville'
+    }
+    byId('location-note').textContent = ''
   }
 
   byId('address-form').addEventListener('submit', async event => {
@@ -79,8 +105,9 @@ try {
     byId('address-state').textContent = 'Checking…'
     try {
       const matches = await findDistricts(text)
-      const districts = new Set(matches.map(({ house, senate }) => `${house}/${senate}`))
-      if (!matches.length) byId('address-state').textContent = 'No South Carolina match. Add the city or ZIP code, or try the State House lookup below.'
+      const districts = new Set(matches.map(({ house, senate, at }) => isGreenville ? councilDistricts(at).join('/') : `${house}/${senate}`))
+      if (!matches.length) byId('address-state').textContent = isGreenville
+        ? 'No match. Add the city or ZIP code.' : 'No South Carolina match. Add the city or ZIP code, or try the State House lookup below.'
       else if (districts.size === 1) showAddress(matches[0])
       else if (matches.length > 6) byId('address-state').textContent = 'That address is in several places. Add the city or ZIP code.'
       else {
@@ -88,7 +115,8 @@ try {
         byId('address-choices').replaceChildren(...matches.map(match => element('button', { type: 'button', onclick: () => showAddress(match) }, match.address)))
       }
     } catch {
-      byId('address-state').textContent = 'The Census lookup isn’t answering. Try the State House lookup below.'
+      byId('address-state').textContent = isGreenville
+        ? 'The Census lookup isn’t answering. Try the official council lookup below.' : 'The Census lookup isn’t answering. Try the State House lookup below.'
     }
     button.disabled = false
   })
@@ -111,9 +139,7 @@ try {
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   if (!params.has('i') && !params.has('in') && !reducedMotion.matches) {
-    const exampleNames = ['Greenville', 'Rock Hill', 'Summerville', 'Columbia', 'Aiken',
-      'Florence', 'Spartanburg', 'Myrtle Beach', 'Charleston', 'Beaufort']
-    const examples = exampleNames.map(name => places.find(place => place[0] === name)).filter(Boolean)
+    const examples = site.examples.map(name => places.find(place => place[0] === name)).filter(Boolean)
     let changePerson = true
     byId('total').setAttribute('aria-live', 'off')
 

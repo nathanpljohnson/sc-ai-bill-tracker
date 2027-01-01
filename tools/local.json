@@ -1,13 +1,54 @@
 {
   "items": [
     {
-      "id": "county-data-center-pause",
+      "id": "data-center-pause",
       "place": "county",
       "topic": "Data centers",
-      "kind": "Proposal",
-      "day": "2026-12-01",
+      "core": "adjacent",
+      "stage": "In committee",
+      "track": [
+        "Introduced",
+        "In committee",
+        "Second vote",
+        "Final vote"
+      ],
+      "at": 1,
+      "by": "Councilor Curt McGahhey",
+      "committee": "County Committee of the Whole",
       "title": "Pause new data centers for 12 months",
-      "text": "The county would stop accepting and approving applications for new data centers of 1 megawatt or more while it rewrites its rules. Projects approved before the first reading are exempt. So are small server rooms that support another business. The proposal was on the December 1 agenda for its first reading. Minutes showing what council did aren’t posted yet.",
+      "preview": "The county would stop accepting and approving applications for data centers of 1 megawatt or more while it rewrites its rules.",
+      "short": "New data centers would wait a year while the county rewrites its rules.",
+      "what": "The county would stop accepting and approving applications for new data centers for 12 months. During that time, staff and the Planning Commission would review the county’s rules, ask residents and developers for feedback, and draft changes for council to vote on.",
+      "covers": "New data centers with a combined electrical load of 1 megawatt or more, and digital mining businesses, such as crypto mines.",
+      "exempt": [
+        "Projects approved before the first reading on December 1, 2026.",
+        "Small server rooms and IT closets that support another business on the same site."
+      ],
+      "miss": [
+        "The 12 months would start when council passes the ordinance, not when it was introduced.",
+        "Council could make the pause longer by passing a resolution.",
+        "It would apply to unzoned land too. That’s about two-thirds of the county, FOX Carolina reported.",
+        "The draft falls under the pending ordinance doctrine, which can let a government hold new applications while a proposal is being considered.",
+        "Spartanburg County’s pause starts at 65 megawatts. This one starts at 1."
+      ],
+      "next": "The Committee of the Whole has it. It still needs a public hearing and more council votes before it can take effect.",
+      "history": [
+        [
+          "2026-12-01",
+          "Introduced at first reading",
+          "Curt McGahhey added it to the agenda shortly before the meeting. It went to the Committee of the Whole. The minutes aren’t posted yet, so this comes from news coverage.",
+          [
+            [
+              "FOX Carolina",
+              "https://www.foxcarolina.com/2026/12/02/greenville-county-council-introduces-1-year-pause-new-data-centers/"
+            ],
+            [
+              "Agenda",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.12.01/agenda.htm"
+            ]
+          ]
+        ]
+      ],
       "links": [
         [
           "Draft ordinance",
@@ -16,33 +57,218 @@
         [
           "Agenda",
           "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.12.01/agenda.htm"
+        ],
+        [
+          "News report",
+          "https://www.foxcarolina.com/2026/12/02/greenville-county-council-introduces-1-year-pause-new-data-centers/"
         ]
+      ],
+      "related": [
+        "data-center-rules",
+        "taylors-data-center"
       ]
     },
     {
-      "id": "county-data-center-group",
+      "id": "data-center-rules",
       "place": "county",
       "topic": "Data centers",
-      "kind": "Discussion",
-      "day": "2026-11-30",
-      "title": "A stakeholder committee on data centers",
-      "text": "This was an item on the Planning and Development Committee’s agenda. Minutes aren’t posted yet.",
+      "core": "adjacent",
+      "stage": "Being discussed",
+      "track": [
+        "Being discussed",
+        "In committee",
+        "Council votes"
+      ],
+      "at": 0,
+      "by": "Councilors Frank Farmer and Ennis Fant, Sr.",
+      "committee": "County Planning and Development",
+      "title": "Write county rules for data centers",
+      "preview": "Council members have called for data center rules and for a group of residents, experts and officials to help shape them.",
+      "short": "The county could set rules for where data centers go and how they operate.",
+      "what": "The county has no specific rules for different kinds of data centers. On November 17, Frank Farmer told council they were working on an ordinance with the county attorney, and Ennis Fant proposed a task force. The Planning and Development Committee had a stakeholder committee on its November 30 agenda.",
+      "miss": [
+        "Rules discussed on November 30 would cover only zoned land, about a third of the county, FOX Carolina reported.",
+        "Curt McGahhey told council that data centers can go anywhere on the county’s unzoned land now.",
+        "Fant has suggested standards for groundwater, cooling systems, emissions, noise, buffers and setbacks.",
+        "Alan Mitchell, whose term is ending, urged council to define AI data centers separately from older data processing centers."
+      ],
+      "next": "Council hasn’t voted on rules or a committee. The Planning and Development Committee’s next meeting was listed for February 1, 2027.",
+      "history": [
+        [
+          "2026-11-30",
+          "On the Planning and Development Committee’s agenda",
+          "The item was called “Data Center Stakeholder Committee.” Minutes aren’t posted yet.",
+          [
+            [
+              "Agenda",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Planning%20and%20Development/2026.11.30/agenda.htm"
+            ]
+          ]
+        ],
+        [
+          "2026-11-17",
+          "Council members called for rules",
+          "Farmer asked speakers to email suggestions for an ordinance. Fant proposed a task force.",
+          [
+            [
+              "Council minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.12.01/November%2017%20CC%20minutes.pdf"
+            ]
+          ]
+        ],
+        [
+          "2026-11-02",
+          "Fant asked staff to get ahead of it",
+          "Fant recommended zoning categories and rules for each type of data center.",
+          [
+            [
+              "Committee minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Planning%20and%20Development/2026.11.30/11_Novemember%202,%202026%20PnD%20minutes.pdf"
+            ]
+          ]
+        ]
+      ],
       "links": [
         [
-          "Agenda",
+          "Committee agenda",
           "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Planning%20and%20Development/2026.11.30/agenda.htm"
+        ],
+        [
+          "November 17 minutes",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.12.01/November%2017%20CC%20minutes.pdf"
+        ],
+        [
+          "News report",
+          "https://www.foxcarolina.com/2026/12/02/greenville-county-council-introduces-1-year-pause-new-data-centers/"
         ]
+      ],
+      "related": [
+        "data-center-pause",
+        "taylors-data-center"
       ]
     },
     {
-      "id": "county-taylors-data-center",
+      "id": "taylors-data-center",
       "place": "county",
       "topic": "Data centers",
-      "kind": "Vote",
-      "day": "2026-11-17",
-      "title": "Council sent a Taylors data center rezoning back to committee, 12–0",
-      "text": "The request would turn a storage site at 3150 Wade Hampton Blvd. into a small data center. The committee had backed it 4–1 on November 2. The council vote didn’t approve or reject the project.",
+      "core": "adjacent",
+      "stage": "In committee",
+      "track": [
+        "Public hearing",
+        "In committee",
+        "Second vote",
+        "Final vote"
+      ],
+      "at": 1,
+      "number": "CZ-2026-055",
+      "by": "Prime Storage Taylors, LLC",
+      "committee": "County Planning and Development",
+      "title": "Rezone a Taylors storage site for a data center",
+      "preview": "The owner wants to put a small data center inside a storage building on Wade Hampton Boulevard. Council sent the request back to committee, 12–0.",
+      "short": "A storage building on Wade Hampton Boulevard could become a small data center.",
+      "what": "The owner of a storage site at 3150 Wade Hampton Boulevard asked the county to change its zoning from commercial (C-2) to services (S-1). The plan is a small data center inside the existing building. The applicant says it would process data quickly for nearby hospitals, manufacturers and banks.",
+      "covers": "4.76 acres in Taylors, in County Council District 20.",
+      "miss": [
+        "The power estimate changed. The applicant said 5 megawatts at the October hearing and 2 to 3 megawatts in November.",
+        "Either number is above the 1-megawatt line in the proposed pause on new data centers.",
+        "The county can’t attach conditions to this kind of rezoning. If the project fell through, the land could be used for anything S-1 allows.",
+        "The applicant calls it a “low-latency inference point.” Staff classified it as a data center because county zoning has no such category.",
+        "Sending it back removed the deadlines. It stays in committee until the committee returns it."
+      ],
+      "next": "The Planning and Development Committee has to send it back to council before council can vote on it.",
+      "votes": [
+        {
+          "day": "2026-11-17",
+          "kind": "council",
+          "label": "County Council",
+          "headline": "Sent back to committee",
+          "tally": "12–0",
+          "meaning": "This vote didn’t approve or reject the project.",
+          "url": "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.12.01/November%2017%20CC%20minutes.pdf",
+          "yes": [
+            "russo",
+            "county-18",
+            "county-19",
+            "county-20",
+            "county-21",
+            "county-22",
+            "mitchell",
+            "county-24",
+            "county-25",
+            "bradley",
+            "county-27",
+            "tripp"
+          ]
+        },
+        {
+          "day": "2026-11-02",
+          "kind": "committee",
+          "label": "Planning and Development Committee",
+          "headline": "Recommended approval",
+          "tally": "4–1",
+          "url": "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Planning%20and%20Development/2026.11.30/11_Novemember%202,%202026%20PnD%20minutes.pdf",
+          "yes": [
+            "county-25",
+            "county-19",
+            "mitchell",
+            "bradley"
+          ],
+          "no": [
+            "county-21"
+          ]
+        }
+      ],
+      "history": [
+        [
+          "2026-11-17",
+          "Council sent it back to committee, 12–0",
+          "Steve Shaw first asked for a 30-day hold, then moved to send it back. At least ten people signed up to speak about it.",
+          [
+            [
+              "Council minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.12.01/November%2017%20CC%20minutes.pdf"
+            ]
+          ]
+        ],
+        [
+          "2026-11-02",
+          "Committee recommended approval, 4–1",
+          "Benton Blount said stricter zoning could give neighbors more assurance, then voted yes. Curt McGahhey voted no.",
+          [
+            [
+              "Committee minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Planning%20and%20Development/2026.11.30/11_Novemember%202,%202026%20PnD%20minutes.pdf"
+            ]
+          ]
+        ],
+        [
+          "2026-10-28",
+          "Planning Commission recommended approval",
+          "County staff also recommended approval.",
+          [
+            [
+              "Case summary",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.11.17/Summary%20CZ-2026-055.pdf"
+            ]
+          ]
+        ],
+        [
+          "2026-10-19",
+          "Public hearing",
+          "Only the applicant spoke. The investment was described as more than $100 million.",
+          [
+            [
+              "Case summary",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.11.17/Summary%20CZ-2026-055.pdf"
+            ]
+          ]
+        ]
+      ],
       "links": [
+        [
+          "Case summary",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.11.17/Summary%20CZ-2026-055.pdf"
+        ],
         [
           "Council minutes",
           "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.12.01/November%2017%20CC%20minutes.pdf"
@@ -51,35 +277,345 @@
           "Committee minutes",
           "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Planning%20and%20Development/2026.11.30/11_Novemember%202,%202026%20PnD%20minutes.pdf"
         ]
+      ],
+      "related": [
+        "data-center-pause",
+        "data-center-rules"
       ]
     },
     {
-      "id": "city-plate-readers",
-      "place": "city",
-      "topic": "License plate readers",
-      "kind": "Discussion",
-      "day": "2026-08-24",
-      "title": "Residents raised concerns about license plate readers",
-      "text": "One speaker asked council on August 10 and again on August 24 to have them removed. Two more raised privacy concerns on August 24. The minutes show no council proposal or vote.",
-      "links": [
+      "id": "dartpoints-tax-deal",
+      "place": "county",
+      "topic": "Data centers",
+      "core": "adjacent",
+      "stage": "Approved",
+      "track": [
+        "In committee",
+        "First vote",
+        "Second vote",
+        "Approved"
+      ],
+      "at": 3,
+      "by": "Dartpoints Operating Company LLC",
+      "committee": "County Finance",
+      "title": "Give a DartPoints data center a 30-year tax deal",
+      "preview": "County Council approved fixed payments in place of regular property taxes for a data center project on Global Drive, 8–4.",
+      "short": "DartPoints makes set payments instead of regular property taxes for 30 years.",
+      "what": "DartPoints can make set payments in place of regular property taxes for its data center project at 78 Global Drive. The agreement lasts 30 years for each phase. The company projected a $130 million investment and about 25 new jobs.",
+      "covers": "New investment by DartPoints, which has to reach at least $104 million.",
+      "miss": [
+        "The tax rate is locked at 358.8 mills for the life of the deal.",
+        "Records called the company “Project AIM” until August 2025. By then council had already approved a preliminary agreement.",
+        "Members of the Finance Committee said they were told Duke Power had enough capacity for it.",
+        "No one spoke at the public hearing on August 19, 2025.",
+        "Garey Collins presented the deal to council for the Finance Committee but voted against it all three times.",
+        "Kelly Long tried to pause it to get more information on power demand. That failed 4–8."
+      ],
+      "next": "It’s approved. DartPoints expected to open the first phase in 2026.",
+      "votes": [
+        {
+          "day": "2025-09-02",
+          "kind": "council",
+          "label": "County Council, final vote",
+          "headline": "Approved",
+          "tally": "8–4",
+          "url": "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202025/County%20Council/2025.09.16/September%202%20CC%20minutes.pdf",
+          "yes": [
+            "russo",
+            "county-19",
+            "county-22",
+            "mitchell",
+            "county-24",
+            "county-25",
+            "bradley",
+            "tripp"
+          ],
+          "no": [
+            "county-18",
+            "county-20",
+            "county-21",
+            "county-27"
+          ]
+        },
+        {
+          "day": "2025-09-02",
+          "kind": "council",
+          "label": "County Council, motion to hold",
+          "headline": "Failed",
+          "tally": "4–8",
+          "meaning": "A yes vote was to wait for more information before the final vote.",
+          "url": "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202025/County%20Council/2025.09.16/September%202%20CC%20minutes.pdf",
+          "yes": [
+            "county-18",
+            "county-20",
+            "county-21",
+            "county-27"
+          ],
+          "no": [
+            "russo",
+            "county-19",
+            "county-22",
+            "mitchell",
+            "county-24",
+            "county-25",
+            "bradley",
+            "tripp"
+          ]
+        },
+        {
+          "day": "2025-08-19",
+          "kind": "council",
+          "label": "County Council, second vote",
+          "headline": "Approved",
+          "tally": "9–3",
+          "url": "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202025/County%20Council/2025.09.02/August%2019%20CC%20minutes.pdf",
+          "yes": [
+            "russo",
+            "county-18",
+            "county-19",
+            "county-22",
+            "mitchell",
+            "county-24",
+            "county-25",
+            "bradley",
+            "tripp"
+          ],
+          "no": [
+            "county-20",
+            "county-21",
+            "county-27"
+          ]
+        },
+        {
+          "day": "2025-07-15",
+          "kind": "council",
+          "label": "County Council, preliminary agreement",
+          "headline": "Approved",
+          "tally": "9–2",
+          "url": "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202025/County%20Council/2025.08.19/July%2015%20CC%20minutes.pdf",
+          "yes": [
+            "russo",
+            "county-18",
+            "county-19",
+            "county-21",
+            "county-22",
+            "mitchell",
+            "county-24",
+            "county-25",
+            "bradley"
+          ],
+          "no": [
+            "county-20",
+            "county-27"
+          ],
+          "away": [
+            "tripp"
+          ]
+        }
+      ],
+      "history": [
         [
-          "August 24 minutes",
-          "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=5163,plainText=false)"
+          "2025-09-02",
+          "Council gave final approval, 8–4",
+          "Long raised concerns about power demand and the small number of jobs. Liz Seman supported the deal.",
+          [
+            [
+              "Council minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202025/County%20Council/2025.09.16/September%202%20CC%20minutes.pdf"
+            ]
+          ]
         ],
         [
-          "August 10 minutes",
-          "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=5122,plainText=false)"
+          "2025-08-19",
+          "Public hearing and second vote, 9–3",
+          "The records named DartPoints for the first time.",
+          [
+            [
+              "Council minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202025/County%20Council/2025.09.02/August%2019%20CC%20minutes.pdf"
+            ]
+          ]
+        ],
+        [
+          "2025-07-15",
+          "Council approved a preliminary agreement, 9–2",
+          "The ordinance was also introduced that night.",
+          [
+            [
+              "Council minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202025/County%20Council/2025.08.19/July%2015%20CC%20minutes.pdf"
+            ]
+          ]
+        ],
+        [
+          "2025-06-23",
+          "Finance Committee backed it unanimously",
+          "The committee discussed it after a closed session.",
+          [
+            [
+              "Committee minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202025/Finance%20Committee/2025.07.07/minutes.pdf"
+            ]
+          ]
         ]
+      ],
+      "links": [
+        [
+          "Tax agreement",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202025/County%20Council/2025.09.02/P%20Aim%20FILOT%20Agreement.pdf"
+        ],
+        [
+          "Final vote minutes",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202025/County%20Council/2025.09.16/September%202%20CC%20minutes.pdf"
+        ]
+      ],
+      "related": [
+        "data-center-pause"
+      ]
+    },
+    {
+      "id": "data-center-parking",
+      "place": "city",
+      "topic": "Data centers",
+      "core": "minor",
+      "stage": "Approved",
+      "track": [
+        "Planning Commission",
+        "First vote",
+        "Approved"
+      ],
+      "at": 2,
+      "number": "Z-1-2026",
+      "by": "Greenville city planning staff",
+      "committee": "City Planning Commission",
+      "title": "Require just three parking spaces at city data centers",
+      "preview": "A wider update to the city’s development code sets a minimum of three parking spaces for a data center and no maximum.",
+      "short": "City data centers need at least three parking spaces.",
+      "what": "The city updated its development code after 30 months of using it. One change sets a parking rule for data centers: at least three spaces, with no maximum. Most of the update covers other topics, such as signs, driveways and bars.",
+      "covers": "New data centers inside Greenville city limits.",
+      "miss": [
+        "The old rule wasn’t clear for data centers. Staff said they need far less parking than offices.",
+        "The city’s land use table already allows data centers in many districts, some with extra standards.",
+        "The county’s proposed pause comes from a different council. City zoning rules are set by City Council."
+      ],
+      "next": "It’s approved and part of the city’s development code.",
+      "votes": [
+        {
+          "day": "2026-04-13",
+          "kind": "council",
+          "label": "City Council, final vote",
+          "headline": "Approved",
+          "tally": "7–0",
+          "meaning": "This vote was on the whole code update.",
+          "url": "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=4987,plainText=false)",
+          "yes": [
+            "city-white",
+            "city-1",
+            "city-2",
+            "city-3",
+            "city-4",
+            "city-belge",
+            "city-dowe"
+          ]
+        }
+      ],
+      "history": [
+        [
+          "2026-04-13",
+          "Council gave final approval",
+          "Council first changed a part about bars and entertainment downtown. Both votes were unanimous.",
+          [
+            [
+              "Council minutes",
+              "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=4987,plainText=false)"
+            ]
+          ]
+        ],
+        [
+          "2026-03-05",
+          "Planning Commission recommended it, 6–0",
+          "No one from the public commented.",
+          [
+            [
+              "Commission minutes",
+              "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=4956,plainText=false)"
+            ]
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Code update",
+          "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=4882,plainText=false)"
+        ],
+        [
+          "Final vote minutes",
+          "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=4987,plainText=false)"
+        ],
+        [
+          "City land use table",
+          "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=5167,plainText=false)"
+        ]
+      ],
+      "related": [
+        "data-center-rules"
       ]
     },
     {
       "id": "county-plate-readers",
       "place": "county",
       "topic": "License plate readers",
-      "kind": "Discussion",
-      "day": "2026-08-10",
-      "title": "The sheriff explained the county’s license plate readers",
-      "text": "The Sheriff’s Office budgets for 32 readers made by Flock and keeps images for 30 days. The sheriff said it updated its policy after two deputies were fired for personal use of the system. The committee took no vote on them.",
+      "core": "adjacent",
+      "stage": "In use",
+      "track": [
+        "Being discussed",
+        "In use"
+      ],
+      "at": 1,
+      "by": "Sheriff Hobart Lewis",
+      "committee": "County Public Safety and Human Services",
+      "title": "Track license plates with Sheriff’s Office cameras",
+      "preview": "The Sheriff’s Office budgets for 32 Flock license plate readers. Images are kept for 30 days and shared with thousands of networks.",
+      "short": "The Sheriff’s Office uses Flock cameras to record passing license plates.",
+      "what": "The Sheriff’s Office budgets for 32 license plate readers made by Flock. The cameras constantly photograph passing vehicles and plates. Deputies can search by plate number or vehicle description to look for a link to a crime.",
+      "covers": "Any vehicle that passes one of the cameras in Greenville County.",
+      "miss": [
+        "Two deputies were fired for using the system for personal reasons. The sheriff said the policy was updated afterward.",
+        "The office shares with 141 networks in South Carolina and 2,600 in other states. Some are private networks.",
+        "More than 300 sworn staff can search it. They have to enter a reason tied to a case number.",
+        "The system is audited automatically every 90 days.",
+        "Each camera costs $3,500 plus $900 to install. Anyone who destroys one has to pay for it.",
+        "Images are kept for 30 days. The county says it doesn’t sell them."
+      ],
+      "next": "No council vote is scheduled. The committee heard the sheriff’s presentation and took no action.",
+      "history": [
+        [
+          "2026-08-10",
+          "Sheriff explained the system to the Public Safety Committee",
+          "Committee chair Garey Collins had sent written questions beforehand.",
+          [
+            [
+              "Committee minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Public%20Safety%20Committee/2026.11.17/Minutes%20-%20August%2010,%202026.pdf"
+            ],
+            [
+              "Agenda",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Public%20Safety%20Committee/2026.08.10/agenda.htm"
+            ]
+          ]
+        ],
+        [
+          "2026-07-21",
+          "Collins reported about 40 emails on the cameras",
+          "Collins forwarded some to the sheriff, who agreed to review the situation.",
+          [
+            [
+              "Council minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.08.18/July%2021%20CC%20minutes.pdf"
+            ]
+          ]
+        ]
+      ],
       "links": [
         [
           "Committee minutes",
@@ -89,24 +625,472 @@
           "Agenda",
           "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Public%20Safety%20Committee/2026.08.10/agenda.htm"
         ]
+      ],
+      "related": [
+        "city-plate-readers",
+        "crime-center"
+      ],
+      "with": [
+        "county-27"
       ]
     },
     {
-      "id": "city-ai-cameras",
+      "id": "city-plate-readers",
       "place": "city",
-      "topic": "AI in local government",
-      "kind": "Discussion",
-      "day": "2026-02-13",
-      "title": "AI camera analytics for traffic and parking",
-      "text": "City IT staff told council at its retreat about AI camera work with traffic engineering and parking, and possible use in a real-time crime center. The minutes show no vote on it.",
+      "topic": "License plate readers",
+      "core": "adjacent",
+      "stage": "Being discussed",
+      "track": [
+        "Being discussed",
+        "Council votes"
+      ],
+      "at": 0,
+      "by": "Greenville residents",
+      "committee": "City Council",
+      "title": "Turn off license plate readers in the city",
+      "preview": "Residents asked City Council to remove the readers and make the city’s contract public. Council hasn’t proposed either one.",
+      "short": "Residents asked for this. Council hasn’t proposed it.",
+      "what": "Residents have asked City Council to pass a law removing automatic license plate readers. One also asked the city to make public any contract it has for them. Council hasn’t put a proposal on its agenda.",
+      "miss": [
+        "The same speaker raised it at two meetings in a row, and two more people joined on August 24.",
+        "The minutes don’t show a response from council.",
+        "We haven’t found a city record that says how many readers the city uses or how long it keeps the images."
+      ],
+      "next": "Nothing is scheduled. A council member would have to put it on the agenda.",
+      "history": [
+        [
+          "2026-08-24",
+          "Three residents spoke",
+          "They raised privacy, misuse by police in nearby areas, and the city’s contract.",
+          [
+            [
+              "Council minutes",
+              "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=5163,plainText=false)"
+            ]
+          ]
+        ],
+        [
+          "2026-08-10",
+          "A resident asked council to remove them",
+          "It was the first time we found the topic in council minutes from 2025 or 2026.",
+          [
+            [
+              "Council minutes",
+              "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=5122,plainText=false)"
+            ]
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "August 24 minutes",
+          "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=5163,plainText=false)"
+        ],
+        [
+          "August 10 minutes",
+          "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=5122,plainText=false)"
+        ]
+      ],
+      "related": [
+        "county-plate-readers",
+        "crime-center"
+      ]
+    },
+    {
+      "id": "crime-center",
+      "place": "city",
+      "topic": "Public safety",
+      "core": "adjacent",
+      "stage": "One vote left",
+      "track": [
+        "Budget approved",
+        "First vote",
+        "Final vote"
+      ],
+      "at": 1,
+      "by": "Police Chief J.H. Thompson",
+      "committee": "City Council",
+      "title": "Open a Real-Time Crime Center",
+      "preview": "Police would watch live cameras, 911 dispatch, traffic systems and records from one center. City Council has one more vote on $1 million in state money.",
+      "short": "Police would watch live cameras, dispatch data and records from one place.",
+      "what": "The Police Department would bring city cameras, maps, 911 dispatch, traffic systems and police records into one center. Trained staff would watch live and send information to officers. The ordinance says the center uses “advanced video analytics,” and city IT staff have tied their AI camera work to it.",
+      "covers": "Areas of the city covered by public safety cameras and connected systems.",
+      "miss": [
+        "The state money covers a software platform with a five-year license, more cameras, servers, monitors and training.",
+        "City staff said the center could send drones to calls before officers arrive.",
+        "Council already set aside $1,012,060 for it in this year’s budget. Part of that money could go back to the Law Enforcement Fund.",
+        "The records we found don’t say how long video would be kept or who could see it."
+      ],
+      "next": "City Council’s final vote on the state money is scheduled for January 11, 2027.",
+      "votes": [
+        {
+          "day": "2026-05-18",
+          "kind": "council",
+          "label": "City Council, final budget vote",
+          "headline": "Approved",
+          "tally": "7–0",
+          "meaning": "This vote was on the city’s $29 million capital budget, which includes $1,012,060 for the center.",
+          "url": "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=5047,plainText=false)",
+          "yes": [
+            "city-white",
+            "city-1",
+            "city-2",
+            "city-3",
+            "city-4",
+            "city-belge",
+            "city-dowe"
+          ]
+        }
+      ],
+      "history": [
+        [
+          "2026-12-14",
+          "Council approved the state money on the first of two votes",
+          "The ordinance adds $1,005,000. Minutes aren’t posted yet, so the result comes from news coverage.",
+          [
+            [
+              "Ordinance",
+              "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=5304,plainText=false)"
+            ],
+            [
+              "FOX Carolina",
+              "https://www.foxcarolina.com/2026/12/16/greenville-city-council-advances-funding-over-1-million-real-time-crime-center/"
+            ]
+          ]
+        ],
+        [
+          "2026-05-18",
+          "Council passed the budget that pays for it",
+          "The center was one project in the capital budget.",
+          [
+            [
+              "Council minutes",
+              "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=5047,plainText=false)"
+            ]
+          ]
+        ],
+        [
+          "2026-04-13",
+          "Staff presented it as a public safety priority",
+          "The plan described one system for live data, video and intelligence.",
+          [
+            [
+              "Work session packet",
+              "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=4950,plainText=false)"
+            ]
+          ]
+        ],
+        [
+          "2026-02-12",
+          "Police chief asked council for it",
+          "Council expressed support for the department at its yearly retreat.",
+          [
+            [
+              "Retreat minutes",
+              "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=4879,plainText=false)"
+            ]
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Ordinance",
+          "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=5304,plainText=false)"
+        ],
+        [
+          "News report",
+          "https://www.foxcarolina.com/2026/12/16/greenville-city-council-advances-funding-over-1-million-real-time-crime-center/"
+        ]
+      ],
+      "related": [
+        "city-camera-analytics",
+        "city-plate-readers"
+      ]
+    },
+    {
+      "id": "sheriff-ems-review",
+      "place": "county",
+      "topic": "Public safety",
+      "core": "minor",
+      "stage": "Approved",
+      "track": [
+        "In committee",
+        "Approved",
+        "Findings"
+      ],
+      "at": 1,
+      "by": "Councilor Kelly Long",
+      "committee": "County Oversight Ad Hoc Committee",
+      "title": "Look for ways AI can help deputies and paramedics",
+      "preview": "A consultant is reviewing the Sheriff’s Office and EMS. The county asked it to recommend where AI could make their work more efficient.",
+      "short": "A consultant will recommend where AI could help the Sheriff’s Office and EMS.",
+      "what": "The county hired PFM Group to review how the Sheriff’s Office and Emergency Medical Services run. For both departments, the county asked for recommendations on where AI could make the work more efficient.",
+      "covers": "The Greenville County Sheriff’s Office and the county’s ambulance service.",
+      "miss": [
+        "Long said AI could help with paperwork, and that the goal is efficiency, not job cuts.",
+        "The review also covers staffing, response times, spending and equipment.",
+        "Council approved the request by voice vote, so there’s no list of how each member voted."
+      ],
+      "next": "PFM’s findings come next. On October 6, Long said the Sheriff’s Office report was expected within about 30 days. We haven’t found it posted.",
+      "history": [
+        [
+          "2026-10-06",
+          "Long said the Sheriff’s Office findings were close",
+          "PFM hoped to submit them within 30 days.",
+          [
+            [
+              "Council minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.10.20/October%206%20CC%20minutes.pdf"
+            ]
+          ]
+        ],
+        [
+          "2026-06-25",
+          "County chose PFM Group",
+          "Its Charlotte office is doing the work.",
+          [
+            [
+              "Committee minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Oversight%20Ad%20Hoc%20Committee/2026.08.24/2026.06.25%20Oversight%20minutes.pdf"
+            ]
+          ]
+        ],
+        [
+          "2026-03-03",
+          "Council approved the request for proposals",
+          "The motion carried without a roll call.",
+          [
+            [
+              "Council minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.03.17/March%203%20CC%20minutes.pdf"
+            ],
+            [
+              "Request",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.03.03/operational_assessment-draft%20(003)%20with%20revisions%20for%20March%203.pdf"
+            ]
+          ]
+        ],
+        [
+          "2026-02-23",
+          "Committee discussed using AI",
+          "Long asked for ideas that would cut paperwork.",
+          [
+            [
+              "Committee minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Oversight%20Ad%20Hoc%20Committee/2026.06.25/2026.02.23%20Oversight%20minutes.pdf"
+            ]
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Request for proposals",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.03.03/operational_assessment-draft%20(003)%20with%20revisions%20for%20March%203.pdf"
+        ],
+        [
+          "Council minutes",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.03.17/March%203%20CC%20minutes.pdf"
+        ]
+      ],
+      "related": [
+        "ambulance-ai",
+        "committee-summaries"
+      ]
+    },
+    {
+      "id": "ambulance-ai",
+      "place": "county",
+      "topic": "Public safety",
+      "core": "core",
+      "stage": "In use",
+      "track": [
+        "Being discussed",
+        "In use"
+      ],
+      "at": 1,
+      "by": "County Administrator Joe Kernell",
+      "committee": "County Oversight Ad Hoc Committee",
+      "title": "Use AI to predict where ambulances will be needed",
+      "preview": "County EMS uses AI software that studied three years of calls to predict where the next ones will come from.",
+      "short": "AI predicts where emergency calls will come from, so ambulances wait nearby.",
+      "what": "Greenville County’s ambulance service uses AI software that studied three years of calls and predicts where new ones will come from. Crews wait near those areas instead of only at fixed stations, and the system moves units to fill gaps.",
+      "covers": "Anyone who calls for an ambulance in Greenville County.",
+      "miss": [
+        "An ambulance might wait at a well-lit gas station instead of a fire station.",
+        "The most units are placed in the center of the county, where the most people live.",
+        "The minutes don’t say what it costs or how accurate the predictions are."
+      ],
+      "next": "It’s already in use. A consultant’s review of the ambulance service is under way.",
+      "history": [
+        [
+          "2026-02-23",
+          "Kernell described the system to the Oversight Committee",
+          "Kernell said it was put in place several years ago.",
+          [
+            [
+              "Committee minutes",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Oversight%20Ad%20Hoc%20Committee/2026.06.25/2026.02.23%20Oversight%20minutes.pdf"
+            ]
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Committee minutes",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Oversight%20Ad%20Hoc%20Committee/2026.06.25/2026.02.23%20Oversight%20minutes.pdf"
+        ]
+      ],
+      "related": [
+        "sheriff-ems-review"
+      ]
+    },
+    {
+      "id": "code-violation-cameras",
+      "place": "city",
+      "topic": "Local services",
+      "core": "core",
+      "stage": "In use",
+      "track": [
+        "Being discussed",
+        "In use"
+      ],
+      "at": 1,
+      "by": "Building Codes Director Buddy Skinner",
+      "committee": "City Council",
+      "title": "Use AI to spot code violations from city vehicles",
+      "preview": "Cameras on Public Works vehicles record city streets. AI flags possible code violations, and staff check each one.",
+      "short": "AI checks video from city vehicles for possible code violations.",
+      "what": "Cameras on the city’s Public Works vehicles record streets as crews drive. An AI system called City Detect looks for possible code violations in the video. City staff review what it flags to decide whether it’s right.",
+      "covers": "Property that can be seen from streets inside Greenville city limits.",
+      "miss": [
+        "The city also used it to find damage after Hurricane Helene.",
+        "It helps the city find illegal dumping.",
+        "The minutes don’t say what it costs or how long the city keeps the video."
+      ],
+      "next": "It’s already in use. No vote is scheduled.",
+      "history": [
+        [
+          "2025-09-08",
+          "Staff described the system at a council work session",
+          "The city manager said it helped after Helene and with illegal dumping.",
+          [
+            [
+              "Work session minutes",
+              "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=3572,plainText=false)"
+            ]
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Work session minutes",
+          "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=3572,plainText=false)"
+        ]
+      ],
+      "related": [
+        "city-camera-analytics"
+      ]
+    },
+    {
+      "id": "city-camera-analytics",
+      "place": "city",
+      "topic": "Local services",
+      "core": "core",
+      "stage": "Being discussed",
+      "track": [
+        "Being discussed",
+        "Council votes",
+        "In use"
+      ],
+      "at": 0,
+      "by": "Greenville city IT staff",
+      "committee": "City Council",
+      "title": "Use AI to analyze city traffic and parking cameras",
+      "preview": "City IT staff told council about AI camera work with traffic engineering and parking services, with more planned.",
+      "short": "AI would study video from traffic, parking and police cameras.",
+      "what": "City IT staff told council about their work on AI camera analytics with the traffic engineering and parking teams. They expect to do similar work on parking deck roofs and in the police department’s Real-Time Crime Center.",
+      "covers": "Streets and parking areas with city cameras.",
+      "miss": [
+        "Council members shared opinions, but the minutes don’t say what those were.",
+        "The minutes don’t say what the AI looks for or whether it can identify people or vehicles."
+      ],
+      "next": "No vote is scheduled. The Real-Time Crime Center has its final funding vote on January 11, 2027.",
+      "history": [
+        [
+          "2026-02-13",
+          "IT staff raised it at council’s yearly retreat",
+          "It was part of a wider update on the city’s technology.",
+          [
+            [
+              "Retreat minutes",
+              "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=4880,plainText=false)"
+            ]
+          ]
+        ]
+      ],
       "links": [
         [
           "Retreat minutes",
           "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=4880,plainText=false)"
         ]
+      ],
+      "related": [
+        "crime-center",
+        "code-violation-cameras"
+      ]
+    },
+    {
+      "id": "committee-summaries",
+      "place": "county",
+      "topic": "Local services",
+      "core": "core",
+      "stage": "Being discussed",
+      "track": [
+        "Being discussed",
+        "In use"
+      ],
+      "at": 0,
+      "by": "Greenville County Council",
+      "committee": "County Council",
+      "title": "Use AI to summarize County Council committee work",
+      "preview": "At a retreat, council members said staff and AI could summarize committee meetings so everyone can keep up.",
+      "short": "AI could help write summaries of what county committees are doing.",
+      "what": "At a two-day retreat, council members listed using staff and AI to summarize committee work, so the full council can see what each committee is doing. It was one idea on a longer list about communication.",
+      "miss": [
+        "Eight of the 12 council members attended.",
+        "The report doesn’t name an AI tool or say who would check the summaries."
+      ],
+      "next": "No vote is scheduled, and we haven’t found a follow-up.",
+      "history": [
+        [
+          "2026-02-06",
+          "Council listed the idea at its retreat",
+          "The Appalachian Council of Governments led the two days and wrote the summary.",
+          [
+            [
+              "Retreat report",
+              "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Committee%20of%20the%20Whole/2026.03.03/2026.02.05-6%20Greenville%20County%20Council%20Retreat%20Summary%20Report.pdf"
+            ]
+          ]
+        ]
+      ],
+      "links": [
+        [
+          "Retreat report",
+          "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Committee%20of%20the%20Whole/2026.03.03/2026.02.05-6%20Greenville%20County%20Council%20Retreat%20Summary%20Report.pdf"
+        ]
+      ],
+      "related": [
+        "sheriff-ems-review"
       ]
     }
   ],
+  "former": {
+    "russo": "Joey Russo",
+    "mitchell": "Alan Mitchell",
+    "bradley": "Rick Bradley",
+    "tripp": "Dan Tripp"
+  },
   "dismissed": {
     "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.11.17/November%203%20CC%20minutes.pdf": "A question asked in passing during a tax agreement vote",
     "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Committee%20of%20the%20Whole/2026.11.03/October%2020%20COW%20minutes.pdf": "A remark in passing about county revenue"
@@ -132,6 +1116,7 @@
     "county-meetings of 2026/county council/2026.11.03/october 20 cc minutes.pdf": "read",
     "county-meetings of 2026/county council/2026.11.17/november 3 cc minutes.pdf": "read",
     "county-meetings of 2026/county council/2026.12.01/november 17 cc minutes.pdf": "read",
+    "county-meetings of 2026/oversight ad hoc committee/2026.11.16/2026.10.12 minutes.pdf": "read",
     "county-meetings of 2026/planning and development/2026.11.02/10_october 5, 2026 pd minutes.pdf": "read",
     "county-meetings of 2026/planning and development/2026.11.30/11_novemember 2, 2026 pnd minutes.pdf": "read",
     "county-meetings of 2026/public safety committee/2026.11.17/minutes - august 10, 2026.pdf": "read",
@@ -147,6 +1132,8 @@
     "county-meetings of 2026\\county council\\2026.11.03": "read",
     "county-meetings of 2026\\county council\\2026.11.17": "read",
     "county-meetings of 2026\\county council\\2026.12.01": "read",
+    "county-meetings of 2026\\oversight ad hoc committee\\2026.11.16": "read",
+    "county-meetings of 2026\\oversight ad hoc committee\\2026.11.19": "read",
     "county-meetings of 2026\\planning and development\\2026.11.02": "read",
     "county-meetings of 2026\\planning and development\\2026.11.30": "read",
     "county-meetings of 2026\\public safety committee\\2026.11.17": "read",

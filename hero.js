@@ -1,11 +1,11 @@
-import { issues } from './bills.js?v=question-7'
-import { createMenu } from './menu.js?v=question-7'
+import { billCount, issues, portrait } from './bills.js?v=question-8'
+import { createMenu } from './menu.js?v=question-8'
+import { site } from './site.js?v=question-8'
 
 const svgNamespace = 'http://www.w3.org/2000/svg'
-const stages = ['In committee', 'Cleared committee', 'Passed one chamber', 'Passed both chambers', 'Became law']
+const { chambers, stages, captions: says } = site
 const blue = '#0066cc'
 const parties = { R: 'Republican', D: 'Democrat' }
-const chambers = { H: 'House', S: 'Senate' }
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 function svg(name, attributes) {
@@ -21,7 +21,6 @@ function element(name, className, text) {
   return node
 }
 
-const billCount = count => `${count} ${count === 1 ? 'bill' : 'bills'}`
 const glide = t => 1 - (1 - t) ** 4
 const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2
 const mix = (a, b, t) => a + (b - a) * t
@@ -38,14 +37,11 @@ function groupBy(bills, key) {
 
 const surname = name => name.replace(/,? (Jr\.?|Sr\.?|II|III|IV|Ph\.D\.)$/, '').split(' ').at(-1)
 const sponsorNames = text => text.replace(/^(Rep\.|Senators?)\s+/, '').split(/,? and |, (?!Jr|Sr)/)
-const titled = member => `${member.c === 'H' ? 'Rep.' : 'Sen.'} ${member.n}`
 
 function shortSponsor(text) {
   const [first, ...others] = sponsorNames(text)
   return surname(first) + (others.length ? ` + ${others.length}` : '')
 }
-
-const viewNames = { wall: 'Bills', connections: 'Connections', groups: 'Groups', chamber: 'Chamber', districts: 'District map', progress: 'Progress' }
 
 const markup = (title, views, level) => `
   <div class="hero-top">
@@ -57,8 +53,8 @@ const markup = (title, views, level) => `
         <button type="button" id="ask-choose" class="ask-choose">Choose a topic</button>
       </div>
     </div>
-    <div class="segments" id="hero-views" role="group" aria-label="Arrange the bills"${views.length > 1 ? '' : ' hidden'}>
-      ${views.map(view => `<button type="button" data-view="${view}">${viewNames[view]}</button>`).join('')}
+    <div class="segments" id="hero-views" role="group" aria-label="Arrange the ${site.many}"${views.length > 1 ? '' : ' hidden'}>
+      ${views.map(view => `<button type="button" data-view="${view}">${site.views[view]}</button>`).join('')}
     </div>
     <div class="hero-guide">
       <p class="hero-caption" id="hero-caption" aria-live="polite"></p>
@@ -68,19 +64,19 @@ const markup = (title, views, level) => `
   <div class="hero-body">
     <div class="hero-stage" id="hero-stage">
       <svg class="hero-drawing" id="hero-drawing" aria-hidden="true"></svg>
-      <div class="hero-tiles" id="hero-tiles" role="group" aria-label="Bills. Use the arrow keys to move between them."></div>
+      <div class="hero-tiles" id="hero-tiles" role="group" aria-label="${site.views.wall}. Use the arrow keys to move between them."></div>
       <div class="hero-labels" id="hero-labels"></div>
       <div class="hero-card" id="hero-card" hidden></div>
     </div>
     <div class="hero-panel" id="hero-panel" hidden>
-      <label for="hero-picker">Find a legislator</label>
+      <label for="hero-picker">${site.find}</label>
       <select id="hero-picker"><option value="">Choose a name</option></select>
-      <button type="button" id="hero-whole-state" hidden>Show the whole state</button>
+      <button type="button" id="hero-whole-state" hidden>Show ${Object.values(site.whole)[0]}</button>
       <div id="hero-people" aria-live="polite"></div>
     </div>
   </div>`
 
-export function createHero({ bills, search, askAll, select, title, views: names, start = names[0], level = 1, allTopics = false, initialTopic, onTopic = () => {}, rotate = true, rotationDelay = 2700, topicFadeOut = 220, topicFadeIn = 420, stopOnPageInteraction = false, initialChamber = 'H', onChamber = () => {} }) {
+export function createHero({ bills, search, askAll, select, title, views: names, start = names[0], level = 1, allTopics = false, initialTopic, onTopic = () => {}, rotate = true, rotationDelay = 2700, topicFadeOut = 220, topicFadeIn = 420, stopOnPageInteraction = false, initialChamber = Object.keys(chambers)[0], onChamber = () => {} }) {
   const byId = id => document.getElementById(id)
   const hero = byId('hero')
   hero.innerHTML = markup(title, names, level)
@@ -121,9 +117,9 @@ export function createHero({ bills, search, askAll, select, title, views: names,
 
   const chosen = { groups: 'topic', chamber: initialChamber, districts: initialChamber }
   const choices = {
-    groups: [['topic', 'Topic'], ['committee', 'Committee'], ['chamber', 'House or Senate'], ['sponsor', 'Sponsor']],
-    chamber: [['H', 'House'], ['S', 'Senate']],
-    districts: [['H', 'House'], ['S', 'Senate']]
+    groups: [['topic', 'Topic'], ['committee', 'Committee'], ['chamber', site.chamberGroup], ['sponsor', 'Sponsor']].filter(([key]) => site.groups.includes(key)),
+    chamber: Object.entries(site.chamberNames),
+    districts: Object.entries(site.chamberNames)
   }
 
   let view
@@ -249,7 +245,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
       element('p', 'hero-card-facts', `${bill.number} · ${bill.sponsorText} · ${committeeOf(bill)}`)
     )
     if (touch) {
-      const link = element('a', 'hero-card-link', 'Open this bill')
+      const link = element('a', 'hero-card-link', `Open this ${site.one}`)
       link.href = bill.href
       card.append(link)
     }
@@ -260,22 +256,11 @@ export function createHero({ bills, search, askAll, select, title, views: names,
     light([index], color(topicOf(bill)))
   }
 
-  function portrait(member) {
-    const image = element('img', 'portrait')
-    image.alt = ''
-    image.width = 125
-    image.height = 160
-    image.decoding = 'async'
-    image.addEventListener('error', () => image.remove())
-    image.src = `assets/members/${member.id}.jpg`
-    return image
-  }
-
-  const represents = member => `${parties[member.p] || member.p}, ${chambers[member.c]} District ${member.d}`
+  const represents = member => [parties[member.p] || member.p, member.r || `${chambers[member.c]} District ${member.d}`].filter(Boolean).join(', ')
 
   function showMember(member, x, top, bottom) {
     const text = element('div')
-    text.append(element('p', 'hero-card-title', titled(member)), element('p', 'hero-card-facts', represents(member)))
+    text.append(element('p', 'hero-card-title', site.title(member)), element('p', 'hero-card-facts', represents(member)))
     const shown = member.bills.slice(0, member.bills.length > 4 ? 3 : 4)
     text.append(...shown.map(index => {
       const bill = element(touch ? 'a' : 'p', 'hero-card-bill', bills[index].title)
@@ -283,7 +268,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
       return bill
     }))
     if (member.bills.length > shown.length) text.append(element('p', 'hero-card-facts', `and ${member.bills.length - shown.length} more`))
-    if (!shown.length) text.append(element('p', 'hero-card-facts', 'No bills on this list'))
+    if (!shown.length) text.append(element('p', 'hero-card-facts', `No ${site.many} on this list`))
     card.replaceChildren(portrait(member), text)
     card.classList.toggle('is-touch', touch)
     card.classList.add('is-member')
@@ -406,7 +391,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
 
   function connections(width) {
     const small = narrow()
-    const height = small ? 740 : Math.max(500, Math.min(600, innerHeight - 260))
+    let height = small ? 740 : Math.max(500, Math.min(600, innerHeight - 260))
     const left = small ? Math.max(96, width * .3) : Math.min(230, width * .22)
     const right = small ? width * .66 : width - Math.min(310, width * .3)
     const topicNodes = [...byTopic].map(([value, indexes]) => ({ name: bills[indexes[0]].topicName, indexes, key: 'topic', value }))
@@ -419,6 +404,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
     const span = (nodes, pitch) => nodes.reduce((total, node) => total + Math.max(least, node.indexes.length * pitch) + gap, -gap)
     let pitch = 12
     while (pitch > 3 && Math.max(span(topicNodes, pitch), span(committeeNodes, pitch)) > height) pitch -= .1
+    if (bills.length < 20) height = Math.min(height, Math.max(span(topicNodes, pitch), span(committeeNodes, pitch)) + 24)
 
     const ends = marks.map(() => ({}))
     function stack(nodes, side, order) {
@@ -593,9 +579,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
     S: { d: 'M405 556L447 550Q500 532 546 526V508H770V526Q820 530 866 548L908 556V583H900V611H872Q760 566 657 565Q550 566 442 610H414V580H405Z', name: 'President', x: 657, y: 540 }
   }
 
-  function chamber(width) {
-    const small = narrow()
-    const which = chosen.chamber
+  function hall(width, which, small) {
     const [left, top, across] = legislature.rooms[which].box
     // Some rows sit too close together for faces, so they are spread apart. Seat order is unchanged.
     const [stretch, down, radius] = which === 'H' ? [1.24, 705, 25.5] : small ? [1.4, 728, 33] : [1, 520, 30]
@@ -606,7 +590,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
     const inset = (width - across * k) / 2
     const side = 528 * k + 40
     const height = stacked ? pad * 2 + side * 2 + 76 : down * k + pad * 2
-    const spot = ([x, y]) => {
+    const spot = ({ seat: [x, y] }) => {
       if (!stacked) return [inset + (x - left) * k, pad + (y - top) * stretch * k]
       if (y > 600) return [width / 2, pad + side * 2 + 26]
       const right = x > 660
@@ -630,13 +614,50 @@ export function createHero({ bills, search, askAll, select, title, views: names,
         caption(name, x, top + (y - top) * spread + 6, small ? 34 : 17))
       drawing.append(room)
     }
-    const compact = small && !stacked
-    const members = legislature.members.filter(member => member.c === which).sort((a, b) => a.seat[1] - b.seat[1])
+    return { height, spot, reach: radius * k, compact: small && !stacked }
+  }
+
+  // Council seating charts aren't public, so members sit in district order on a curve.
+  function dais(width, which, small) {
+    const members = legislature.members.filter(member => member.c === which)
+    const across = small ? 4 : members.length
+    const rows = Math.ceil(members.length / across)
+    const pad = small ? 12 : 32
+    const slot = (width - pad * 2) / across
+    const reach = Math.min(small ? 27 : 44, slot * .42)
+    const pitch = reach * 2 + 50
+    const curve = small ? 12 : 90
+    const desk = small ? 54 : 84
+    const height = pad * 2 + rows * pitch + curve + desk
+    const spot = member => {
+      const order = members.indexOf(member)
+      const row = Math.floor(order / across)
+      const inRow = Math.min(across, members.length - row * across)
+      const x = (order - row * across + .5 - inRow / 2) * slot
+      return [width / 2 + x, pad + reach + row * pitch + curve * (1 - (2 * x / (width - pad * 2)) ** 2)]
+    }
+    const name = svg('text', { class: 'rostrum-name', x: width / 2, y: height - pad - desk / 2 + (small ? 9 : 11), 'font-size': small ? 13 : 16 })
+    name.textContent = site.chamberNames[which]
+    drawing.append(svg('rect', { class: 'room', x: 0, y: 0, width, height, rx: small ? 16 : 22 }),
+      svg('rect', { class: 'rostrum', x: width / 2 - (small ? 75 : 130), y: height - pad - desk + 10, width: small ? 150 : 260, height: desk - 10, rx: 12 }), name)
+    for (const member of members) {
+      const [x, y] = spot(member)
+      addLabel({ text: member.surname, x: x - slot / 2, y: y + reach + 15, width: slot, className: 'is-seat' })
+      addLabel({ text: member.r?.split(',')[0] || `District ${member.d}`, x: x - slot / 2, y: y + reach + 31, width: slot, className: 'is-seat is-district' })
+    }
+    return { height, spot, reach, compact: false }
+  }
+
+  function chamber(width) {
+    const small = narrow()
+    const which = chosen.chamber
+    const { height, spot, reach, compact } = (legislature.rooms ? hall : dais)(width, which, small)
+    const members = legislature.members.filter(member => member.c === which).sort((a, b) => a.seat?.[1] - b.seat?.[1] || 0)
     members.forEach((member, order) => {
-      const [cx, cy] = spot(member.seat)
+      const [cx, cy] = spot(member)
       const sponsor = member.bills.length > 0
       const node = element('div', `seat${sponsor ? ' has-bills' : ''}${compact ? ' is-compact' : ''}`)
-      const size = 2 * (compact ? (sponsor ? 13 : 10) : radius * k)
+      const size = 2 * (compact ? (sponsor ? 13 : 10) : reach)
       Object.assign(node.style, { left: `${cx}px`, top: `${cy}px`, width: `${size}px`, height: `${size}px`, animationDelay: `${order * 420 / members.length}ms` })
       node.setAttribute('aria-hidden', 'true')
       node.append(portrait(member))
@@ -644,7 +665,6 @@ export function createHero({ bills, search, askAll, select, title, views: names,
       labels.append(node)
       places.push({ node, member, cx, cy })
     })
-    const reach = radius * k
     const cover = svg('rect', { class: 'cover', x: 0, y: 0, width, height })
     const nearest = event => {
       const [px, py] = stagePoint(event)
@@ -674,7 +694,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
     })
     drawing.append(cover)
     const other = [width / 2, height]
-    return { targets: atHome(member => member.c === which ? spot(member.seat) : other, { w: reach * 2, h: reach * 2 }), height, mode: 'home' }
+    return { targets: atHome(member => member.c === which ? spot(member) : other, { w: reach * 2, h: reach * 2 }), height, mode: 'home' }
   }
 
   function hover(members = []) {
@@ -689,9 +709,10 @@ export function createHero({ bills, search, askAll, select, title, views: names,
     const fit = height / mapHeight
     map = { width, height, fit, left: (width - mapWidth * fit) / 2, k: 1, x: 0, y: 0 }
     map.shapes = svg('g', { class: 'district-map' })
-    for (const chamberCode of [which === 'H' ? 'S' : 'H', which]) {
-      for (const member of legislature.members.filter(member => member.c === chamberCode)) {
-        member.shape = svg('path', { d: member.path, class: chamberCode === which ? 'district' : 'district is-under' })
+    for (const chamberCode of Object.keys(chambers).sort((a, b) => (a === which) - (b === which))) {
+      const layer = legislature.members.filter(member => member.c === chamberCode).sort((a, b) => !!b.wide - !!a.wide)
+      for (const member of layer) {
+        member.shape = svg('path', { d: member.path, class: chamberCode === which && !member.wide ? 'district' : 'district is-under' })
         if (member.bills.length) member.shape.classList.add('has-bills')
         if (chamberCode === which) places.push({ node: member.shape, member })
         map.shapes.append(member.shape)
@@ -701,7 +722,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
     const at = event => {
       const [x, y] = stagePoint(event)
       const point = new DOMPoint((x - map.left - map.x) / map.fit / map.k, (y - map.y) / map.fit / map.k)
-      return legislature.members.filter(member => member.shape.isPointInFill(point)).sort((a, b) => (b.c === which) - (a.c === which))
+      return legislature.members.filter(member => member.shape.isPointInFill(point)).sort((a, b) => (b.c === which) - (a.c === which) || !!a.wide - !!b.wide)
     }
     map.shapes.addEventListener('pointermove', event => {
       if (event.pointerType === 'touch') return
@@ -719,8 +740,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
       const found = at(event)
       if (found.length) choose(found)
     })
-    if (selected.length) zoom()
-    aim()
+    frameMap()
     return { targets: atHome(member => project(...member.at), { w: 16, h: 16 }), height, mode: 'home' }
   }
 
@@ -728,9 +748,16 @@ export function createHero({ bills, search, askAll, select, title, views: names,
     return [map.left + x * map.fit * map.k + map.x, y * map.fit * map.k + map.y]
   }
 
-  function zoom() {
-    const area = selected[0].shape.getBBox()
-    map.k = Math.max(1, Math.min(8, .5 * Math.min(map.width / (area.width * map.fit), map.height / (area.height * map.fit))))
+  function frameMap() {
+    const focus = legislature.focus?.[chosen.districts]
+    if (selected.length) zoom(selected[0].shape.getBBox(), .5)
+    else if (focus) zoom({ x: focus[0], y: focus[1], width: focus[2], height: focus[3] }, .94)
+    else Object.assign(map, { k: 1, x: 0, y: 0 })
+    aim()
+  }
+
+  function zoom(area, share) {
+    map.k = Math.max(1, Math.min(8, share * Math.min(map.width / (area.width * map.fit), map.height / (area.height * map.fit))))
     map.x = map.width / 2 - map.left - (area.x + area.width / 2) * map.fit * map.k
     map.y = map.height / 2 - (area.y + area.height / 2) * map.fit * map.k
   }
@@ -738,6 +765,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
   function aim() {
     map.shapes.style.transform = `translate(${map.left + map.x}px, ${map.y}px) scale(${map.fit * map.k})`
     labels.replaceChildren()
+    if (legislature.focus?.[chosen.districts]) return
     for (const [name, x, y] of legislature.cities) {
       const [cx, cy] = project(x, y)
       if (cx < 8 || cx > map.width - 8 || cy < 10 || cy > map.height - 10) continue
@@ -750,27 +778,23 @@ export function createHero({ bills, search, askAll, select, title, views: names,
 
   const most = key => [...groupBy(bills, key)].sort((a, b) => b[1].length - a[1].length)[0]
   const captions = {
-    wall: () => typed ? (asked.length ? 'Select a bill to see what it would do.' : 'Try a bill number, a sponsor or a broader word.') : issues[prompts[turn].topic]?.[2] || '',
-    connections: () => 'Each line is one bill, from its topic to its committee.',
+    wall: () => typed ? (asked.length ? `Select ${site.one === 'item' ? 'an item' : 'a bill'} to see what it would do.` : says.searching) : issues[prompts[turn].topic]?.[2] || '',
+    connections: () => `Each line is one ${site.one}, from its topic to its committee.`,
     groups: () => ({
       topic: () => { const [name, list] = most(bill => bill.topicName); return `${name} lead with ${billCount(list.length)}.` },
       committee: () => { const [name, list] = most(committeeOf); return `${name} has the most, with ${billCount(list.length)}.` },
-      chamber: () => 'Where each bill started. Matching House and Senate versions count separately.',
+      chamber: () => says.chamber,
       sponsor: () => { const [name, list] = most(bill => bill.sponsorText); return `${name.replace(/"[^"]*" /, '')} introduced the most, with ${billCount(list.length)}.` }
     })[chosen.groups](),
     chamber: () => {
       const members = legislature.members.filter(member => member.c === chosen.chamber)
       const count = members.filter(member => member.bills.length).length
-      const who = chosen.chamber === 'H' ? 'representatives' : 'senators'
       return asked.length === bills.length
-        ? `${count} of ${members.length} ${who} introduced tracked AI bills.`
-        : 'Topic-colored rings mark sponsors of the selected bills.'
+        ? says.people(count, members.length, chosen.chamber)
+        : says.rings
     },
-    districts: () => 'Select where you live to see your representative and senator.',
-    progress: () => {
-      const waiting = bills.filter(bill => bill.row.dataset.stage === stages[0]).length
-      return waiting === bills.length ? `All ${bills.length} bills are still at the first step.` : `${waiting} of ${bills.length} bills are still at the first step.`
-    }
+    districts: () => says.districts,
+    progress: () => says.progress(bills)
   }
 
   function slide(group) {
@@ -786,16 +810,13 @@ export function createHero({ bills, search, askAll, select, title, views: names,
     options.hidden = !list
     if (!list) return
     options.classList.toggle('chamber-switch', view === 'chamber' || view === 'districts')
-    options.setAttribute('aria-label', view === 'chamber' || view === 'districts' ? 'Choose a chamber' : 'Choose what to show')
+    options.setAttribute('aria-label', view === 'chamber' || view === 'districts' ? `Choose a ${site.chamberLabel.toLowerCase()}` : 'Choose what to show')
     if (options.dataset.view !== view) {
       options.dataset.view = view
       options.replaceChildren(...list.map(([value, text]) => {
         const button = element('button', '', text)
         button.type = 'button'
         button.dataset.value = value
-        if (view === 'chamber' || view === 'districts') {
-          button.textContent = text === 'House' ? 'House of Representatives' : 'Senate'
-        }
         button.addEventListener('click', () => {
           chosen[view] = value
           if (view === 'chamber' || view === 'districts') onChamber(value)
@@ -865,14 +886,16 @@ export function createHero({ bills, search, askAll, select, title, views: names,
 
   let loading
   function loadLegislature() {
-    loading ||= fetch('data/legislature.json?v=2').then(response => {
+    loading ||= fetch(site.memberData).then(response => {
       if (!response.ok) throw new Error(response.status)
       return response.json()
     }).then(data => {
-      for (const member of data.members) member.bills = member.home = []
+      for (const member of data.members) {
+        member.bills = member.home = []
+        member.surname = surname(member.n)
+      }
       bills.forEach((bill, index) => {
-        const code = bill.row.dataset.chamber === 'House' ? 'H' : 'S'
-        const sponsors = data.members.filter(member => member.c === code && bill.sponsorText.includes(member.n))
+        const sponsors = data.members.filter(member => chambers[member.c] === bill.row.dataset.chamber && site.involved(member, bill))
           .sort((a, b) => bill.sponsorText.indexOf(a.n) - bill.sponsorText.indexOf(b.n))
         for (const member of sponsors) member.bills = [...member.bills, index]
         if (sponsors[0]) sponsors[0].home = [...sponsors[0].home, index]
@@ -883,7 +906,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
         group.label = label
         group.append(...data.members.filter(member => member.c === code)
           .sort((a, b) => surname(a.n).localeCompare(surname(b.n)) || a.n.localeCompare(b.n))
-          .map(member => new Option(`${surname(member.n)}, ${member.n.replace(` ${surname(member.n)}`, '')} (${member.d})`, `${code}${member.d}`)))
+          .map(member => new Option(`${surname(member.n)}, ${member.n.replace(` ${surname(member.n)}`, '')} (${member.r || member.d})`, `${code}${member.d}`)))
         picker.append(group)
       }
     }).catch(error => {
@@ -896,10 +919,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
   function choose(members) {
     selected = members
     hideCard()
-    if (view === 'districts') {
-      zoom()
-      aim()
-    }
+    if (view === 'districts') frameMap()
     renderPeople()
     rest()
   }
@@ -918,24 +938,25 @@ export function createHero({ bills, search, askAll, select, title, views: names,
 
   function renderPeople() {
     wholeState.hidden = !selected.length
-    wholeState.textContent = view === 'districts' ? 'Show the whole state' : `Show the whole ${chambers[chosen.chamber]}`
+    wholeState.textContent = view === 'districts' ? `Show ${site.whole[chosen.districts]}` : `Show the whole ${site.one === 'bill' ? chambers[chosen.chamber] : 'council'}`
     picker.value = selected.length === 1 ? `${selected[0].c}${selected[0].d}` : ''
-    for (const { node, member } of places) node.classList.toggle('is-selected', selected.includes(member))
+    const outlined = selected.some(member => !member.wide) ? selected.filter(member => !member.wide) : selected
+    for (const { node, member } of places) node.classList.toggle('is-selected', outlined.includes(member))
     if (view === 'districts') {
-      for (const { node, member } of places) if (selected.includes(member)) map.shapes.append(node)
+      for (const { node, member } of places) if (outlined.includes(member)) map.shapes.append(node)
     }
     if (selected.length) {
       people.replaceChildren(...selected.map(member => {
         const block = element('section', 'person')
         const name = element('h3')
-        const link = element('a', '', titled(member))
-        link.href = `legislators.html?m=${chambers[member.c].toLowerCase()}-${member.d}`
+        const link = element('a', '', site.title(member))
+        link.href = `${site.members}?${site.address(member)}`
         name.append(link)
         const head = element('div', 'person-head')
         const text = element('div')
         text.append(name, element('p', '', represents(member)))
         head.append(portrait(member), text)
-        block.append(head, member.bills.length ? billList(member) : element('p', '', 'Has not introduced a bill on this list.'))
+        block.append(head, member.bills.length ? billList(member) : element('p', '', site.none), ...(member.note ? [element('p', 'hero-note', member.note)] : []))
         return block
       }))
       return
@@ -947,17 +968,16 @@ export function createHero({ bills, search, askAll, select, title, views: names,
       .sort((a, b) => b.bills.length - a.bills.length).slice(0, narrow() ? undefined : 5)
     list.append(...leaders.map(member => {
       const item = element('li')
-      const button = element('button', '', titled(member))
+      const button = element('button', '', site.title(member))
       button.type = 'button'
       button.addEventListener('click', () => choose([member]))
       button.prepend(portrait(member))
       item.append(button, element('span', '', billCount(member.bills.length)))
       return item
     }))
-    block.append(element('h3', '', `Most bills in the ${chambers[code]}`), list)
+    block.append(element('h3', '', site.most(code)), list)
     people.replaceChildren(block, element('p', 'hero-note', view === 'chamber'
-      ? 'Desks follow the official 2026 chart. New members appear at their predecessor’s desk until the 2027 chart is posted.'
-      : 'These are the district lines used in the 2026 elections.'))
+      ? site.seatNote : site.mapNote))
   }
 
   picker.addEventListener('change', async () => {
@@ -971,10 +991,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
   })
   wholeState.addEventListener('click', () => {
     selected = []
-    if (view === 'districts') {
-      Object.assign(map, { k: 1, x: 0, y: 0 })
-      aim()
-    }
+    if (view === 'districts') frameMap()
     renderPeople()
     rest()
     picker.focus()
@@ -998,7 +1015,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
     asked = indexes
     askedColor = tint
     hero.style.setProperty('--tint', tint)
-    answer.textContent = indexes.length ? `See ${billCount(indexes.length)}` : 'No matching bills'
+    answer.textContent = indexes.length ? `See ${billCount(indexes.length)}` : `No matching ${site.many}`
     answer.disabled = !indexes.length
     if (view === 'wall' && !same) show('wall')
     else {
@@ -1038,7 +1055,7 @@ export function createHero({ bills, search, askAll, select, title, views: names,
 
   const menu = createMenu({
     button: topicButton, label: 'Topics', centered: true, onPick: pick, onType: type,
-    items: prompts.map(({ topic, text, color }) => ({ value: topic, text: topic === 'all' ? 'Artificial intelligence · All bills' : text[0].toUpperCase() + text.slice(1), color, count: indexesFor(topic).length }))
+    items: prompts.map(({ topic, text, color }) => ({ value: topic, text: topic === 'all' ? `Artificial intelligence · All ${site.many}` : text[0].toUpperCase() + text.slice(1), color, count: indexesFor(topic).length }))
   })
 
   const held = () => !card.hidden || menu.isOpen() || hero.querySelector('button:hover, button:active, button:focus-visible')

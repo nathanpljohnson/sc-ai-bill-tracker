@@ -32,12 +32,12 @@ const layer = (places, name) => Object.entries(places).find(([key]) => name.test
 export async function findDistricts(address) {
   const { addressMatches } = await ask(/\b(sc|south carolina)\b/i.test(address) ? address : `${address}, SC`)
   const found = new Map()
-  for (const { matchedAddress, geographies } of addressMatches) {
+  for (const { matchedAddress, geographies, coordinates } of addressMatches) {
     if (layer(geographies, /^States$/)?.BASENAME !== 'South Carolina') continue
     const house = Number(layer(geographies, /State Legislative Districts - Lower$/)?.BASENAME)
     const senate = Number(layer(geographies, /State Legislative Districts - Upper$/)?.BASENAME)
     if (!house || !senate) continue
-    found.set(matchedAddress, { address: matchedAddress, house, senate, county: layer(geographies, /^Counties$/)?.BASENAME })
+    found.set(matchedAddress, { address: matchedAddress, house, senate, county: layer(geographies, /^Counties$/)?.BASENAME, town: layer(geographies, /^Incorporated Places$/)?.BASENAME, at: [coordinates.x, coordinates.y] })
   }
   return [...found.values()]
 }

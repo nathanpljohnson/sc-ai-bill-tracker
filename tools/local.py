@@ -14,15 +14,12 @@ from urllib.parse import parse_qs, quote, unquote, urlencode, urljoin, urlparse
 from filings import AI
 from hearings import clean, get
 
-PLACES = {'city': 'Greenville City Council', 'county': 'Greenville County Council'}
-KINDS = ('Proposal', 'Discussion', 'Vote', 'Adopted')
-TOPICS = ('Data centers', 'License plate readers', 'AI in local government')
 CITY = 'https://greenvillesc.api.civicclerk.com/v1/'
 PORTAL = 'https://greenvillesc.portal.civicclerk.com/'
 COUNTY = 'https://www.greenvillecounty.org/'
 FOLDERS = COUNTY + 'apps/DirectoryListings/CountyCouncilAgendas/Default.aspx?'
-BODIES = ('County Council', 'Committee of the Whole', 'Planning and Development', 'Public Safety Committee')
-PLATES = re.compile(r'(?i:licen[sc]e plate (?:reader|recognition)|\bflock (?:camera|safety))|\bA?LPRs?\b')
+BODIES = ('County Council', 'Committee of the Whole', 'Planning and Development', 'Public Safety Committee', 'Finance Committee', 'Oversight Ad Hoc Committee')
+PLATES = re.compile(r'(?i:licen[sc]e plate (?:reader|recognition)|\bflock (?:camera|safety)|real[- ]time crime center)|\bA?LPRs?\b')
 WINDOW = timedelta(days=75)
 
 
@@ -97,7 +94,7 @@ def county_gap(today):
 def refresh(record, today):
     """Read records that are new since the last run. An agenda is read again until its meeting is over."""
     seen, new = dict(record['seen']), {item['id']: item for item in record['new']}
-    reviewed = {link for item in record['items'] for _, link in item['links']} | set(record['dismissed'])
+    reviewed = {link for item in record['items'] for pairs in (item['links'], *(entry[3] for entry in item['history'])) for _, link in pairs} | set(record['dismissed'])
     current, rows = {}, [*city_records(today), *county_records(today)]
     for key, day, meeting, sort, link, *page in rows:
         settled = sort == 'minutes' or day < str(today)
@@ -145,52 +142,3 @@ def upcoming(rows, today):
 def clock(text):
     hour, minute, half = re.match(r'(\d+):(\d\d)\s*([ap])', text, re.I).groups()
     return f'{int(hour)}{"" if minute == "00" else f":{minute}"} {half.lower()}.m.'
-
-
-def long(day):
-    day = datetime.strptime(day, '%Y-%m-%d')
-    return f'{day:%b} {day.day}, {day.year}'
-
-
-def section(record):
-    rows = []
-    for item in record['new']:
-        words = ', '.join(html.escape(word if word not in ('ai', 'a.i.') else 'AI') for word in item['words'][:3])
-        rows.append(('Not reviewed yet', item['day'], 'New mention', item['place'], f'{item["meeting"]} {item["sort"]}',
-                     f'It mentions {words}. We haven’t reviewed it yet.', [['Official record', item['link']]]))
-    for item in record['items']:
-        if item['kind'] not in KINDS or item['place'] not in PLACES or item['topic'] not in TOPICS:
-            raise ValueError(f'{item["id"]}: unknown kind, place or topic')
-        rows.append((item['topic'], item['day'], item['kind'], item['place'], item['title'], item['text'], item['links']))
-    groups = ''
-    for topic in ('Not reviewed yet', *TOPICS):
-        shown = [f'<li data-place="{place}"><div class="week-meta"><strong>{kind}</strong><time datetime="{day}">{long(day)}</time></div>'
-                 f'<div class="week-story"><small class="local-place">{PLACES[place]}</small><h3>{html.escape(title)}</h3><p>{html.escape(text)}</p>'
-                 f'<div class="week-actions">{"".join(f"""<a href="{html.escape(link, quote=True)}">{html.escape(name)}</a>""" for name, link in links)}</div></div></li>'
-                 for found, day, kind, place, title, text, links in sorted(rows, key=lambda row: row[1], reverse=True) if found == topic]
-        if shown:
-            groups += f'<section class="local-topic"><h2>{topic}</h2><ul class="week-items">{"".join(shown)}</ul></section>'
-    return groups
-
-
-def summary(record):
-    kinds = [item['kind'] for item in record['items']]
-    totals = [(len(kinds), 'items tracked'), (kinds.count('Proposal'), 'proposed'), (kinds.count('Adopted'), 'adopted')]
-    lead = '' if 'Adopted' in kinds else 'Neither council has adopted a measure we’ve found so far.'
-    if record.get('county_gap'):
-        lead += f' We can’t find the county’s {record["county_gap"]} agendas, so recent county items may be missing.'
-    return (f'<div class="session-totals">{"".join(f"<p><strong>{count}</strong> {label}</p>" for count, label in totals)}</div>'
-            + (f'<p class="quiet">{lead.strip()}</p>' if lead else ''))
-
-
-def calendar(record, today):
-    rows = ''
-    for item in record.get('meetings', []):
-        day = date.fromisoformat(item['day'])
-        if day < today:
-            continue
-        note = '' if item.get('comments', True) else ' The agenda has no public comment period.'
-        where = f'{item["where"]}.' if item['where'] else ''
-        rows += (f'<li data-place="{item["place"]}"><time datetime="{day}">{day:%a}, {day:%b} {day.day}{", " + item["time"] if item["time"] else ""}</time>'
-                 f'<a href="{html.escape(item["link"], quote=True)}">{html.escape(item["name"])}</a><small>{html.escape((where + note).strip())}</small></li>')
-    return f'<ul class="local-meetings">{rows}</ul>' if rows else '<p class="quiet">No council meetings are posted yet.</p>'

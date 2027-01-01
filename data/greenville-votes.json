@@ -1,0 +1,305 @@
+{
+ "votes": [
+  {
+   "bill": "taylors-data-center",
+   "chamber": "County",
+   "kind": "council",
+   "committee": "County Planning and Development",
+   "label": "County Council",
+   "headline": "Sent back to committee",
+   "tally": "12–0",
+   "time": "2026-11-17",
+   "url": "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/County%20Council/2026.12.01/November%2017%20CC%20minutes.pdf",
+   "meaning": "This vote didn’t approve or reject the project.",
+   "unnamed": 0,
+   "positions": {
+    "yes": [
+     "russo",
+     "county-18",
+     "county-19",
+     "county-20",
+     "county-21",
+     "county-22",
+     "mitchell",
+     "county-24",
+     "county-25",
+     "bradley",
+     "county-27",
+     "tripp"
+    ]
+   }
+  },
+  {
+   "bill": "taylors-data-center",
+   "chamber": "County",
+   "kind": "committee",
+   "committee": "County Planning and Development",
+   "label": "Planning and Development Committee",
+   "headline": "Recommended approval",
+   "tally": "4–1",
+   "time": "2026-11-02",
+   "url": "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202026/Planning%20and%20Development/2026.11.30/11_Novemember%202,%202026%20PnD%20minutes.pdf",
+   "meaning": "",
+   "unnamed": 0,
+   "positions": {
+    "yes": [
+     "county-25",
+     "county-19",
+     "mitchell",
+     "bradley"
+    ],
+    "no": [
+     "county-21"
+    ]
+   }
+  },
+  {
+   "bill": "dartpoints-tax-deal",
+   "chamber": "County",
+   "kind": "council",
+   "committee": "County Finance",
+   "label": "County Council, final vote",
+   "headline": "Approved",
+   "tally": "8–4",
+   "time": "2025-09-02",
+   "url": "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202025/County%20Council/2025.09.16/September%202%20CC%20minutes.pdf",
+   "meaning": "",
+   "unnamed": 0,
+   "positions": {
+    "yes": [
+     "russo",
+     "county-19",
+     "county-22",
+     "mitchell",
+     "county-24",
+     "county-25",
+     "bradley",
+     "tripp"
+    ],
+    "no": [
+     "county-18",
+     "county-20",
+     "county-21",
+     "county-27"
+    ]
+   }
+  },
+  {
+   "bill": "dartpoints-tax-deal",
+   "chamber": "County",
+   "kind": "council",
+   "committee": "County Finance",
+   "label": "County Council, motion to hold",
+   "headline": "Failed",
+   "tally": "4–8",
+   "time": "2025-09-02",
+   "url": "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202025/County%20Council/2025.09.16/September%202%20CC%20minutes.pdf",
+   "meaning": "A yes vote was to wait for more information before the final vote.",
+   "unnamed": 0,
+   "positions": {
+    "yes": [
+     "county-18",
+     "county-20",
+     "county-21",
+     "county-27"
+    ],
+    "no": [
+     "russo",
+     "county-19",
+     "county-22",
+     "mitchell",
+     "county-24",
+     "county-25",
+     "bradley",
+     "tripp"
+    ]
+   }
+  },
+  {
+   "bill": "dartpoints-tax-deal",
+   "chamber": "County",
+   "kind": "council",
+   "committee": "County Finance",
+   "label": "County Council, second vote",
+   "headline": "Approved",
+   "tally": "9–3",
+   "time": "2025-08-19",
+   "url": "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202025/County%20Council/2025.09.02/August%2019%20CC%20minutes.pdf",
+   "meaning": "",
+   "unnamed": 0,
+   "positions": {
+    "yes": [
+     "russo",
+     "county-18",
+     "county-19",
+     "county-22",
+     "mitchell",
+     "county-24",
+     "county-25",
+     "bradley",
+     "tripp"
+    ],
+    "no": [
+     "county-20",
+     "county-21",
+     "county-27"
+    ]
+   }
+  },
+  {
+   "bill": "dartpoints-tax-deal",
+   "chamber": "County",
+   "kind": "council",
+   "committee": "County Finance",
+   "label": "County Council, preliminary agreement",
+   "headline": "Approved",
+   "tally": "9–2",
+   "time": "2025-07-15",
+   "url": "https://www.greenvillecounty.org/Council/_Agenda/Meetings%20of%202025/County%20Council/2025.08.19/July%2015%20CC%20minutes.pdf",
+   "meaning": "",
+   "unnamed": 0,
+   "positions": {
+    "yes": [
+     "russo",
+     "county-18",
+     "county-19",
+     "county-21",
+     "county-22",
+     "mitchell",
+     "county-24",
+     "county-25",
+     "bradley"
+    ],
+    "no": [
+     "county-20",
+     "county-27"
+    ],
+    "away": [
+     "tripp"
+    ]
+   }
+  },
+  {
+   "bill": "data-center-parking",
+   "chamber": "City",
+   "kind": "council",
+   "committee": "City Planning Commission",
+   "label": "City Council, final vote",
+   "headline": "Approved",
+   "tally": "7–0",
+   "time": "2026-04-13",
+   "url": "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=4987,plainText=false)",
+   "meaning": "This vote was on the whole code update.",
+   "unnamed": 0,
+   "positions": {
+    "yes": [
+     "city-white",
+     "city-1",
+     "city-2",
+     "city-3",
+     "city-4",
+     "city-belge",
+     "city-dowe"
+    ]
+   }
+  },
+  {
+   "bill": "crime-center",
+   "chamber": "City",
+   "kind": "council",
+   "committee": "City Council",
+   "label": "City Council, final budget vote",
+   "headline": "Approved",
+   "tally": "7–0",
+   "time": "2026-05-18",
+   "url": "https://greenvillesc.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=5047,plainText=false)",
+   "meaning": "This vote was on the city’s $29 million capital budget, which includes $1,012,060 for the center.",
+   "unnamed": 0,
+   "positions": {
+    "yes": [
+     "city-white",
+     "city-1",
+     "city-2",
+     "city-3",
+     "city-4",
+     "city-belge",
+     "city-dowe"
+    ]
+   }
+  }
+ ],
+ "names": {
+  "bradley": {
+   "name": "Rick Bradley"
+  },
+  "city-1": {
+   "name": "John DeWorken",
+   "href": "city-1"
+  },
+  "city-2": {
+   "name": "Lillian Brock Flemming",
+   "href": "city-2"
+  },
+  "city-3": {
+   "name": "Ken Gibson",
+   "href": "city-3"
+  },
+  "city-4": {
+   "name": "Wil Brasington",
+   "href": "city-4"
+  },
+  "city-belge": {
+   "name": "Tina Belge",
+   "href": "city-belge"
+  },
+  "city-dowe": {
+   "name": "Dorothy Dowe",
+   "href": "city-dowe"
+  },
+  "city-white": {
+   "name": "Knox White",
+   "href": "city-white"
+  },
+  "county-18": {
+   "name": "Kelly Long",
+   "href": "county-18"
+  },
+  "county-19": {
+   "name": "Benton Blount",
+   "href": "county-19"
+  },
+  "county-20": {
+   "name": "Steve Shaw",
+   "href": "county-20"
+  },
+  "county-21": {
+   "name": "Curt McGahhey",
+   "href": "county-21"
+  },
+  "county-22": {
+   "name": "Frank Farmer",
+   "href": "county-22"
+  },
+  "county-24": {
+   "name": "Liz Seman",
+   "href": "county-24"
+  },
+  "county-25": {
+   "name": "Ennis Fant, Sr.",
+   "href": "county-25"
+  },
+  "county-27": {
+   "name": "Garey Collins",
+   "href": "county-27"
+  },
+  "mitchell": {
+   "name": "Alan Mitchell"
+  },
+  "russo": {
+   "name": "Joey Russo"
+  },
+  "tripp": {
+   "name": "Dan Tripp"
+  }
+ }
+}

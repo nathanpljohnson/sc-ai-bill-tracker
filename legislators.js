@@ -1,5 +1,6 @@
-import { billCount, billLink, element, loadLegislature, loadHomeBills, memberLink, portrait, searchBills, toBills } from './bills.js?v=question-7'
-import { createHero } from './hero.js?v=question-7'
+import { billLink, element, loadLegislature, loadHomeBills, memberLink, portrait, searchBills, toBills } from './bills.js?v=question-8'
+import { createHero } from './hero.js?v=question-8'
+import { site } from './site.js?v=question-8'
 
 const byId = id => document.getElementById(id)
 const params = new URLSearchParams(location.search)
@@ -12,16 +13,15 @@ function sharing({ members, size: [width, height] }, member) {
   for (let x = 0; x < width; x += 2) for (let y = 0; y < height; y += 2) {
     if (!pen.isPointInPath(mine, x, y)) continue
     total++
-    const match = others.find(({ path }) => pen.isPointInPath(path, x, y))
-    if (match) match.hits++
+    for (const match of others) if (pen.isPointInPath(match.path, x, y)) match.hits++
   }
   return others.filter(({ hits }) => hits / total > .03).sort((a, b) => b.hits - a.hits).map(({ other }) => other)
 }
 
-const positions = { yes: 'Yes', no: 'No', abstained: 'Abstained or recused', present: 'Present', absent: 'Excused absence', 'not voting': 'Did not vote' }
+const positions = { yes: 'Yes', no: 'No', abstained: 'Abstained or recused', present: 'Present', away: 'Absent', absent: 'Excused absence', 'not voting': 'Did not vote' }
 
 function showVotes(record, bills, member) {
-  const rows = record.votes.filter(vote => vote.chamber === (member.c === 'H' ? 'House' : 'Senate')).flatMap(vote => {
+  const rows = record.votes.filter(vote => vote.chamber === site.chambers[member.c]).flatMap(vote => {
     const bill = bills.find(({ id }) => id === vote.bill)
     const found = Object.keys(vote.positions).find(group => vote.positions[group].includes(member.id))
     // A committee vote only covers its own members. A floor vote can count someone without naming them.
@@ -32,17 +32,17 @@ function showVotes(record, bills, member) {
       ...(vote.meaning ? [element('small', {}, vote.meaning)] : []))]
   })
   const list = items => element('ul', { role: 'list' }, ...items)
-  return element('section', { id: 'votes' }, element('h2', {}, 'Votes on these bills'),
-    ...(rows.length ? [list(rows.slice(0, 8))] : [element('p', {}, `No recorded votes by ${member.title} on these bills yet.`)]),
+  return element('section', { id: 'votes' }, element('h2', {}, `Votes on these ${site.many}`),
+    ...(rows.length ? [list(rows.slice(0, 8))] : [element('p', {}, `No recorded votes by ${member.title} on these ${site.many} yet.`)]),
     ...(rows.length > 8 ? [element('details', { className: 'week-more' }, element('summary', {}, `See all ${rows.length}`), list(rows.slice(8)))] : []))
 }
 
 function showProfile(legislature, bills, member, record) {
-  document.title = `${member.title} | South Carolina AI Bill Tracker`
-  const [width, height] = legislature.size
-  const map = element('figure', { innerHTML: `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Map of ${member.district}">${legislature.members
+  document.title = `${member.title} | ${site.name}`
+  const [left, top, width, height] = legislature.focus?.[member.c] || [0, 0, ...legislature.size]
+  const map = element('figure', { innerHTML: `<svg viewBox="${left} ${top} ${width} ${height}" role="img" aria-label="Map of ${member.district}">${legislature.members
     .filter(other => other.c === member.c).map(other => `<path d="${other.path}"${other === member ? ' class="is-here"' : ''}/>`).join('')}</svg>` })
-  map.append(element('figcaption', {}, `${member.district}, using the lines from the 2026 election.`))
+  map.append(element('figcaption', {}, `${member.district}, ${site.profile.lines}.`))
   const copy = element('button', { type: 'button' }, 'Copy link')
   copy.onclick = async () => {
     await navigator.clipboard.writeText(location.href)
@@ -50,17 +50,19 @@ function showProfile(legislature, bills, member, record) {
     setTimeout(() => { copy.textContent = 'Copy link' }, 1600)
   }
   const head = element('div', { className: 'profile-head' }, element('span', { className: 'member-photo' }, portrait(member)),
-    element('div', {}, element('h1', {}, member.title), element('p', {}, `${member.party}, ${member.district}`),
-      element('div', { className: 'profile-actions' }, element('a', { className: 'btn', href: `https://www.scstatehouse.gov/member.php?code=${member.id}` }, 'Contact on the official site'), copy)))
-  const own = element('section', {}, element('h2', {}, member.bills.length ? `${member.bills.length} AI-related ${member.bills.length === 1 ? 'bill' : 'bills'} introduced` : 'No AI-related bills introduced'),
+    element('div', {}, element('h1', {}, member.title), element('p', {}, member.represents), ...(member.note ? [element('p', {}, member.note)] : []),
+      element('div', { className: 'profile-actions' }, element('a', { className: 'btn', href: site.profile.official(member) }, 'Contact on the official site'),
+        ...(member.phone ? [element('a', { href: `tel:+1${member.phone.replace(/\D/g, '')}` }, member.phone)] : []), copy)))
+  const own = element('section', {}, element('h2', {}, member.bills.length ? site.profile.some(member.bills.length) : site.profile.none),
     member.bills.length
       ? element('ul', { role: 'list' }, ...member.bills.map(bill => element('li', {}, billLink(bill), element('p', {}, bill.description), element('small', {}, `In ${bill.row.dataset.committee}`))))
-      : element('p', {}, `${member.title} hasn’t introduced any of the ${bills.length} bills on this site.`))
-  const area = element('aside', {}, map, element('h2', {}, member.c === 'H' ? 'Senators for this area' : 'Representatives for this area'),
-    element('ul', { role: 'list' }, ...sharing(legislature, member).map(other => element('li', {}, memberLink(other)))))
+      : element('p', {}, site.profile.nothing(member.title, bills.length)))
+  const overlapping = sharing(legislature, member)
+  const area = element('aside', {}, map, ...(overlapping.length ? [element('h2', {}, site.profile.area[member.c]),
+    element('ul', { role: 'list' }, ...overlapping.map(other => element('li', {}, memberLink(other))))] : []))
   const profile = byId('profile')
   profile.hidden = false
-  profile.append(element('p', { className: 'profile-back' }, element('a', { href: 'legislators.html' }, 'All legislators')), head, element('div', { className: 'profile-record' }, own, showVotes(record, bills, member)), area)
+  profile.append(element('p', { className: 'profile-back' }, element('a', { href: site.members }, site.profile.back)), head, element('div', { className: 'profile-record' }, own, showVotes(record, bills, member)), area)
 }
 
 try {
@@ -68,7 +70,7 @@ try {
   const legislature = await loadLegislature(bills)
   const member = legislature.members.find(({ href }) => href.endsWith(`?m=${params.get('m')}`))
   if (member) {
-    const record = await fetch('data/votes.json').then(response => {
+    const record = await fetch(site.votes).then(response => {
       if (!response.ok) throw new Error(response.status)
       return response.json()
     })
@@ -82,10 +84,10 @@ try {
       history.replaceState(null, '', url)
     }
     createHero({
-      bills, title: 'Who’s writing bills about', views: ['chamber', 'districts'],
+      bills, title: site.profile.ask, views: ['chamber', 'districts'],
       start: params.get('view') === 'districts' || location.hash === '#explore' ? 'districts' : 'chamber',
       allTopics: true, rotationDelay: 1750, initialTopic: params.get('topic') || 'all',
-      initialChamber: params.get('chamber') === 'S' ? 'S' : 'H',
+      initialChamber: params.get('chamber') in site.chambers ? params.get('chamber') : Object.keys(site.chambers)[0],
       search: text => searchBills(bills, text), askAll: q => toBills({ q }),
       select: (key, value) => toBills({ [key]: value }),
       onTopic: (topic, manual) => { if (manual) setParam('topic', topic) },

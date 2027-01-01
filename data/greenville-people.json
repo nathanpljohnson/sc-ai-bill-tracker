@@ -1,0 +1,227 @@
+[
+ {
+  "id": "home",
+  "label": "a homeowner",
+  "short": "Homeowner",
+  "lines": [
+   {
+    "bills": [
+     "data-center-pause"
+    ],
+    "text": "For a year, the county wouldn’t approve a new data center of 1 megawatt or more near you, even on unzoned land."
+   },
+   {
+    "bills": [
+     "data-center-rules"
+    ],
+    "text": "County rules could set how far a data center has to be from homes and how loud it can be."
+   },
+   {
+    "bills": [
+     "code-violation-cameras"
+    ],
+    "text": "In the city, AI can flag your property from a passing city vehicle. A person checks it before anything happens."
+   }
+  ]
+ },
+ {
+  "id": "near",
+  "label": "living near a proposed data center",
+  "short": "Living near a proposed data center",
+  "lines": [
+   {
+    "bills": [
+     "taylors-data-center"
+    ],
+    "text": "In Taylors, council sent a proposed data center back to committee. You can contact the committee before it returns."
+   },
+   {
+    "bills": [
+     "data-center-pause"
+    ],
+    "text": "The county could stop approving new data centers for 12 months. Projects already approved could go ahead."
+   },
+   {
+    "bills": [
+     "data-center-rules"
+    ],
+    "text": "A county committee could include residents when it writes rules on noise, water and setbacks."
+   }
+  ]
+ },
+ {
+  "id": "driver",
+  "label": "a driver",
+  "short": "Driver",
+  "lines": [
+   {
+    "bills": [
+     "county-plate-readers"
+    ],
+    "text": "Sheriff’s Office cameras photograph your plate when you pass one. Images are kept for 30 days."
+   },
+   {
+    "bills": [
+     "city-plate-readers"
+    ],
+    "text": "Residents have asked the city to remove its plate readers. Council hasn’t proposed it."
+   },
+   {
+    "bills": [
+     "city-camera-analytics"
+    ],
+    "text": "AI could study video from city traffic and parking cameras."
+   }
+  ]
+ },
+ {
+  "id": "privacy",
+  "label": "worried about privacy",
+  "short": "Worried about privacy",
+  "lines": [
+   {
+    "bills": [
+     "county-plate-readers"
+    ],
+    "text": "The Sheriff’s Office shares plate data with more than 2,700 networks. Two deputies were fired for personal use."
+   },
+   {
+    "bills": [
+     "crime-center"
+    ],
+    "text": "City police would watch live cameras and link them with records and dispatch data. The final funding vote is January 11, 2027."
+   },
+   {
+    "bills": [
+     "code-violation-cameras"
+    ],
+    "text": "Cameras on city vehicles record the streets they drive, and AI reviews the video."
+   }
+  ]
+ },
+ {
+  "id": "tax",
+  "label": "a taxpayer",
+  "short": "Taxpayer",
+  "lines": [
+   {
+    "bills": [
+     "dartpoints-tax-deal"
+    ],
+    "text": "DartPoints pays a locked rate instead of regular property taxes for 30 years. It has to invest at least $104 million."
+   },
+   {
+    "bills": [
+     "crime-center"
+    ],
+    "text": "The crime center would use about $1 million in state money and up to $1 million from the city."
+   },
+   {
+    "bills": [
+     "sheriff-ems-review"
+    ],
+    "text": "A consultant is looking for savings at the Sheriff’s Office and EMS, including with AI."
+   }
+  ]
+ },
+ {
+  "id": "emergency",
+  "label": "calling for help in an emergency",
+  "short": "Calling for help in an emergency",
+  "lines": [
+   {
+    "bills": [
+     "ambulance-ai"
+    ],
+    "text": "AI helps decide where ambulances wait, so one may already be near you."
+   },
+   {
+    "bills": [
+     "crime-center"
+    ],
+    "text": "In the city, staff could pull up cameras near your call and brief officers on the way."
+   },
+   {
+    "bills": [
+     "sheriff-ems-review"
+    ],
+    "text": "The review of EMS covers response times and staffing."
+   }
+  ]
+ },
+ {
+  "id": "owner",
+  "label": "a business owner",
+  "short": "Business owner",
+  "lines": [
+   {
+    "bills": [
+     "data-center-pause"
+    ],
+    "text": "Your server room or IT closet wouldn’t count as a data center under the county’s pause."
+   },
+   {
+    "bills": [
+     "data-center-parking"
+    ],
+    "text": "A data center in the city needs only three parking spaces."
+   },
+   {
+    "bills": [
+     "dartpoints-tax-deal"
+    ],
+    "text": "The DartPoints deal shows what the county has offered: a 30-year agreement for a $104 million minimum investment."
+   }
+  ]
+ },
+ {
+  "id": "landowner",
+  "label": "a landowner or developer",
+  "short": "Landowner or developer",
+  "lines": [
+   {
+    "bills": [
+     "data-center-pause"
+    ],
+    "text": "The county wouldn’t accept new data center applications for 12 months after the ordinance passes."
+   },
+   {
+    "bills": [
+     "taylors-data-center"
+    ],
+    "text": "The county treats a small “inference point” as a data center because its zoning has no other category."
+   },
+   {
+    "bills": [
+     "data-center-parking"
+    ],
+    "text": "City rules set a three-space parking minimum for data centers."
+   }
+  ]
+ },
+ {
+  "id": "worker",
+  "label": "working for the city or county",
+  "short": "Working for the city or county",
+  "lines": [
+   {
+    "bills": [
+     "sheriff-ems-review"
+    ],
+    "text": "A consultant will recommend where AI could help deputies and paramedics. The committee chair said the goal isn’t job cuts."
+   },
+   {
+    "bills": [
+     "committee-summaries"
+    ],
+    "text": "County staff could use AI to summarize committee meetings."
+   },
+   {
+    "bills": [
+     "code-violation-cameras"
+    ],
+    "text": "If you work in code enforcement, you check what the AI flags."
+   }
+  ]
+ }
+]

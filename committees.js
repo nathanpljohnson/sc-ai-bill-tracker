@@ -1,5 +1,6 @@
-import { billCount, billLink, element, loadHomeBills, normalize, searchBills, toBills } from './bills.js?v=question-7'
-import { createHero } from './hero.js?v=question-7'
+import { billCount, billLink, element, loadHomeBills, normalize, searchBills, toBills } from './bills.js?v=question-8'
+import { createHero } from './hero.js?v=question-8'
+import { site } from './site.js?v=question-8'
 
 const byId = id => document.getElementById(id)
 
@@ -25,14 +26,14 @@ try {
     }
     byId('committee-count').textContent = visible
       ? `${visible} ${visible === 1 ? 'committee' : 'committees'}`
-      : 'No committees match. Try a different name or chamber.'
+      : `No committees match. ${site.committees.hint}`
   }
 
   query.addEventListener('input', filterCommittees)
   filterCommittees()
   byId('all').hidden = false
   createHero({
-    bills, title: 'Which committees are handling', views: ['wall'], allTopics: true,
+    bills, title: site.committees.ask, views: ['wall'], allTopics: true,
     rotationDelay: 2780,
     initialTopic: 'Data centers', search: text => searchBills(bills, text), askAll: q => toBills({ q }),
     select: (key, value) => toBills({ [key]: value })

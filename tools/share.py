@@ -1,6 +1,8 @@
 import html
+import json
 import re
 import subprocess
+import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -15,9 +17,9 @@ h1 {{ margin: 0; font-size: 88px; font-weight: 600; letter-spacing: -.03em; line
 h1 span {{ display: block; color: {color}; }}
 p {{ display: flex; justify-content: space-between; margin: 0; color: #6e6e73; font-size: 32px; }}
 b {{ color: #1d1d1f; font-weight: 600; }}
-</style><h1>South Carolina could <span>{title}.</span></h1><p><b>{number}</b> South Carolina AI Bill Tracker</p>'''
+</style><h1>{opening} <span>{title}</span></h1><p><b>{number}</b> {tracker}</p>'''
 
-colors = dict(re.findall(r"^  '?([^':]+?)'?: \[(?:'[^']+'|null), '(#\w+)'", (ROOT / 'bills.js').read_text(), re.M))
+colors = dict(re.findall(r"^    '?([^':]+?)'?: \[(?:'[^']+'|null), '(#\w+)'", (ROOT / 'site.js').read_text(), re.M))
 rows = []
 for heading, row in re.findall(r'<div class="companion-proposal">\s*<h4>(.*?)</h4>|(<li class="bill".*?</li>)', (ROOT / 'index.html').read_text(), re.S):
     if heading:
@@ -25,18 +27,28 @@ for heading, row in re.findall(r'<div class="companion-proposal">\s*<h4>(.*?)</h
         continue
     topic, stem, label = re.search(r'data-topic="([^"]*)".*?href="bills/(\w+)\.html">(.*?)</a>', row, re.S).groups()
     title = shared if 'version ·' in label else label.split('</span> ')[1]
-    rows.append((topic, stem, f'{stem[0]}.{stem[1:]}', title))
+    rows.append((topic, stem, f'{stem[0]}.{stem[1:]}', 'South Carolina could', title[0].lower() + title[1:] + '.', 'South Carolina AI Bill Tracker', f'bills/{stem}.html'))
+
+LOCAL = {'city': 'The city of Greenville', 'county': 'Greenville County'}
+for item in json.loads((ROOT / 'tools/local.json').read_text())['items']:
+    name, title = LOCAL[item['place']], html.escape(item['title'])
+    settled = item['stage'] in ('Approved', 'In use')
+    rows.append((item['topic'], item['id'], item['stage'], f'{name}:' if settled else f'{name} could', title if settled else title[0].lower() + title[1:] + '.',
+                 'Greenville AI Tracker', f'local/{item["id"]}.html'))
+rows.append(('Data centers', 'greenville', '', 'What is Greenville doing about', 'AI?', 'Greenville AI Tracker', 'greenville.html'))
+if sys.argv[1:]:
+    rows = [row for row in rows if row[1] in sys.argv[1:]]
 
 
 def draw(row):
-    topic, stem, number, title = row
+    topic, stem, number, opening, title, tracker, where = row
     image = ROOT / 'assets' / 'share' / f'{stem}.png'
     with tempfile.TemporaryDirectory() as folder:
         page = Path(folder) / 'page.html'
-        page.write_text(PAGE.format(color=colors[html.unescape(topic)], title=title[0].lower() + title[1:], number=number))
+        page.write_text(PAGE.format(color=colors[html.unescape(topic)], opening=opening, title=title, number=number, tracker=tracker))
         subprocess.run([CHROME, '--headless', '--hide-scrollbars', f'--user-data-dir={folder}/profile', '--window-size=1200,630',
                         f'--screenshot={image}', page.as_uri()], check=True, capture_output=True, timeout=60)
-    path = ROOT / 'bills' / f'{stem}.html'
+    path = ROOT / where
     text = re.sub(r'(<meta property="og:image" content=")[^"]*', rf'\g<1>{SITE}/assets/share/{stem}.png', path.read_text())
     path.write_text(text)
 
